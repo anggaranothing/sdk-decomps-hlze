@@ -240,7 +240,7 @@ void CBaseEntity :: Killed( entvars_t *pevAttacker, int iGib )
 CBasePlayerWeapon :: DefaultReload
 =====================
 */
-BOOL CBasePlayerWeapon :: DefaultReload( int iClipSize, int iAnim, float fDelay )
+BOOL CBasePlayerWeapon :: DefaultReload( int iClipSize, int iAnim, float fDelay, int body )
 {
 #if 0 // FIXME, need to know primary ammo to get this right
 	if (m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType] <= 0)
