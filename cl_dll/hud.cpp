@@ -33,6 +33,8 @@ extern client_sprite_t *GetSpriteList(client_sprite_t *pList, const char *psz, i
 
 extern cvar_t *sensitivity;
 cvar_t *cl_lw = NULL;
+cvar_t *cl_rollspeed;
+cvar_t *cl_rollangle;
 
 void ShutdownInput (void);
 
@@ -287,6 +289,9 @@ void CHud :: Init( void )
 
 	m_SayText.Init();
 	m_Menu.Init();
+
+	cl_rollangle = gEngfuncs.pfnRegisterVariable ( "cl_rollangle", "0.65", FCVAR_CLIENTDLL|FCVAR_ARCHIVE );
+	cl_rollspeed = gEngfuncs.pfnRegisterVariable ( "cl_rollspeed", "300", FCVAR_CLIENTDLL|FCVAR_ARCHIVE );
 	
 	ServersInit();
 
