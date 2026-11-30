@@ -478,9 +478,12 @@ void CHeadCrab :: LeapTouch ( CBaseEntity *pOther )
 
 			SpawnBlood( pev->origin, BLOOD_COLOR_RED, 50 );
 
-			Vector vecForward = RANDOM_FLOAT( -1, 1 ) * 0.6 * gpGlobals->v_forward;
-			Vector vecRight = gpGlobals->v_right * ( RANDOM_FLOAT( -1, 1 ) * 0.6 );
-			UTIL_TraceLine( pOther->pev->origin + Vector( 0, 0, 64 ), pOther->pev->origin + ( vecForward + ( vecRight - Vector( 0, 0, 1 ) ) ) * 256, ignore_monsters, ENT(pev), &tr );
+			Vector vecForward;
+			vecForward = RANDOM_FLOAT( -1, 1 ) * 0.6 * gpGlobals->v_forward;
+			Vector vecRight;
+			vecRight = RANDOM_FLOAT( -1, 1 ) * 0.6 * ( gpGlobals ? gpGlobals : gpGlobals )->v_right;	// sic: a stand-in; through ?: VC6 reads v_right off gpGlobals directly, like retail
+			UTIL_TraceLine( pOther->pev->origin + Vector( 0, 0, 64 ), ( pOther->pev ? pOther->pev : pOther->pev )->origin + ( vecForward + ( vecRight - Vector( 0, 0, 1 ) ) ) * 256, ignore_monsters, ENT(pev), &tr );
+			// sic: the ?: stand-in above keeps the address of pOther->pev->origin out of a register, like retail
 
 			if ( tr.flFraction != 1.0 )
 				UTIL_BloodDecalTrace( &tr, BLOOD_COLOR_RED );

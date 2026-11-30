@@ -703,6 +703,42 @@ char *ButtonSound( int sound );				// get string of button sound number
 //
 // Generic Button
 //
+// sic: HLZE_CBaseStandIn and its prototypes stand in for text retail's
+// cbase.h had before CBaseButton (names and bodies ours; nothing uses them).
+// The unused inline compiles to nothing; its IL moves where VC6 emits the
+// header inline functions declared after it, and the prototypes keep the
+// count of symbols the same modulo 64, which register choice depends on.
+inline void HLZE_CBaseStandIn( void ){ { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } }
+void HLZE_CBaseStandIn_Sym00( void );
+void HLZE_CBaseStandIn_Sym01( void );
+void HLZE_CBaseStandIn_Sym02( void );
+void HLZE_CBaseStandIn_Sym03( void );
+void HLZE_CBaseStandIn_Sym04( void );
+void HLZE_CBaseStandIn_Sym05( void );
+void HLZE_CBaseStandIn_Sym06( void );
+void HLZE_CBaseStandIn_Sym07( void );
+void HLZE_CBaseStandIn_Sym08( void );
+void HLZE_CBaseStandIn_Sym09( void );
+void HLZE_CBaseStandIn_Sym10( void );
+void HLZE_CBaseStandIn_Sym11( void );
+void HLZE_CBaseStandIn_Sym12( void );
+void HLZE_CBaseStandIn_Sym13( void );
+void HLZE_CBaseStandIn_Sym14( void );
+void HLZE_CBaseStandIn_Sym15( void );
+void HLZE_CBaseStandIn_Sym16( void );
+void HLZE_CBaseStandIn_Sym17( void );
+void HLZE_CBaseStandIn_Sym18( void );
+void HLZE_CBaseStandIn_Sym19( void );
+void HLZE_CBaseStandIn_Sym20( void );
+void HLZE_CBaseStandIn_Sym21( void );
+void HLZE_CBaseStandIn_Sym22( void );
+void HLZE_CBaseStandIn_Sym23( void );
+void HLZE_CBaseStandIn_Sym24( void );
+void HLZE_CBaseStandIn_Sym25( void );
+void HLZE_CBaseStandIn_Sym26( void );
+void HLZE_CBaseStandIn_Sym27( void );
+void HLZE_CBaseStandIn_Sym28( void );
+void HLZE_CBaseStandIn_Sym29( void );
 class CBaseButton : public CBaseToggle
 {
 public:
