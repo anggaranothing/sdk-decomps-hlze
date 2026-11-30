@@ -676,6 +676,73 @@ void CBasePlayer :: HClawsTouch( CBaseEntity *pOther )
 
 
 
+// Zombie Edition: the host body is taken over
+void CBasePlayer::FinishZombify_guess( void )
+{
+	GiveNamedItem( "weapon_claws" );
+
+	if ( BrBabyCrab )
+		GiveNamedItem( "weapon_babycrab" );
+
+	IsHeadCrabNow = FALSE;
+	pev->iuser4 = 0;
+
+	if ( zombieclass == 1 )
+		pev->armorvalue = 100;
+	else if ( zombieclass == 2 )
+		pev->armorvalue = 60;
+	else
+		pev->armorvalue = 80;
+
+	pev->movetype = MOVETYPE_STEP;
+	UTIL_ScreenFade( this, Vector( 0, 0, 0 ), 1.5, 0.5, 255, 0 );
+
+	MESSAGE_BEGIN( MSG_ONE, gmsgGalluc, NULL, ENT(pev) );
+		WRITE_BYTE( 0 );
+		WRITE_BYTE( -1 );
+	MESSAGE_END();
+
+	IsZombifying = FALSE;
+	EnableControl( TRUE );
+}
+
+// Zombie Edition: bring marked dead monsters around the player back
+void CBasePlayer::StartResurrect_guess( void )
+{
+	if ( BrRessurect && Claws && m_flResurrectNext_guess <= gpGlobals->time )
+	{
+		MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, ENT(pev) );
+			WRITE_BYTE( 19 );
+			WRITE_BYTE( zombieclass );
+		MESSAGE_END();
+
+		m_flResurrectTime_guess = gpGlobals->time + 2;
+		m_bResurrectPending_guess = TRUE;
+	}
+}
+
+void CBasePlayer::ResurrectNearby_guess( void )
+{
+	CBaseEntity *pList[25];
+	int j = 0;
+	int count = UTIL_MonstersInSphere( pList, 25, pev->origin, 512 );
+
+	for ( int i = 1; i <= count; i++ )
+	{
+		CBaseEntity *pEntity = pList[j++];
+
+		if ( j > count )
+			break;
+
+		if ( pEntity && pEntity->Unknown0a4_guess() && !pEntity->IsAlive() && ((CBaseMonster *)pEntity)->m_iUnknown2c0_guess )
+		{
+			ALERT ( at_console, "Ressurecting %s \n", STRING(pEntity->pev->classname) );
+			pEntity->Spawn();
+			((CBaseMonster *)pEntity)->m_iUnknown2c0_guess = 0;
+		}
+	}
+}
+
 void CBasePlayer :: Pain( void )
 {
 	float	flRndSound;//sound randomizer
@@ -798,73 +865,6 @@ void CBasePlayer :: DeathSound( void )
 	case 3: 
 		EMIT_SOUND(ENT(pev), CHAN_VOICE, "player/pl_pain7.wav", 1, ATTN_NORM);
 		break;
-	}
-}
-
-// Zombie Edition: the host body is taken over
-void CBasePlayer::FinishZombify_guess( void )
-{
-	GiveNamedItem( "weapon_claws" );
-
-	if ( BrBabyCrab )
-		GiveNamedItem( "weapon_babycrab" );
-
-	IsHeadCrabNow = FALSE;
-	pev->iuser4 = 0;
-
-	if ( zombieclass == 1 )
-		pev->armorvalue = 100;
-	else if ( zombieclass == 2 )
-		pev->armorvalue = 60;
-	else
-		pev->armorvalue = 80;
-
-	pev->movetype = MOVETYPE_STEP;
-	UTIL_ScreenFade( this, Vector( 0, 0, 0 ), 1.5, 0.5, 255, 0 );
-
-	MESSAGE_BEGIN( MSG_ONE, gmsgGalluc, NULL, ENT(pev) );
-		WRITE_BYTE( 0 );
-		WRITE_BYTE( -1 );
-	MESSAGE_END();
-
-	IsZombifying = FALSE;
-	EnableControl( TRUE );
-}
-
-// Zombie Edition: bring marked dead monsters around the player back
-void CBasePlayer::StartResurrect_guess( void )
-{
-	if ( BrRessurect && Claws && m_flResurrectNext_guess <= gpGlobals->time )
-	{
-		MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, ENT(pev) );
-			WRITE_BYTE( 19 );
-			WRITE_BYTE( zombieclass );
-		MESSAGE_END();
-
-		m_flResurrectTime_guess = gpGlobals->time + 2;
-		m_bResurrectPending_guess = TRUE;
-	}
-}
-
-void CBasePlayer::ResurrectNearby_guess( void )
-{
-	CBaseEntity *pList[25];
-	int j = 0;
-	int count = UTIL_MonstersInSphere( pList, 25, pev->origin, 512 );
-
-	for ( int i = 1; i <= count; i++ )
-	{
-		CBaseEntity *pEntity = pList[j++];
-
-		if ( j > count )
-			break;
-
-		if ( pEntity && pEntity->Unknown0a4_guess() && !pEntity->IsAlive() && ((CBaseMonster *)pEntity)->m_iUnknown2c0_guess )
-		{
-			ALERT ( at_console, "Ressurecting %s \n", STRING(pEntity->pev->classname) );
-			pEntity->Spawn();
-			((CBaseMonster *)pEntity)->m_iUnknown2c0_guess = 0;
-		}
 	}
 }
 

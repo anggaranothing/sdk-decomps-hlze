@@ -486,3 +486,20 @@ void CGrenade :: UseSatchelCharges( entvars_t *pevOwner, SATCHELCODE code )
 
 //======================end grenade
 
+// Zombie Edition: the hand grenade's pickup is in this file in retail
+#include "player.h"
+
+extern int gmsgWeapPickup;
+
+int CHandGrenade::AddToPlayer( CBasePlayer *pPlayer )
+{
+	// Zombie Edition: no weapons while wearing the crabsuit bit
+	if ( !(pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess)) && CBasePlayerWeapon::AddToPlayer( pPlayer ) )
+	{
+		MESSAGE_BEGIN( MSG_ONE, gmsgWeapPickup, NULL, pPlayer->pev );
+			WRITE_BYTE( m_iId );
+		MESSAGE_END();
+		return TRUE;
+	}
+	return FALSE;
+}

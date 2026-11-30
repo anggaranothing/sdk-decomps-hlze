@@ -173,84 +173,6 @@ TYPEDESCRIPTION	CScientist::m_SaveData[] =
 IMPLEMENT_SAVERESTORE( CScientist, CTalkMonster );
 
 //=========================================================
-// Use - Zombie Edition: a player with claws feeds on the body
-//=========================================================
-void CScientist :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
-{
-	if ( !pActivator )
-	{
-		ALERT( at_console, "*ERROR. You are not activator" );
-		return;
-	}
-
-	if ( !pActivator->IsPlayer() )
-	{
-		ALERT( at_console, "*ERROR. You are not player" );
-		return;
-	}
-
-	if ( m_MonsterState != MONSTERSTATE_DEAD )
-	{
-		ALERT( at_console, "*ERROR. Monster is not dead" );
-		return;
-	}
-
-	CBasePlayer *pPlayer = (CBasePlayer *)pActivator;
-
-	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws_guess() )
-	{
-		if ( m_iFood <= 0 )
-		{
-			CGib::SpawnRandomGibs( pev, RANDOM_LONG( 1, 5 ), 1 );
-			UTIL_Remove( this );
-			return;
-		}
-
-		if ( m_flAnimTime <= gpGlobals->time )
-		{
-			MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, pActivator->pev );
-				WRITE_BYTE( 11 );
-				WRITE_BYTE( pPlayer->GetZombieClass_guess() );
-			MESSAGE_END();
-
-			m_flAnimTime = gpGlobals->time + 2;
-			m_flNextCharge = gpGlobals->time + 0.54;
-			m_flSoundTime = gpGlobals->time + 0.54;
-		}
-
-		if ( m_flSoundTime <= gpGlobals->time )
-		{
-			int iSound = RANDOM_LONG( 0, 2 );
-
-			if ( iSound == 0 )
-				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite1.wav", 1, ATTN_NORM );
-			else if ( iSound == 1 )
-				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite2.wav", 1, ATTN_NORM );
-			else
-				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite3.wav", 1, ATTN_NORM );
-
-
-			m_flSoundTime = gpGlobals->time + 1;
-		}
-
-		if ( m_flNextCharge < gpGlobals->time )
-		{
-			if ( pPlayer->GetUpgrade_guess( 1 ) )
-				pActivator->pev->armorvalue += 1;
-
-			pActivator->pev->armorvalue += 2;
-			pActivator->TakeHealth( 2, DMG_GENERIC );
-
-			if ( RANDOM_LONG( 0, 1 ) == 1 )
-				pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() + 1 );
-
-			m_iFood -= 2;
-			m_flNextCharge = gpGlobals->time + 0.333;
-		}
-	}
-}
-
-//=========================================================
 // Zombie Edition: weapon handling
 //=========================================================
 CBaseEntity *CScientist :: Kick( void )
@@ -884,6 +806,84 @@ DEFINE_CUSTOM_SCHEDULES( CScientist )
 
 IMPLEMENT_CUSTOM_SCHEDULES( CScientist, CTalkMonster );
 
+//=========================================================
+// Use - Zombie Edition: a player with claws feeds on the body
+//=========================================================
+void CScientist :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
+{
+	if ( !pActivator )
+	{
+		ALERT( at_console, "*ERROR. You are not activator" );
+		return;
+	}
+
+	if ( !pActivator->IsPlayer() )
+	{
+		ALERT( at_console, "*ERROR. You are not player" );
+		return;
+	}
+
+	if ( m_MonsterState != MONSTERSTATE_DEAD )
+	{
+		ALERT( at_console, "*ERROR. Monster is not dead" );
+		return;
+	}
+
+	CBasePlayer *pPlayer = (CBasePlayer *)pActivator;
+
+	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws_guess() )
+	{
+		if ( m_iFood <= 0 )
+		{
+			CGib::SpawnRandomGibs( pev, RANDOM_LONG( 1, 5 ), 1 );
+			UTIL_Remove( this );
+			return;
+		}
+
+		if ( m_flAnimTime <= gpGlobals->time )
+		{
+			MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, pActivator->pev );
+				WRITE_BYTE( 11 );
+				WRITE_BYTE( pPlayer->GetZombieClass_guess() );
+			MESSAGE_END();
+
+			m_flAnimTime = gpGlobals->time + 2;
+			m_flNextCharge = gpGlobals->time + 0.54;
+			m_flSoundTime = gpGlobals->time + 0.54;
+		}
+
+		if ( m_flSoundTime <= gpGlobals->time )
+		{
+			int iSound = RANDOM_LONG( 0, 2 );
+
+			if ( iSound == 0 )
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite1.wav", 1, ATTN_NORM );
+			else if ( iSound == 1 )
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite2.wav", 1, ATTN_NORM );
+			else
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite3.wav", 1, ATTN_NORM );
+
+
+			m_flSoundTime = gpGlobals->time + 1;
+		}
+
+		if ( m_flNextCharge < gpGlobals->time )
+		{
+			if ( pPlayer->GetUpgrade_guess( 1 ) )
+				pActivator->pev->armorvalue += 1;
+
+			pActivator->pev->armorvalue += 2;
+			pActivator->TakeHealth( 2, DMG_GENERIC );
+
+			if ( RANDOM_LONG( 0, 1 ) == 1 )
+				pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() + 1 );
+
+			m_iFood -= 2;
+			m_flNextCharge = gpGlobals->time + 0.333;
+		}
+	}
+}
+
 
 void CScientist::DeclineFollowing( void )
 {
@@ -1080,6 +1080,16 @@ void CScientist :: SetYawSpeed ( void )
 }
 
 //=========================================================
+// Zombie Edition: Reload
+//=========================================================
+void CScientist :: Reload_guess( void )
+{
+	m_cAmmoLoaded = m_cClipSize;
+	ClipNum--;
+	ClearConditions( bits_COND_NO_AMMO_LOADED );
+}
+
+//=========================================================
 // HandleAnimEvent - catches the monster-specific messages
 // that occur when tagged animation frames are played.
 //=========================================================
@@ -1151,16 +1161,6 @@ void CScientist :: HandleAnimEvent( MonsterEvent_t *pEvent )
 	default:
 		CTalkMonster::HandleAnimEvent( pEvent );
 	}
-}
-
-//=========================================================
-// Zombie Edition: Reload
-//=========================================================
-void CScientist :: Reload_guess( void )
-{
-	m_cAmmoLoaded = m_cClipSize;
-	ClipNum--;
-	ClearConditions( bits_COND_NO_AMMO_LOADED );
 }
 
 //=========================================================
@@ -1866,45 +1866,6 @@ void CDeadScientist::KeyValue( KeyValueData *pkvd )
 	else
 		CBaseMonster::KeyValue( pkvd );
 }
-LINK_ENTITY_TO_CLASS( monster_scientist_dead, CDeadScientist );
-
-//
-// ********** DeadScientist SPAWN **********
-//
-void CDeadScientist :: Spawn( )
-{
-	Precache();
-	PRECACHE_MODEL("models/scientist.mdl");
-	SET_MODEL(ENT(pev), "models/scientist.mdl");
-	
-	pev->effects		= 0;
-	pev->sequence		= 0;
-	// Corpses have less health
-	pev->health			= 8;//gSkillData.scientistHealth;
-	
-	m_bloodColor = BLOOD_COLOR_RED;
-
-	if ( pev->body == -1 )
-	{// -1 chooses a random head
-		pev->body = RANDOM_LONG(0, NUM_SCIENTIST_HEADS-1);// pick a head, any head
-	}
-	// Luther is black, make his hands black
-	if ( pev->body == HEAD_LUTHER )
-		pev->skin = 1;
-	else
-		pev->skin = 0;
-
-	pev->sequence = LookupSequence( m_szPoses[m_iPose] );
-	if (pev->sequence == -1)
-	{
-		ALERT ( at_console, "Dead scientist with bad pose\n" );
-	}
-
-	//	pev->skin += 2; // use bloody skin -- UNDONE: Turn this back on when we have a bloody skin again!
-	m_flNextCharge = gpGlobals->time;
-	m_iFood = 12;
-	MonsterInitDead();
-}
 
 //=========================================================
 // Use - Zombie Edition: feeding on a placed corpse
@@ -1979,6 +1940,46 @@ void CDeadScientist :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_T
 			m_flNextCharge = gpGlobals->time + 0.333;
 		}
 	}
+}
+
+LINK_ENTITY_TO_CLASS( monster_scientist_dead, CDeadScientist );
+
+//
+// ********** DeadScientist SPAWN **********
+//
+void CDeadScientist :: Spawn( )
+{
+	Precache();
+	PRECACHE_MODEL("models/scientist.mdl");
+	SET_MODEL(ENT(pev), "models/scientist.mdl");
+	
+	pev->effects		= 0;
+	pev->sequence		= 0;
+	// Corpses have less health
+	pev->health			= 8;//gSkillData.scientistHealth;
+	
+	m_bloodColor = BLOOD_COLOR_RED;
+
+	if ( pev->body == -1 )
+	{// -1 chooses a random head
+		pev->body = RANDOM_LONG(0, NUM_SCIENTIST_HEADS-1);// pick a head, any head
+	}
+	// Luther is black, make his hands black
+	if ( pev->body == HEAD_LUTHER )
+		pev->skin = 1;
+	else
+		pev->skin = 0;
+
+	pev->sequence = LookupSequence( m_szPoses[m_iPose] );
+	if (pev->sequence == -1)
+	{
+		ALERT ( at_console, "Dead scientist with bad pose\n" );
+	}
+
+	//	pev->skin += 2; // use bloody skin -- UNDONE: Turn this back on when we have a bloody skin again!
+	m_flNextCharge = gpGlobals->time;
+	m_iFood = 12;
+	MonsterInitDead();
 }
 
 

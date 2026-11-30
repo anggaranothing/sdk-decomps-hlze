@@ -648,6 +648,18 @@ SOURCE=.\gamerules.h
 # End Source File
 # Begin Source File
 
+SOURCE=.\hlze_babycrab.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\hlze_barnaclegun.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\hlze_claws.h
+# End Source File
+# Begin Source File
+
 SOURCE=.\hornet.h
 # End Source File
 # Begin Source File

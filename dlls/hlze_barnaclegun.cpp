@@ -23,6 +23,7 @@
 #include "player.h"
 #include "gamerules.h"
 #include "decals.h"
+#include "hlze_barnaclegun.h"
 
 int iBarnacleSpitSprite_guess;
 
@@ -31,36 +32,6 @@ enum barnaclegun_e {
 	BARNACLEGUN_DRAW,
 	BARNACLEGUN_HOLSTER,
 	BARNACLEGUN_SHOOT
-};
-
-class CBarnacleGun : public CBasePlayerWeapon
-{
-public:
-	void Spawn( void );
-	void Precache( void );
-	int iItemSlot( void ) { return 1; }
-	int GetItemInfo(ItemInfo *p);
-	int AddToPlayer( CBasePlayer *pPlayer );
-
-	void PrimaryAttack( void );
-	BOOL Deploy( void );
-	void Holster( int skiplocal = 0 );
-	void Reload( void ) {}
-	void WeaponIdle( void );
-
-	void EXPORT ShootAgain( void );
-	int Fire_guess( int iUnused );
-
-	virtual BOOL UseDecrement( void )
-	{
-		return FALSE;
-	}
-
-	int m_iUnknown0d4_guess[14];
-	int m_fSpitFired_guess;
-
-private:
-	unsigned short m_usBarnacleGunFire_guess;
 };
 
 class Cbarnaclespit : public CBaseEntity
@@ -170,8 +141,8 @@ void CBarnacleGun::WeaponIdle( void )
 	}
 }
 
-
-static void FindHullIntersection( const Vector &vecSrc, TraceResult &tr, float *mins, float *maxs, edict_t *pEntity )
+// Zombie Edition: crowbar.cpp's helper, copied here; nothing calls it, but retail's server has it (name ours)
+void FindHullIntersection_guess( const Vector &vecSrc, TraceResult &tr, float *mins, float *maxs, edict_t *pEntity )
 {
 	int			i, j, k;
 	float		distance;

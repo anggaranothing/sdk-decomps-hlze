@@ -126,14 +126,6 @@ public:
 };
 LINK_ENTITY_TO_CLASS( monster_headcrab, CHeadCrab );
 
-DEFINE_CUSTOM_SCHEDULES( CHeadCrab )
-{
-	slHCRangeAttack1,
-	slHCRangeAttack1Fast,
-};
-
-IMPLEMENT_CUSTOM_SCHEDULES( CHeadCrab, CBaseMonster );
-
 //=========================================================
 // Use - Zombie Edition: a crabsuited player collects the
 // headcrab as snark ammo
@@ -187,6 +179,14 @@ void CHeadCrab :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE u
 		}
 	}
 }
+
+DEFINE_CUSTOM_SCHEDULES( CHeadCrab )
+{
+	slHCRangeAttack1,
+	slHCRangeAttack1Fast,
+};
+
+IMPLEMENT_CUSTOM_SCHEDULES( CHeadCrab, CBaseMonster );
 
 const char *CHeadCrab::pIdleSounds[] = 
 {

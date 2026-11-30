@@ -23,6 +23,7 @@
 #include "player.h"
 #include "soundent.h"
 #include "gamerules.h"
+#include "hlze_babycrab.h"
 
 enum babycrab_e {
 	BABYCRAB_IDLE1 = 0,
@@ -31,31 +32,6 @@ enum babycrab_e {
 	BABYCRAB_DOWN,
 	BABYCRAB_HOLSTER,
 	BABYCRAB_THROW
-};
-
-class CBabyCrabGun_guess : public CBasePlayerWeapon
-{
-public:
-	void Spawn( void );
-	void Precache( void );
-	int iItemSlot( void ) { return 3; }
-	int GetItemInfo(ItemInfo *p);
-	int AddToPlayer( CBasePlayer *pPlayer );
-
-	void PrimaryAttack( void );
-	BOOL Deploy( void );
-	void Holster( int skiplocal = 0 );
-	void WeaponIdle( void );
-
-	virtual BOOL UseDecrement( void )
-	{
-		return FALSE;
-	}
-
-	float m_flRechargeTime_guess;
-
-private:
-	unsigned short m_usBabyCrabFire_guess;
 };
 
 LINK_ENTITY_TO_CLASS( weapon_babycrab, CBabyCrabGun_guess );

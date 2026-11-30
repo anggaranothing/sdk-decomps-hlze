@@ -24,6 +24,7 @@
 #include "player.h"
 #include "gamerules.h"
 #include "decals.h"
+#include "hlze_claws.h"
 
 #define	CROWBAR_BODYHIT_VOLUME 128
 #define	CROWBAR_WALLHIT_VOLUME 512
@@ -67,38 +68,6 @@ public:
 	float	lifetime;
 	Vector	m_vecCloudOrigin_guess;
 	Vector	m_vecUnknown78_guess;
-};
-
-class CClaws : public CBasePlayerWeapon
-{
-public:
-	void Spawn( void );
-	void Precache( void );
-	int iItemSlot( void ) { return 1; }
-	void EXPORT SwingAgain( void );
-	void EXPORT Smack( void );
-	void EXPORT ShootAgain( void );
-	int GetItemInfo(ItemInfo *p);
-
-	void PrimaryAttack( void );
-	void SecondaryAttack( void );
-	int Swing( int fFirst );
-	int Fire_guess( int iUnused );
-	BOOL Deploy( void );
-	void Holster( int skiplocal = 0 );
-	void Reload( void ) {}
-	void WeaponIdle( void );
-	int m_iSwing;
-	TraceResult m_trHit;
-	float m_flSpitSpeed_guess;
-	int m_fCanSwing_guess;
-
-	virtual BOOL UseDecrement( void )
-	{
-		return FALSE;
-	}
-private:
-	unsigned short m_usClaws;
 };
 
 class Czomspit : public CBaseEntity
@@ -281,7 +250,8 @@ void CClaws::Holster( int skiplocal /* = 0 */ )
 }
 
 
-static void FindHullIntersection( const Vector &vecSrc, TraceResult &tr, float *mins, float *maxs, edict_t *pEntity )
+// Zombie Edition: crowbar.cpp's helper, copied here; not static, retail emits it in definition order (name ours)
+void ClawsFindHullIntersection_guess( const Vector &vecSrc, TraceResult &tr, float *mins, float *maxs, edict_t *pEntity )
 {
 	int			i, j, k;
 	float		distance;
@@ -381,7 +351,7 @@ int CClaws::Swing( int fFirst )
 			// This is and approximation of the "best" intersection
 			CBaseEntity *pHit = CBaseEntity::Instance( tr.pHit );
 			if ( !pHit || pHit->IsBSPModel() )
-				FindHullIntersection( vecSrc, tr, VEC_DUCK_HULL_MIN, VEC_DUCK_HULL_MAX, m_pPlayer->edict() );
+				ClawsFindHullIntersection_guess( vecSrc, tr, VEC_DUCK_HULL_MIN, VEC_DUCK_HULL_MAX, m_pPlayer->edict() );
 			vecEnd = tr.vecEndPos;	// This is the point on the actual surface (the hull could have hit space)
 		}
 	}

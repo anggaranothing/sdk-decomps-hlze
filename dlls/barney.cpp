@@ -150,84 +150,6 @@ TYPEDESCRIPTION	CBarney::m_SaveData[] =
 IMPLEMENT_SAVERESTORE( CBarney, CTalkMonster );
 
 //=========================================================
-// Use - Zombie Edition: a player with claws feeds on the body
-//=========================================================
-void CBarney :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
-{
-	if ( !pActivator )
-	{
-		ALERT( at_console, "*ERROR. You are not activator" );
-		return;
-	}
-
-	if ( !pActivator->IsPlayer() )
-	{
-		ALERT( at_console, "*ERROR. You are not player" );
-		return;
-	}
-
-	if ( m_MonsterState != MONSTERSTATE_DEAD )
-	{
-		ALERT( at_console, "*ERROR. Monster is not dead" );
-		return;
-	}
-
-	CBasePlayer *pPlayer = (CBasePlayer *)pActivator;
-
-	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws_guess() )
-	{
-		if ( m_iFood <= 0 )
-		{
-			CGib::SpawnRandomGibs( pev, RANDOM_LONG( 1, 5 ), 1 );
-			UTIL_Remove( this );
-			return;
-		}
-
-		if ( m_flAnimTime <= gpGlobals->time )
-		{
-			MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, pActivator->pev );
-				WRITE_BYTE( 11 );
-				WRITE_BYTE( pPlayer->GetZombieClass_guess() );
-			MESSAGE_END();
-
-			m_flAnimTime = gpGlobals->time + 2;
-			m_flNextCharge = gpGlobals->time + 0.54;
-			m_flSoundTime = gpGlobals->time + 0.54;
-		}
-
-		if ( m_flSoundTime <= gpGlobals->time )
-		{
-			int iSound = RANDOM_LONG( 0, 2 );
-
-			if ( iSound == 0 )
-				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite1.wav", 1, ATTN_NORM );
-			else if ( iSound == 1 )
-				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite2.wav", 1, ATTN_NORM );
-			else
-				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite3.wav", 1, ATTN_NORM );
-
-
-			m_flSoundTime = gpGlobals->time + 1;
-		}
-
-		if ( m_flNextCharge < gpGlobals->time )
-		{
-			if ( pPlayer->GetUpgrade_guess( 1 ) )
-				pActivator->pev->armorvalue += 1;
-
-			pActivator->pev->armorvalue += 2;
-			pActivator->TakeHealth( 2, DMG_GENERIC );
-
-			if ( RANDOM_LONG( 0, 1 ) == 1 )
-				pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() + 1 );
-
-			m_iFood -= 2;
-			m_flNextCharge = gpGlobals->time + 0.333;
-		}
-	}
-}
-
-//=========================================================
 // AI Schedules Specific to this monster
 //=========================================================
 Task_t	tlBaFollow[] =
@@ -797,6 +719,84 @@ void CBarney :: Shoot ( void )
 
 	Vector angDir = UTIL_VecToAngles( ShootAtEnemy( vecShootOrigin ) );
 	SetBlending( 0, -angDir.x );
+}
+
+//=========================================================
+// Use - Zombie Edition: a player with claws feeds on the body
+//=========================================================
+void CBarney :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
+{
+	if ( !pActivator )
+	{
+		ALERT( at_console, "*ERROR. You are not activator" );
+		return;
+	}
+
+	if ( !pActivator->IsPlayer() )
+	{
+		ALERT( at_console, "*ERROR. You are not player" );
+		return;
+	}
+
+	if ( m_MonsterState != MONSTERSTATE_DEAD )
+	{
+		ALERT( at_console, "*ERROR. Monster is not dead" );
+		return;
+	}
+
+	CBasePlayer *pPlayer = (CBasePlayer *)pActivator;
+
+	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws_guess() )
+	{
+		if ( m_iFood <= 0 )
+		{
+			CGib::SpawnRandomGibs( pev, RANDOM_LONG( 1, 5 ), 1 );
+			UTIL_Remove( this );
+			return;
+		}
+
+		if ( m_flAnimTime <= gpGlobals->time )
+		{
+			MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, pActivator->pev );
+				WRITE_BYTE( 11 );
+				WRITE_BYTE( pPlayer->GetZombieClass_guess() );
+			MESSAGE_END();
+
+			m_flAnimTime = gpGlobals->time + 2;
+			m_flNextCharge = gpGlobals->time + 0.54;
+			m_flSoundTime = gpGlobals->time + 0.54;
+		}
+
+		if ( m_flSoundTime <= gpGlobals->time )
+		{
+			int iSound = RANDOM_LONG( 0, 2 );
+
+			if ( iSound == 0 )
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite1.wav", 1, ATTN_NORM );
+			else if ( iSound == 1 )
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite2.wav", 1, ATTN_NORM );
+			else
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite3.wav", 1, ATTN_NORM );
+
+
+			m_flSoundTime = gpGlobals->time + 1;
+		}
+
+		if ( m_flNextCharge < gpGlobals->time )
+		{
+			if ( pPlayer->GetUpgrade_guess( 1 ) )
+				pActivator->pev->armorvalue += 1;
+
+			pActivator->pev->armorvalue += 2;
+			pActivator->TakeHealth( 2, DMG_GENERIC );
+
+			if ( RANDOM_LONG( 0, 1 ) == 1 )
+				pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() + 1 );
+
+			m_iFood -= 2;
+			m_flNextCharge = gpGlobals->time + 0.333;
+		}
+	}
 }
 
 void CBarney :: StartTask( Task_t *pTask )
