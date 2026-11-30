@@ -82,14 +82,14 @@ extern DLL_GLOBAL int		g_iSkillLevel;
 // hgrunt.mdl has this group (beta: groups 0-2; 1.00-1.10: group 3 is "organs"),
 // so these calls change nothing in game.
 // TODO: unconfirmed names
-#define AMMO_GROUP			3
-#define AMMO_MP5_1CLIP		0
-#define AMMO_MP5_2CLIPS		1
-#define AMMO_MP5_3CLIPS		2
-#define AMMO_SHOTGUN_1CLIP	3
-#define AMMO_SHOTGUN_2CLIPS	4
-#define AMMO_SHOTGUN_3CLIPS	5
-#define AMMO_NONE			6
+#define AMMO_GROUP					3
+#define AMMO_MP5_1CLIP				0
+#define AMMO_MP5_2CLIPS				1
+#define AMMO_MP5_3CLIPS				2
+#define AMMO_SHOTGUN_1CLIP			3
+#define AMMO_SHOTGUN_2CLIPS			4
+#define AMMO_SHOTGUN_3CLIPS			5
+#define AMMO_NONE				6
 
 //=========================================================
 // Monster's Anim Events Go Here
@@ -121,7 +121,7 @@ enum
 	SCHED_GRUNT_WAIT_FACE_ENEMY,
 	SCHED_GRUNT_TAKECOVER_FAILED,// special schedule type that forces analysis of conditions and picks the best possible schedule to recover from this type of failure.
 	SCHED_GRUNT_ELOF_FAIL,
-	SCHED_GRUNT_GET_WEAPON,	// Zombie Edition
+	SCHED_GRUNT_GET_WEAPON,			// Zombie Edition
 };
 
 //=========================================================
@@ -133,7 +133,7 @@ enum
 	TASK_GRUNT_SPEAK_SENTENCE,
 	TASK_GRUNT_CHECK_FIRE,
 	// TODO: unconfirmed name
-	TASK_GRUNT_MOVE_TO_WEAPON,	// Zombie Edition
+	TASK_GRUNT_MOVE_TO_WEAPON,			// Zombie Edition
 };
 
 //=========================================================
@@ -201,7 +201,7 @@ public:
 	// checking the feasibility of a grenade toss is kind of costly, so we do it every couple of seconds,
 	// not every server frame.
 	// TODO: unknown purpose
-	int m_iUnknown300;	// Zombie Edition
+	int m_iUnknown300;			// Zombie Edition
 	int ClipNum;
 	// TODO: unknown name; the grenade count
 	int m_iUnknown308;
@@ -1423,7 +1423,7 @@ void CHGrunt :: Spawn()
 	}
 	else if (FBitSet( pev->weapons, HGRUNT_GRENADELAUNCHER ))
 	{
-		m_iUnknown308 = RANDOM_LONG( 1, 3 );	// grenades
+		m_iUnknown308 = RANDOM_LONG( 1, 3 );		// grenades
 		SetBodygroup( HEAD_GROUP, HEAD_M203 );
 		pev->skin = 1; // alway dark skin
 	}
@@ -1711,7 +1711,7 @@ Task_t	tlGruntGetWeapon[] =
 	{ TASK_STOP_MOVING,			(float)0					},
 	{ TASK_RUN_PATH,			(float)0					},
 	{ TASK_WAIT_FOR_MOVEMENT,	(float)0					},
-	{ TASK_UNKNOWN032,	(float)0					},
+	{ TASK_UNKNOWN032,			(float)0					},
 	{ TASK_PLAY_SEQUENCE,		(float)ACT_VICTORY_DANCE	},
 };
 

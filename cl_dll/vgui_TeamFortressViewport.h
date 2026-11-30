@@ -400,7 +400,7 @@ public:
 	CClassMenuPanel	*m_pClassMenu;
 	ScorePanel		*m_pScoreBoard;
 	// TODO: unconfirmed name
-	CZEPanel	*m_pZEPanel;
+	CZEPanel		*m_pZEPanel;
 	char			m_szServerName[ MAX_SERVERNAME_LENGTH ];
 };
 

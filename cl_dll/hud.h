@@ -659,7 +659,7 @@ public:
 	CHudStatusIcons m_StatusIcons;
 	// TODO: unconfirmed name
 	CHudZEMenu m_ZEMenu;
-	CHudExp	m_Exp;
+	CHudExp			m_Exp;
 
 	// Zombie Edition: hallucination screen effect
 	int		m_iGalluc;

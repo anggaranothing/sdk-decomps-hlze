@@ -95,7 +95,7 @@ typedef enum {
 	ACT_FLINCH_RIGHTARM,
 	ACT_FLINCH_LEFTLEG,
 	ACT_FLINCH_RIGHTLEG,
-	ACT_ZOMBIFY,	// Zombie Edition, not in activity_map
+	ACT_ZOMBIFY,		// Zombie Edition, not in activity_map
 } Activity;
 
 

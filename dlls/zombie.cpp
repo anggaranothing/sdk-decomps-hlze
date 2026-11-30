@@ -37,13 +37,13 @@
 #define	ZOMBIE_AE_ATTACK_RIGHT		0x01
 #define	ZOMBIE_AE_ATTACK_LEFT		0x02
 #define	ZOMBIE_AE_ATTACK_BOTH		0x03
-#define	ZOMBIE_AE_FEED		0x05
-#define	ZOMBIE_AE_NADE_ARM	0x0A
-#define	ZOMBIE_AE_NADE_ARM_DONE	0x0B
+#define	ZOMBIE_AE_FEED				0x05
+#define	ZOMBIE_AE_NADE_ARM			0x0A
+#define	ZOMBIE_AE_NADE_ARM_DONE		0x0B
 
 #define ZOMBIE_FLINCH_DELAY			2		// at most one flinch every n secs
 
-#define	TASK_ZOMBIE_GET_PATH_TO_ENEMY_CORPSE	0
+#define	TASK_ZOMBIE_GET_PATH_TO_ENEMY_CORPSE		0
 
 // Zombie Edition: zombie.mdl's bodygroups (the body group's submodel is also pev->body)
 #define	ZOMBIE_BODY_GROUP			0
@@ -66,9 +66,9 @@
 
 // m_flNadeState
 // TODO: unconfirmed names
-#define	ZOMBIE_NADE_READY		-1
-#define	ZOMBIE_NADE_ARMED		1
-#define	ZOMBIE_NADE_DROPPED	-2
+#define	ZOMBIE_NADE_READY			-1
+#define	ZOMBIE_NADE_ARMED			1
+#define	ZOMBIE_NADE_DROPPED			-2
 
 class CZombie : public CTalkMonster
 {
@@ -328,7 +328,7 @@ Task_t	tlZombieVictoryDance[] =
 	{ TASK_STOP_MOVING,						(float)0					},
 	{ TASK_SET_FAIL_SCHEDULE,				(float)SCHED_NONE			},
 	{ TASK_WAIT,							(float)0.2					},
-	{ TASK_ZOMBIE_GET_PATH_TO_ENEMY_CORPSE,	(float)0			},
+	{ TASK_ZOMBIE_GET_PATH_TO_ENEMY_CORPSE,			(float)0			},
 	{ TASK_WALK_PATH,						(float)0					},
 	{ TASK_WAIT_FOR_MOVEMENT,				(float)0					},
 	{ TASK_FACE_ENEMY,						(float)0					},

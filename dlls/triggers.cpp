@@ -1114,8 +1114,8 @@ void CTriggerOnce::Spawn( void )
 
 
 
-#define SF_TRIGGER_HEADCRABONLY	8
-#define SF_TRIGGER_ZOMBIEONLY		16
+#define SF_TRIGGER_HEADCRABONLY			8
+#define SF_TRIGGER_ZOMBIEONLY			16
 
 void CBaseTrigger :: MultiTouch( CBaseEntity *pOther )
 {

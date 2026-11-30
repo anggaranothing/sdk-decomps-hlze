@@ -154,7 +154,7 @@ private:
 	int		m_cClipSize;
 	int		ClipNum;
 	// TODO: unknown name
-	int		m_iUnknown350;	// walking to a weapon
+	int		m_iUnknown350;			// walking to a weapon
 	int		m_iBrassShell;
 	int		m_iShotgunShell;
 	float	m_checkAttackTime;

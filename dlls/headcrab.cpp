@@ -364,7 +364,7 @@ void CHeadCrab :: Spawn()
 	pev->yaw_speed		= 5;//!!! should we put this in the monster's changeanim function since turn rates may vary with state/anim?
 	m_flFieldOfView		= 0.5;// indicates the width of this monster's forward view cone ( as a dotproduct result )
 	m_MonsterState		= MONSTERSTATE_NONE;
-	m_iUnknown2d4	= 0;
+	m_iUnknown2d4		= 0;
 
 	MonsterInit();
 	UTIL_PrecacheOther( "monster_fast_zombie" );

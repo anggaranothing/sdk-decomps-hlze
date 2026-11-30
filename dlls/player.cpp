@@ -717,7 +717,7 @@ void CBasePlayer::StartRessurect( void )
 		MESSAGE_END();
 
 		m_flRessurectTime = gpGlobals->time + 2;
-		m_bRessurectPending = TRUE;
+		m_fRessurectPending = TRUE;
 	}
 }
 
@@ -1549,10 +1549,10 @@ void CBasePlayer::SetAnimation( PLAYER_ANIM playerAnim )
 		}
 	}
 
-	if ( m_bRessurectPending && m_flRessurectTime <= gpGlobals->time )
+	if ( m_fRessurectPending && m_flRessurectTime <= gpGlobals->time )
 	{
 		m_flRessurectNext = gpGlobals->time + 120;
-		m_bRessurectPending = FALSE;
+		m_fRessurectPending = FALSE;
 		RessurectNearby();
 	}
 
@@ -3461,20 +3461,20 @@ void CBasePlayer::Spawn( void )
 	BrRessurect			= FALSE;
 	BrDummy				= FALSE;
 
-	m_flScreamTime	= gpGlobals->time;
+	m_flScreamTime			= gpGlobals->time;
 	HPRegenTime				= gpGlobals->time + 10;
 	APDecreaseTime			= gpGlobals->time + 30;
 	APFrDecreaseTime		= gpGlobals->time;
-	m_flUnknown7e0	= gpGlobals->time;
-	m_flRessurectNext	= gpGlobals->time;
-	m_flRessurectTime	= gpGlobals->time;
+	m_flUnknown7e0			= gpGlobals->time;
+	m_flRessurectNext		= gpGlobals->time;
+	m_flRessurectTime		= gpGlobals->time;
 	BCRechargeTime			= gpGlobals->time;
 	Frenzy					= FALSE;
 	Claws					= FALSE;
 	IsZombifying			= FALSE;
-	m_bRessurectPending = FALSE;
-	m_iClientExp		= -1;
-	m_iUnknown810		= 0;
+	m_fRessurectPending = FALSE;
+	m_iClientExp			= -1;
+	m_iUnknown810			= 0;
 
 	g_engfuncs.pfnSetPhysicsKeyValue( edict(), "slj", "0" );
 	g_engfuncs.pfnSetPhysicsKeyValue( edict(), "hl", "1" );
@@ -3549,7 +3549,7 @@ void CBasePlayer::Spawn( void )
 
 	g_pGameRules->PlayerSpawn( this );
 
-	m_flUnknown814	= gpGlobals->time;
+	m_flUnknown814			= gpGlobals->time;
 	feromonetime			= gpGlobals->time;
 	feromonetimenow			= FALSE;
 }

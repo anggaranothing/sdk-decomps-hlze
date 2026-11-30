@@ -28,7 +28,7 @@
 #include "explode.h"
 #include "player.h"
 
-#define SF_BREAK_CRASHER_ONLY		8
+#define SF_BREAK_CRASHER_ONLY			8
 
 extern DLL_GLOBAL Vector		g_vecAttackDir;
 

@@ -134,11 +134,11 @@ public:
 	int		m_cClipSize;
 	int		ClipNum;
 	// TODO: unknown name
-	int		m_iUnknown364;	// set while walking to a weapon
+	int		m_iUnknown364;			// set while walking to a weapon
 	int		m_iBrassShell;
 	int		m_iShotgunShell;
 	// TODO: unknown purpose
-	int		m_iUnknown370;	// Zombie Edition: unknown, gives retail's class size
+	int		m_iUnknown370;			// Zombie Edition: unknown, gives retail's class size
 
 	CUSTOM_SCHEDULES;
 };
@@ -1707,7 +1707,7 @@ public:
 
 LINK_ENTITY_TO_CLASS( monster_zombie_barney, CZombieBarney );
 
-extern void SpawnHelmetGibs( entvars_t *pevVictim, int cGibs, int human );	// combat.cpp
+extern void SpawnHelmetGibs( entvars_t *pevVictim, int cGibs, int human );			// combat.cpp
 
 void CZombieBarney :: Spawn( void )
 {

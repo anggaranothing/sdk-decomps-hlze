@@ -25,7 +25,7 @@ public:
 	void	EXPORT Materialize( void );
 	virtual BOOL MyTouch( CBasePlayer *pPlayer ) { return FALSE; };
 	// TODO: unconfirmed name
-	virtual BOOL MyTouch2( CBasePlayer *pPlayer ) { return FALSE; };	// Zombie Edition, never overridden
+	virtual BOOL MyTouch2( CBasePlayer *pPlayer ) { return FALSE; };		// Zombie Edition, never overridden
 };
 
 #endif // ITEMS_H

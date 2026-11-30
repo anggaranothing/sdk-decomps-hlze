@@ -168,7 +168,7 @@ public:
 	int			m_iClientHideHUD;
 	int			m_iFOV;			// field of view
 	int			m_iClientFOV;	// client's known FOV
-	int			m_iClientExp;	// Zombie Edition: client's known Experience
+	int			m_iClientExp;		// Zombie Edition: client's known Experience
 	// usable player items 
 	CBasePlayerItem	*m_rgpPlayerItems[MAX_ITEM_TYPES];
 	CBasePlayerItem *m_pActiveItem;
@@ -334,7 +334,7 @@ public:
 	
 	float m_flNextChatTime;
 
-	// Zombie Edition: names, types and order from retail's save table
+	// Zombie Edition: zombie classes, the headcrab, zombifying and ressurecting
 	void SetZombieClass( int iClass );
 	int GetZombieClass( void );
 	void BecomeHeadCrab( void );
@@ -346,7 +346,9 @@ public:
 	void FinishZombify( void );
 	void StartRessurect( void );
 	void RessurectNearby( void );
-	int GetMaxSpeed( void );			// in client.cpp
+	int GetMaxSpeed( void );				// in client.cpp
+
+	// Zombie Edition: names, types and order from retail's save table
 	int zombieclass;
 	BOOL CrHealthUp;
 	BOOL CrArmorUp;
@@ -366,7 +368,7 @@ public:
 	BOOL BrBabyCrab;
 	BOOL BrRessurect;
 	BOOL BrDummy;
-	float m_flScreamTime;		// next long jump scream
+	float m_flScreamTime;			// next long jump scream
 	float HPRegenTime;
 	float APDecreaseTime;
 	float APFrDecreaseTime;
@@ -384,7 +386,7 @@ public:
 	// TODO: unknown purpose
 	int m_iUnknown804;
 	// TODO: unconfirmed name
-	BOOL m_bRessurectPending;
+	BOOL m_fRessurectPending;
 	int Experience;
 	// TODO: unknown purpose (810, 814)
 	int m_iUnknown810;

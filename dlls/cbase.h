@@ -27,7 +27,7 @@ CBaseEntity
 */
 
 // Zombie Edition: the unused flag bit 20 marks an unseen player
-#define FL_STEALTH	(1<<20)
+#define FL_STEALTH			(1<<20)
 
 #define		MAX_PATH_SIZE	10 // max number of nodes available for a path.
 

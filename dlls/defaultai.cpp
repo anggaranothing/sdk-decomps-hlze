@@ -984,9 +984,9 @@ Schedule_t	slTakeCoverFromEnemy[] =
 Task_t	tlZombify[] =
 {
 	{ TASK_STOP_MOVING,				(float)0					},
-	{ TASK_PLAY_SEQUENCE,			(float)ACT_ZOMBIFY	},
+	{ TASK_PLAY_SEQUENCE,			(float)ACT_ZOMBIFY			},
 	{ TASK_WAIT,					(float)33					},
-	{ TASK_ZOMBIFY,			(float)0					},
+	{ TASK_ZOMBIFY,					(float)0					},
 };
 
 Schedule_t	slZombify[] =

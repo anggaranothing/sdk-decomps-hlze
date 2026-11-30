@@ -42,6 +42,6 @@
 
 
 #define WEAPON_SUIT			31
-#define WEAPON_CRABSUIT	30
+#define WEAPON_CRABSUIT		30
 
 #endif

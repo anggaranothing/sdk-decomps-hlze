@@ -81,15 +81,15 @@ public:
 #define WEAPON_TRIPMINE			13
 #define	WEAPON_SATCHEL			14
 #define	WEAPON_SNARK			15
-#define WEAPON_BARNACLEGUN	16	// Zombie Edition: weapon_barnaclegun
-#define WEAPON_CLAWS		17	// Zombie Edition: weapon_claws
+#define WEAPON_BARNACLEGUN		16	// Zombie Edition: weapon_barnaclegun
+#define WEAPON_CLAWS			17	// Zombie Edition: weapon_claws
 #define WEAPON_HCLAWS			18	// Zombie Edition: weapon_hclaws (name from its class)
-#define WEAPON_BABYCRAB	19	// Zombie Edition: gates the BabyCrabs ammo recharge
+#define WEAPON_BABYCRAB			19	// Zombie Edition: gates the BabyCrabs ammo recharge
 
 #define WEAPON_ALLWEAPONS		(~(1<<WEAPON_SUIT))
 
 #define WEAPON_SUIT				31	// ?????
-#define WEAPON_CRABSUIT	30	// Zombie Edition: item_crabsuit sets this bit in pev->weapons
+#define WEAPON_CRABSUIT			30	// Zombie Edition: item_crabsuit sets this bit in pev->weapons
 
 #define MAX_WEAPONS			32
 
@@ -305,7 +305,7 @@ public:
 	virtual int AddDuplicate( CBasePlayerItem *pItem );
 
 	// TODO: unconfirmed name
-	virtual void InitWeaponBody( void );	// Zombie Edition
+	virtual void InitWeaponBody( void );		// Zombie Edition
 
 	virtual int ExtractAmmo( CBasePlayerWeapon *pWeapon ); //{ return TRUE; };			// Return TRUE if you can add ammo to yourself when picked up
 	virtual int ExtractClipAmmo( CBasePlayerWeapon *pWeapon );// { return TRUE; };			// Return TRUE if you can add ammo to yourself when picked up
@@ -321,9 +321,9 @@ public:
 	// Zombie Edition: m_flTimeUpdate is named by the save table
 	float m_flTimeUpdate;
 	// TODO: unknown purpose (08c, 090, 094)
-	int m_iUnknown08c;	// DefaultDeploy sets -1
+	int m_iUnknown08c;			// DefaultDeploy sets -1
 	int m_iUnknown090;
-	int m_iUnknown094;	// DefaultDeploy sets 1
+	int m_iUnknown094;			// DefaultDeploy sets 1
 
 	int m_iPlayEmptySound;
 	int m_fFireOnEmpty;		// True when the gun is empty and the player is still holding down the
@@ -358,7 +358,7 @@ public:
 	virtual CBasePlayerItem *GetWeaponPtr( void ) { return (CBasePlayerItem *)this; };
 
 	// TODO: unknown purpose; InitWeaponBody sends a message with it as the id
-	int m_iUnknown0a0;	// Zombie Edition
+	int m_iUnknown0a0;			// Zombie Edition
 	float m_flPumpTime;
 	int		m_fInSpecialReload;									// Are we in the middle of a reload for the shotguns
 	float	m_flNextPrimaryAttack;								// soonest time ItemPostFrame will call PrimaryAttack

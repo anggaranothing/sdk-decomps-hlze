@@ -39,7 +39,7 @@ public:
 		// these fields have been added in the process of reworking the state machine. (sjb)
 		EHANDLE				m_hEnemy;		 // the entity that the monster is fighting.
 		// TODO: unconfirmed name
-		EHANDLE				m_hWeapon;	// Zombie Edition: weapon a monster is fetching
+		EHANDLE				m_hWeapon;			// Zombie Edition: weapon a monster is fetching
 		// TODO: unknown purpose
 		int					m_iUnknown110; // Zombie Edition: unknown, puts m_hTargetEnt where retail has it
 		EHANDLE				m_hTargetEnt;	 // the entity that the monster is trying to reach
@@ -252,7 +252,7 @@ public:
 		virtual BOOL FCanCheckAttacks ( void );
 		virtual void CheckAmmo( void ) { return; };
 		// TODO: unconfirmed name
-		virtual void DropGun( void ) { return; };	// Zombie Edition: zombie barney/grunt/scientist drop misc_*_empty
+		virtual void DropGun( void ) { return; };		// Zombie Edition: zombie barney/grunt/scientist drop misc_*_empty
 		virtual int IgnoreConditions ( void );
 		
 		inline void	SetConditions( int iConditions ) { m_afConditions |= iConditions; }

@@ -311,7 +311,7 @@ void Cbarnaclespit::Touch( CBaseEntity *pOther )
 				WRITE_COORD( tr.vecPlaneNormal.x);	// dir
 				WRITE_COORD( tr.vecPlaneNormal.y);
 				WRITE_COORD( tr.vecPlaneNormal.z);
-				WRITE_SHORT( iBarnacleSpitSprite );	// model
+				WRITE_SHORT( iBarnacleSpitSprite );			// model
 				WRITE_BYTE ( 10 );			// count
 				WRITE_BYTE ( 30 );			// speed
 				WRITE_BYTE ( 80 );			// noise ( client will divide by 100 )

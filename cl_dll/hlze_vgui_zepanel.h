@@ -330,11 +330,11 @@ public:
 
 	// TODO: unknown purpose
 	int				m_iUnknown0c0;
-	CZEButton	*m_pClass[3];
-	CZEButton	*m_pCrasher[4];
-	CZEButton	*m_pRusher[4];
-	CZEButton	*m_pBreeder[4];
-	CZEButton	*m_pTier3[9];
+	CZEButton		*m_pClass[3];
+	CZEButton		*m_pCrasher[4];
+	CZEButton		*m_pRusher[4];
+	CZEButton		*m_pBreeder[4];
+	CZEButton		*m_pTier3[9];
 };
 
 #endif // HLZE_VGUI_ZEPANEL_H
