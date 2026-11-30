@@ -91,7 +91,7 @@ int CHudHealth::VidInit(void)
 
 	m_HUD_dmg_bio = gHUD.GetSpriteIndex( "dmg_bio" ) + 1;
 	m_HUD_cross = gHUD.GetSpriteIndex( "cross" );
-	m_HUD_crabcross_guess = gHUD.GetSpriteIndex( "cross" );
+	m_HUD_crabcross = gHUD.GetSpriteIndex( "cross" );
 
 	giDmgHeight = gHUD.GetSpriteRect(m_HUD_dmg_bio).right - gHUD.GetSpriteRect(m_HUD_dmg_bio).left;
 	giDmgWidth = gHUD.GetSpriteRect(m_HUD_dmg_bio).bottom - gHUD.GetSpriteRect(m_HUD_dmg_bio).top;
@@ -155,11 +155,11 @@ void CHudHealth::GetPainColor( int &r, int &g, int &b )
 	r = 255 - g;
 	b = 0;
 #else
-	if ( gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess)) )
+	if ( gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)) )
 	{
 		if (m_iHealth > 25)
 		{
-			UnpackRGB(r,g,b, RGB_CRABSUIT_guess);
+			UnpackRGB(r,g,b, RGB_CRABSUIT);
 		}
 		else
 		{
@@ -245,16 +245,16 @@ int CHudHealth::Draw(float flTime)
 		FillRGBA(x, y, iWidth, iHeight, 255, 160, 0, a);
 	}
 
-	if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess)))
+	if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)))
 	{
 		HealthWidth = gHUD.GetSpriteRect(gHUD.m_HUD_number_0).right - gHUD.GetSpriteRect(gHUD.m_HUD_number_0).left;
-		int CrossWidth = gHUD.GetSpriteRect(m_HUD_crabcross_guess).right - gHUD.GetSpriteRect(m_HUD_crabcross_guess).left;
+		int CrossWidth = gHUD.GetSpriteRect(m_HUD_crabcross).right - gHUD.GetSpriteRect(m_HUD_crabcross).left;
 
 		y = ScreenHeight - gHUD.m_iFontHeight - gHUD.m_iFontHeight / 2;
 		x = CrossWidth /2;
 
-		SPR_Set(gHUD.GetSprite(m_HUD_crabcross_guess), r, g, b);
-		SPR_DrawAdditive(0, x, y, &gHUD.GetSpriteRect(m_HUD_crabcross_guess));
+		SPR_Set(gHUD.GetSprite(m_HUD_crabcross), r, g, b);
+		SPR_DrawAdditive(0, x, y, &gHUD.GetSpriteRect(m_HUD_crabcross));
 
 		x = CrossWidth + HealthWidth / 2;
 
@@ -412,7 +412,7 @@ int CHudHealth::DrawDamage(float flTime)
 	if (!m_bitsDamage)
 		return 1;
 
-	UnpackRGB(r,g,b, RGB_CRABSUIT_guess);
+	UnpackRGB(r,g,b, RGB_CRABSUIT);
 	
 	a = (int)( fabs(sin(flTime*2)) * 256.0);
 

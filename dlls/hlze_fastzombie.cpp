@@ -73,11 +73,13 @@ public:
 	static const char *pAttackHitSounds[];
 	static const char *pAttackMissSounds[];
 
-	int		m_iUnknown2c8_guess;
+	// TODO: unknown purpose
+	int		m_iUnknown2c8;
 	float	m_flDiviation;
 	float	m_flNextJump;
 	Vector	m_vecJumpVelocity;
-	int		m_iUnknown2e0_guess[ 5 ];
+	// TODO: unknown purpose
+	int		m_iUnknown2e0[ 5 ];
 	int		m_iTargetRanderamt;
 	int		m_iFrustration;
 };

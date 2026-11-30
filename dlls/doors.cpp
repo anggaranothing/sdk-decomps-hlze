@@ -809,7 +809,8 @@ class CRotDoor : public CBaseDoor
 public:
 	void Spawn( void );
 	virtual void SetToggleState( int state );
-	void EXPORT RotDoorTouch_guess( CBaseEntity *pOther );
+	// TODO: unconfirmed name
+	void EXPORT RotDoorTouch( CBaseEntity *pOther );
 };
 
 LINK_ENTITY_TO_CLASS( func_door_rotating, CRotDoor );
@@ -861,14 +862,14 @@ void CRotDoor::Spawn( void )
 		SetTouch ( NULL );
 	}
 	else // touchable button
-		SetTouch( RotDoorTouch_guess );
+		SetTouch( RotDoorTouch );
 }
 
 
 //
 // Zombie Edition: a rotating door which a headcrab can't open by touching it.
 //
-void CRotDoor::RotDoorTouch_guess( CBaseEntity *pOther )
+void CRotDoor::RotDoorTouch( CBaseEntity *pOther )
 {
 	entvars_t*	pevToucher = pOther->pev;
 

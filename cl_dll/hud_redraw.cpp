@@ -26,7 +26,7 @@
 #include "r_studioint.h"
 
 extern engine_studio_api_t IEngineStudio;
-void HUD_DrawGalluc_guess( int iUnused, float flStart, float flAmount, int iMode, int iFrame );
+void HUD_DrawGalluc( int iUnused, float flStart, float flAmount, int iMode, int iFrame );
 
 #define MAX_LOGO_FRAMES 56
 
@@ -198,19 +198,19 @@ int CHud :: Redraw( float flTime, int intermission )
 	// Zombie Edition: hallucinations
 	int iMax = 1;
 
-	if ( m_iGalluc_guess )
+	if ( m_iGalluc )
 	{
-		if ( m_iGallucReset_guess )
+		if ( m_iGallucReset )
 		{
-			m_flGallucStart_guess = gEngfuncs.GetClientTime() - 0.1;
-			m_iGallucReset_guess = 0;
+			m_flGallucStart = gEngfuncs.GetClientTime() - 0.1;
+			m_iGallucReset = 0;
 		}
 
-		if ( gEngfuncs.GetClientTime() >= m_flGallucNext_guess || m_iGallucReset_guess )
+		if ( gEngfuncs.GetClientTime() >= m_flGallucNext || m_iGallucReset )
 		{
-			m_iGallucMode_guess = gEngfuncs.pfnRandomLong( 0, 2 );
+			m_iGallucMode = gEngfuncs.pfnRandomLong( 0, 2 );
 
-			switch ( m_iGallucMode_guess )
+			switch ( m_iGallucMode )
 			{
 			case 0:
 				iMax = 5;
@@ -223,12 +223,12 @@ int CHud :: Redraw( float flTime, int intermission )
 				break;
 			}
 
-			m_iGallucFrame_guess = gEngfuncs.pfnRandomLong( 1, iMax );
-			m_flGallucNext_guess = gEngfuncs.GetClientTime() + 0.1;
+			m_iGallucFrame = gEngfuncs.pfnRandomLong( 1, iMax );
+			m_flGallucNext = gEngfuncs.GetClientTime() + 0.1;
 		}
 
 		if ( IEngineStudio.IsHardware() )
-			HUD_DrawGalluc_guess( 0, m_flGallucStart_guess, m_flGallucAmount_guess, m_iGallucMode_guess, m_iGallucFrame_guess );
+			HUD_DrawGalluc( 0, m_flGallucStart, m_flGallucAmount, m_iGallucMode, m_iGallucFrame );
 		else
 			DrawHudString( XRES(10), YRES(350), XRES(600), "Swtich to OpenGL mode", 180, 180, 180 ); // sic
 
@@ -236,8 +236,8 @@ int CHud :: Redraw( float flTime, int intermission )
 	}
 	else
 	{
-		m_flGallucNext_guess = gEngfuncs.GetClientTime();
-		m_iGallucReset_guess = 1;
+		m_flGallucNext = gEngfuncs.GetClientTime();
+		m_iGallucReset = 1;
 	}
 
 	return 1;

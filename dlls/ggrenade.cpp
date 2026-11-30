@@ -494,7 +494,7 @@ extern int gmsgWeapPickup;
 int CHandGrenade::AddToPlayer( CBasePlayer *pPlayer )
 {
 	// Zombie Edition: no weapons while wearing the crabsuit bit
-	if ( !(pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess)) && CBasePlayerWeapon::AddToPlayer( pPlayer ) )
+	if ( !(pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT)) && CBasePlayerWeapon::AddToPlayer( pPlayer ) )
 	{
 		MESSAGE_BEGIN( MSG_ONE, gmsgWeapPickup, NULL, pPlayer->pev );
 			WRITE_BYTE( m_iId );

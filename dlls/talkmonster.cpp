@@ -1413,7 +1413,7 @@ BOOL CTalkMonster::CanFollow( void )
 
 void CTalkMonster :: FollowerUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
-	if ( m_useTime <= gpGlobals->time && ((CBasePlayer *)pActivator)->GetUpgrade_guess( 8 ) && !pActivator->IsHeadCrabNow )
+	if ( m_useTime <= gpGlobals->time && ((CBasePlayer *)pActivator)->GetUpgrade( 8 ) && !pActivator->IsHeadCrabNow )
 	{
 		if ( CanFollow() )
 		{

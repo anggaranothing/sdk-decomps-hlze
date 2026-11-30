@@ -987,11 +987,11 @@ void CBaseMonster :: StartTask ( Task_t *pTask )
 			}
 			break;
 		}
-	case TASK_UNKNOWN010_guess:
+	case TASK_UNKNOWN010:
 		{
 			// Zombie Edition: walk to the dropped weapon
 			RouteClear();
-			if ( m_hUnknown16c_guess != NULL && MoveToTarget( m_movementActivity, 1 ) )
+			if ( m_hUnknown16c != NULL && MoveToTarget( m_movementActivity, 1 ) )
 			{
 				ALERT ( at_aiconsole, "GetPathToWeapon successful!!\n" );
 				TaskComplete();

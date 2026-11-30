@@ -1114,8 +1114,8 @@ void CTriggerOnce::Spawn( void )
 
 
 
-#define SF_TRIGGER_HEADCRABONLY_guess	8
-#define SF_TRIGGER_NOHEADCRAB_guess		16
+#define SF_TRIGGER_HEADCRABONLY	8
+#define SF_TRIGGER_ZOMBIEONLY		16
 
 void CBaseTrigger :: MultiTouch( CBaseEntity *pOther )
 {
@@ -1142,12 +1142,12 @@ void CBaseTrigger :: MultiTouch( CBaseEntity *pOther )
 		// Zombie Edition: headcrab-only and no-headcrab spawnflags
 		if ( pevToucher->flags & FL_CLIENT )
 		{
-			if ( pev->spawnflags & SF_TRIGGER_HEADCRABONLY_guess )
+			if ( pev->spawnflags & SF_TRIGGER_HEADCRABONLY )
 			{
 				if ( !CBaseEntity::Instance( pevToucher )->IsHeadCrabNow )
 					return;
 			}
-			else if ( pev->spawnflags & SF_TRIGGER_NOHEADCRAB_guess )
+			else if ( pev->spawnflags & SF_TRIGGER_ZOMBIEONLY )
 			{
 				if ( CBaseEntity::Instance( pevToucher )->IsHeadCrabNow )
 					return;

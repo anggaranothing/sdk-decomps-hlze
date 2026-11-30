@@ -73,17 +73,19 @@ public:
 	int  ISoundMask( void );
 	void BarneyFirePistol( void );
 	// Zombie Edition: weapons picked up from the ground
+	// TODO: unconfirmed names: DropGun, FindWeapon, MoveToWeapon, PickupWeapon,
+	// PickupAmmo, CheckShot
 	void SetActivity ( Activity NewActivity );
 	void CheckAmmo ( void );
-	void DropGun_guess( void );
+	void DropGun( void );
 	BOOL CheckMeleeAttack1 ( float flDot, float flDist );
-	void Reload_guess( void );
+	void Reload( void );
 	CBaseEntity *Kick( void );
-	void FindWeapon_guess( void );
-	void MoveToWeapon_guess( Vector vecWeapon );
-	void PickupWeapon_guess( void );
-	void PickupAmmo_guess( void );
-	BOOL CheckShot_guess( void );
+	void FindWeapon( void );
+	void MoveToWeapon( Vector vecWeapon );
+	void PickupWeapon( void );
+	void PickupAmmo( void );
+	BOOL CheckShot( void );
 	void Shoot( void );
 	void Shotgun( void );
 	void AlertSound( void );
@@ -93,7 +95,7 @@ public:
 	void RunTask( Task_t *pTask );
 	void StartTask( Task_t *pTask );
 	virtual int	ObjectCaps( void ) { return CTalkMonster :: ObjectCaps() | FCAP_CONTINUOUS_USE; }
-	virtual int	IsBarney_guess( void ) { return 1; }
+	virtual int	IsBarney( void ) { return 1; }
 	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	int TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker, float flDamage, int bitsDamageType);
 	BOOL CheckRangeAttack1 ( float flDot, float flDist );
@@ -131,10 +133,12 @@ public:
 	float	m_flPlayerDamage;// how much pain has the player inflicted on me?
 	int		m_cClipSize;
 	int		ClipNum;
-	int		m_iUnknown364_guess;	// set while walking to a weapon
+	// TODO: unknown name
+	int		m_iUnknown364;	// set while walking to a weapon
 	int		m_iBrassShell;
 	int		m_iShotgunShell;
-	int		m_iUnknown370_guess;	// Zombie Edition: unknown, gives retail's class size
+	// TODO: unknown purpose
+	int		m_iUnknown370;	// Zombie Edition: unknown, gives retail's class size
 
 	CUSTOM_SCHEDULES;
 };
@@ -364,17 +368,17 @@ void CBarney :: SetActivity ( Activity NewActivity )
 			iSequence = LookupActivity( ACT_IDLE );
 		}
 
-		if ( m_iUnknown364_guess )
+		if ( m_iUnknown364 )
 		{
 			// arrived at the weapon
-			m_iUnknown364_guess = 0;
-			PickupWeapon_guess();
+			m_iUnknown364 = 0;
+			PickupWeapon();
 		}
 		break;
 	case ACT_RELOAD:
 		if ( ClipNum == 0 )
 		{
-			Reload_guess();
+			Reload();
 		}
 		else if ( pev->weapons == BARNEY_WEAPON_BERETTA )
 		{
@@ -458,7 +462,7 @@ void CBarney :: SetActivity ( Activity NewActivity )
 //=========================================================
 // Zombie Edition: weapon handling
 //=========================================================
-void CBarney :: Reload_guess( void )
+void CBarney :: Reload( void )
 {
 	m_cAmmoLoaded = m_cClipSize;
 	ClipNum--;
@@ -480,7 +484,7 @@ CBaseEntity *CBarney :: Kick( void )
 	{
 		CBaseEntity *pEntity = CBaseEntity::Instance( tr.pHit );
 
-		if ( pEntity->IsPlayer() || pEntity->Unknown0b4_guess() )
+		if ( pEntity->IsPlayer() || pEntity->Unknown0b4() )
 		{
 			if ( pEntity->IsPlayer() && !pEntity->IsHeadCrabNow )
 				return pEntity;
@@ -503,7 +507,7 @@ void CBarney :: CheckAmmo ( void )
 	}
 }
 
-void CBarney :: DropGun_guess( void )
+void CBarney :: DropGun( void )
 {
 	if ( ClipNum == -1 )
 	{
@@ -528,12 +532,12 @@ void CBarney :: DropGun_guess( void )
 
 		pev->weapons = 0;
 		GetAttachment( 0, vecGunPos, vecGunAngles );
-		FindWeapon_guess();
+		FindWeapon();
 		ClipNum = -2;
 	}
 }
 
-void CBarney :: FindWeapon_guess( void )
+void CBarney :: FindWeapon( void )
 {
 	CBaseEntity *pList[100];
 	Vector delta( 1024, 1024, 1024 );
@@ -560,8 +564,8 @@ void CBarney :: FindWeapon_guess( void )
 					{
 						Vector vecWeapon;
 						vecWeapon = vecDest;
-						m_hWeapon_guess = pEntity;
-						MoveToWeapon_guess( vecWeapon );
+						m_hWeapon = pEntity;
+						MoveToWeapon( vecWeapon );
 						return;
 					}
 				}
@@ -577,14 +581,14 @@ void CBarney :: FindWeapon_guess( void )
 	GetScheduleOfType( 21 );
 }
 
-void CBarney :: MoveToWeapon_guess( Vector vecWeapon )
+void CBarney :: MoveToWeapon( Vector vecWeapon )
 {
 	ALERT( at_console, "Moving to weapon...\n" );
 
 	if ( vecWeapon )
 	{
 		MoveToLocation( ACT_RUN, 0, vecWeapon );
-		m_iUnknown364_guess = 1;
+		m_iUnknown364 = 1;
 	}
 	else
 	{
@@ -592,17 +596,17 @@ void CBarney :: MoveToWeapon_guess( Vector vecWeapon )
 	}
 }
 
-void CBarney :: PickupWeapon_guess( void )
+void CBarney :: PickupWeapon( void )
 {
-	if ( m_hWeapon_guess != NULL )
+	if ( m_hWeapon != NULL )
 	{
-		Vector vecTarget = m_hWeapon_guess->pev->origin;
+		Vector vecTarget = m_hWeapon->pev->origin;
 		Vector vecSrc = ( pev ? pev : pev )->origin;	// sic: a stand-in; through ?: the address of pev->origin is not
 																// kept in a register, and VC6 reads the components at pev + 8 as retail does
 
 		if ( (vecTarget - vecSrc).Length() <= 6 )
 		{
-			CBaseEntity *pWeapon = m_hWeapon_guess;
+			CBaseEntity *pWeapon = m_hWeapon;
 
 			if ( FClassnameIs( pWeapon->pev, "weapon_9mmAR" ) )
 			{
@@ -626,13 +630,13 @@ void CBarney :: PickupWeapon_guess( void )
 			m_cAmmoLoaded = m_cClipSize;
 			ClipNum = 0;
 			UTIL_Remove( pWeapon );
-			PickupAmmo_guess();
+			PickupAmmo();
 			GetScheduleOfType( 15 );
 		}
 	}
 }
 
-void CBarney :: PickupAmmo_guess( void )
+void CBarney :: PickupAmmo( void )
 {
 	CBaseEntity *pList[100];
 	Vector delta( 64, 64, 64 );
@@ -691,7 +695,7 @@ BOOL CBarney :: CheckMeleeAttack1 ( float flDot, float flDist )
 }
 
 // not called anywhere in the retail DLL
-BOOL CBarney :: CheckShot_guess( void )
+BOOL CBarney :: CheckShot( void )
 {
 	TraceResult tr;
 
@@ -755,7 +759,7 @@ void CBarney :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE use
 
 	CBasePlayer *pPlayer = (CBasePlayer *)pActivator;
 
-	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws_guess() )
+	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws() )
 	{
 		if ( m_iFood <= 0 )
 		{
@@ -768,7 +772,7 @@ void CBarney :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE use
 		{
 			MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, pActivator->pev );
 				WRITE_BYTE( 11 );
-				WRITE_BYTE( pPlayer->GetZombieClass_guess() );
+				WRITE_BYTE( pPlayer->GetZombieClass() );
 			MESSAGE_END();
 
 			m_flAnimTime = gpGlobals->time + 2;
@@ -793,14 +797,14 @@ void CBarney :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE use
 
 		if ( m_flNextCharge < gpGlobals->time )
 		{
-			if ( pPlayer->GetUpgrade_guess( 1 ) )
+			if ( pPlayer->GetUpgrade( 1 ) )
 				pActivator->pev->armorvalue += 1;
 
 			pActivator->pev->armorvalue += 2;
 			pActivator->TakeHealth( 2, DMG_GENERIC );
 
 			if ( RANDOM_LONG( 0, 1 ) == 1 )
-				pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() + 1 );
+				pPlayer->SetExperience( pPlayer->GetExperience() + 1 );
 
 			m_iFood -= 2;
 			m_flNextCharge = gpGlobals->time + 0.333;
@@ -1041,7 +1045,7 @@ void CBarney :: HandleAnimEvent( MonsterEvent_t *pEvent )
 
 	case BARNEY_AE_RELOAD:
 		EMIT_SOUND( ENT(pev), CHAN_WEAPON, "hgrunt/gr_reload1.wav", 1, ATTN_NORM );
-		Reload_guess();
+		Reload();
 		break;
 
 	case BARNEY_AE_KICK:
@@ -1122,7 +1126,7 @@ void CBarney :: Spawn()
 
 	ClipNum = RANDOM_LONG( 1, 3 );
 	m_cAmmoLoaded = m_cClipSize;
-	m_iUnknown370_guess = 1;
+	m_iUnknown370 = 1;
 
 	MonsterInit();
 }
@@ -1300,7 +1304,7 @@ void CBarney::TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecDir
 		if (bitsDamageType & (DMG_BULLET | DMG_SLASH | DMG_CLUB))
 		{
 			// Zombie Edition: upgrade 5 gets through the armor
-			if ( !(pevAttacker->flags & FL_CLIENT) || !((CBasePlayer *)CBaseEntity::Instance( pevAttacker ))->GetUpgrade_guess( 5 ) )
+			if ( !(pevAttacker->flags & FL_CLIENT) || !((CBasePlayer *)CBaseEntity::Instance( pevAttacker ))->GetUpgrade( 5 ) )
 				flDamage -= 20;
 		}
 		if (flDamage <= 0)
@@ -1315,7 +1319,7 @@ void CBarney::TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecDir
 	case HITGROUP_STOMACH:
 		if (bitsDamageType & (DMG_BULLET | DMG_SLASH | DMG_CLUB | DMG_BLAST))
 		{
-			if ( !(pevAttacker->flags & FL_CLIENT) || !((CBasePlayer *)CBaseEntity::Instance( pevAttacker ))->GetUpgrade_guess( 5 ) )
+			if ( !(pevAttacker->flags & FL_CLIENT) || !((CBasePlayer *)CBaseEntity::Instance( pevAttacker ))->GetUpgrade( 5 ) )
 				flDamage = flDamage / 2;
 		}
 		ptr->iHitgroup = HITGROUP_CHEST;
@@ -1434,7 +1438,7 @@ Schedule_t *CBarney :: GetSchedule ( void )
 		{
 			// Zombie Edition
 			if ( ClipNum == -2 )
-				FindWeapon_guess();
+				FindWeapon();
 
 // dead enemy
 			if ( HasConditions( bits_COND_ENEMY_DEAD ) )
@@ -1491,9 +1495,9 @@ Schedule_t *CBarney :: GetSchedule ( void )
 		}
 
 		// Zombie Edition: first think after spawning
-		if ( m_iUnknown370_guess )
+		if ( m_iUnknown370 )
 		{
-			m_iUnknown370_guess = 0;
+			m_iUnknown370 = 0;
 			SetActivity( ACT_IDLE );
 		}
 
@@ -1633,7 +1637,7 @@ void CDeadBarney :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 
 	CBasePlayer *pPlayer = (CBasePlayer *)pActivator;
 
-	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws_guess() )
+	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws() )
 	{
 		if ( m_iFood <= 0 )
 		{
@@ -1646,7 +1650,7 @@ void CDeadBarney :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 		{
 			MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, pActivator->pev );
 				WRITE_BYTE( 11 );
-				WRITE_BYTE( pPlayer->GetZombieClass_guess() );
+				WRITE_BYTE( pPlayer->GetZombieClass() );
 			MESSAGE_END();
 
 			m_flAnimTime = gpGlobals->time + 2;
@@ -1671,7 +1675,7 @@ void CDeadBarney :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 
 		if ( m_flNextCharge < gpGlobals->time )
 		{
-			if ( pPlayer->GetUpgrade_guess( 1 ) )
+			if ( pPlayer->GetUpgrade( 1 ) )
 				pActivator->pev->armorvalue += 1;
 
 			pActivator->pev->armorvalue += 2;
@@ -1679,8 +1683,8 @@ void CDeadBarney :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 
 			if ( RANDOM_LONG( 0, 1 ) == 1 )
 			{
-				int iExp = pPlayer->GetExperience_guess();
-				pPlayer->SetExperience_guess( iExp + 1 );
+				int iExp = pPlayer->GetExperience();
+				pPlayer->SetExperience( iExp + 1 );
 			}
 
 			m_iFood -= 2;
@@ -1703,7 +1707,7 @@ public:
 
 LINK_ENTITY_TO_CLASS( monster_zombie_barney, CZombieBarney );
 
-extern void SpawnHelmetGibs_guess( entvars_t *pevVictim, int cGibs, int human );	// combat.cpp
+extern void SpawnHelmetGibs( entvars_t *pevVictim, int cGibs, int human );	// combat.cpp
 
 void CZombieBarney :: Spawn( void )
 {
@@ -1725,7 +1729,7 @@ void CZombieBarney :: Spawn( void )
 
 	SetBodygroup( BARNEY_HEAD_GROUP, BARNEY_HEAD_CRAB );
 	pev->skin = 1;
-	SpawnHelmetGibs_guess( pev, 1, 1 );
+	SpawnHelmetGibs( pev, 1, 1 );
 
 	ALERT( at_console, "Setting Sequence..." );
 	SetSequenceByName( "zombify_begin" );
@@ -1753,7 +1757,7 @@ void CZombieBarney :: CreateBZombie( void )
 	ALERT( at_console, "Zombie created" );
 
 	pZombie->pev->body = 1;
-	pZombie->m_iUnknown018_guess = 6;
+	pZombie->m_iUnknown018 = 6;
 	pZombie->pev->sequence = 19;
 
 	UTIL_Remove( this );

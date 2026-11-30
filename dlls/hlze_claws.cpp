@@ -29,7 +29,8 @@
 #define	CROWBAR_BODYHIT_VOLUME 128
 #define	CROWBAR_WALLHIT_VOLUME 512
 
-int iClawsSpitSprite_guess;
+// TODO: unconfirmed name
+int iClawsSpitSprite;
 
 enum claws_e {
 	CLAWS_IDLE = 0,
@@ -41,23 +42,24 @@ enum claws_e {
 	CLAWS_ATTACK2HIT,
 	CLAWS_ATTACK3MISS,
 	CLAWS_ATTACK3HIT,
-	CLAWS_UNKNOWN9_guess,
-	CLAWS_FRENZY1HIT_guess,
-	CLAWS_FRENZY1MISS_guess,
-	CLAWS_FRENZY2MISS_guess,
-	CLAWS_FRENZY2HIT_guess,
-	CLAWS_FRENZY3MISS_guess,
-	CLAWS_FRENZY3HIT_guess
+	CLAWS_IDLE2,
+	CLAWS_FRENZY1HIT,
+	CLAWS_FRENZY1MISS,
+	CLAWS_FRENZY2MISS,
+	CLAWS_FRENZY2HIT,
+	CLAWS_FRENZY3MISS,
+	CLAWS_FRENZY3HIT
 };
 
 class CFeromone : public CBaseEntity
 {
 public:
 	void Spawn( void );
-	void SetCloudOrigin_guess( Vector vecOrigin );
-	static CFeromone *Create_guess( Vector vecOrigin );
+	// TODO: unconfirmed names: SetCloudOrigin, Create, Remove, m_vecCloudOrigin
+	void SetCloudOrigin( Vector vecOrigin );
+	static CFeromone *Create( Vector vecOrigin );
 	void EXPORT Animate( void );
-	void Remove_guess( void );
+	void Remove( void );
 
 	virtual int		Save( CSave &save );
 	virtual int		Restore( CRestore &restore );
@@ -66,15 +68,16 @@ public:
 	int		m_maxFrame;
 	int		color;
 	float	lifetime;
-	Vector	m_vecCloudOrigin_guess;
-	Vector	m_vecUnknown78_guess;
+	Vector	m_vecCloudOrigin;
+	// TODO: unknown purpose
+	Vector	m_vecUnknown78;
 };
 
 class Czomspit : public CBaseEntity
 {
 public:
 	void Spawn( void );
-	void SetSpeed_guess( int iSpeed );
+	void SetSpeed( int iSpeed );
 	static Czomspit *Shoot( Vector vecStart, Vector vecVelocity, CBasePlayer *pOwner );
 	static void Shoot( entvars_t *pevOwner, Vector vecStart, Vector vecVelocity, float flSpeed );
 	void Touch( CBaseEntity *pOther );
@@ -84,7 +87,7 @@ public:
 	virtual int		Restore( CRestore &restore );
 	static	TYPEDESCRIPTION m_SaveData[];
 
-	float	m_flSpeed_guess;
+	float	m_flSpeed;
 	int		m_maxFrame;
 };
 
@@ -117,23 +120,23 @@ void CFeromone::Spawn( void )
 	pev->scale = 5;
 	m_maxFrame = (float) MODEL_FRAMES( pev->modelindex ) - 1;
 
-	UTIL_SetOrigin( pev, m_vecCloudOrigin_guess );
-	ALERT( at_console, " x = %f, ", m_vecCloudOrigin_guess.x );
-	ALERT( at_console, " y = %f, ", m_vecCloudOrigin_guess.y );
-	ALERT( at_console, " y = %f\n", m_vecCloudOrigin_guess.z );
+	UTIL_SetOrigin( pev, m_vecCloudOrigin );
+	ALERT( at_console, " x = %f, ", m_vecCloudOrigin.x );
+	ALERT( at_console, " y = %f, ", m_vecCloudOrigin.y );
+	ALERT( at_console, " y = %f\n", m_vecCloudOrigin.z );
 }
 
 
-void CFeromone::SetCloudOrigin_guess( Vector vecOrigin )
+void CFeromone::SetCloudOrigin( Vector vecOrigin )
 {
-	m_vecCloudOrigin_guess = vecOrigin;
+	m_vecCloudOrigin = vecOrigin;
 }
 
 
-CFeromone *CFeromone::Create_guess( Vector vecOrigin )
+CFeromone *CFeromone::Create( Vector vecOrigin )
 {
 	CFeromone *pCloud = GetClassPtr( (CFeromone *)NULL );
-	pCloud->SetCloudOrigin_guess( vecOrigin );
+	pCloud->SetCloudOrigin( vecOrigin );
 	pCloud->Spawn();
 
 	pCloud->pev->angles = Vector( 0, 0, 0 );
@@ -150,7 +153,7 @@ void CFeromone::Animate( void )
 	if ( lifetime <= gpGlobals->time )
 	{
 		ALERT( at_console, "Ubili sprite\n" );
-		Remove_guess();
+		Remove();
 	}
 
 	pev->nextthink = gpGlobals->time + 0.1;
@@ -164,7 +167,7 @@ void CFeromone::Animate( void )
 }
 
 
-void CFeromone::Remove_guess( void )
+void CFeromone::Remove( void )
 {
 	SetThink( &CBaseEntity::SUB_Remove );
 	pev->nextthink = gpGlobals->time;
@@ -177,7 +180,7 @@ LINK_ENTITY_TO_CLASS( weapon_claws, CClaws );
 void CClaws::Spawn( )
 {
 	Precache( );
-	m_iId = WEAPON_CLAWS_guess;
+	m_iId = WEAPON_CLAWS;
 	SET_MODEL(ENT(pev), "models/w_crowbar.mdl");
 	m_iClip = -1;
 
@@ -187,7 +190,7 @@ void CClaws::Spawn( )
 
 void CClaws::Precache( void )
 {
-	iClawsSpitSprite_guess = PRECACHE_MODEL("sprites/tinyspit.spr");
+	iClawsSpitSprite = PRECACHE_MODEL("sprites/tinyspit.spr");
 	PRECACHE_MODEL("sprites/bigspit.spr");
 	PRECACHE_SOUND("bullchicken/bc_acid1.wav");
 	PRECACHE_SOUND("bullchicken/bc_spithit1.wav");
@@ -219,7 +222,7 @@ int CClaws::GetItemInfo(ItemInfo *p)
 	p->iMaxClip = WEAPON_NOCLIP;
 	p->iSlot = 0;
 	p->iPosition = 1;
-	p->iId = WEAPON_CLAWS_guess;
+	p->iId = WEAPON_CLAWS;
 	p->iWeight = 0;
 	return 1;
 }
@@ -228,11 +231,11 @@ int CClaws::GetItemInfo(ItemInfo *p)
 BOOL CClaws::Deploy( )
 {
 	if ( m_pPlayer )
-		m_pPlayer->SetClaws_guess( TRUE );
+		m_pPlayer->SetClaws( TRUE );
 	else
 		ALERT( at_console, "Z_ED ERROR: Claws deploy use bad m_pPlayer!\n" );
 
-	m_fCanSwing_guess = 1;
+	m_fCanSwing = 1;
 
 	return DefaultDeploy( "models/v_zclaws.mdl", "models/p_crowbar.mdl", CLAWS_DRAW, "claws", 0.5 );
 }
@@ -241,7 +244,7 @@ BOOL CClaws::Deploy( )
 void CClaws::Holster( int skiplocal /* = 0 */ )
 {
 	if ( m_pPlayer )
-		m_pPlayer->SetClaws_guess( FALSE );
+		m_pPlayer->SetClaws( FALSE );
 	else
 		ALERT( at_console, "Z_ED ERROR: Claws deploy use bad m_pPlayer!\n" );
 
@@ -250,8 +253,9 @@ void CClaws::Holster( int skiplocal /* = 0 */ )
 }
 
 
-// Zombie Edition: crowbar.cpp's helper, copied here; not static, retail emits it in definition order (name ours)
-void ClawsFindHullIntersection_guess( const Vector &vecSrc, TraceResult &tr, float *mins, float *maxs, edict_t *pEntity )
+// Zombie Edition: crowbar.cpp's helper, copied here; not static, retail emits it in definition order
+// TODO: unconfirmed name
+void ClawsFindHullIntersection( const Vector &vecSrc, TraceResult &tr, float *mins, float *maxs, edict_t *pEntity )
 {
 	int			i, j, k;
 	float		distance;
@@ -298,12 +302,12 @@ void ClawsFindHullIntersection_guess( const Vector &vecSrc, TraceResult &tr, flo
 
 void CClaws::PrimaryAttack()
 {
-	if ( m_fCanSwing_guess )
+	if ( m_fCanSwing )
 	{
 		if (! Swing( 1 ))
 		{
 			SetThink( &CClaws::SwingAgain );
-			if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess) )
+			if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT) )
 				pev->nextthink = gpGlobals->time + 1;
 			else
 				pev->nextthink = gpGlobals->time + 3;
@@ -326,7 +330,7 @@ void CClaws::SwingAgain( void )
 
 void CClaws::ShootAgain( void )
 {
-	Fire_guess( 0 );
+	Fire( 0 );
 }
 
 
@@ -351,7 +355,7 @@ int CClaws::Swing( int fFirst )
 			// This is and approximation of the "best" intersection
 			CBaseEntity *pHit = CBaseEntity::Instance( tr.pHit );
 			if ( !pHit || pHit->IsBSPModel() )
-				ClawsFindHullIntersection_guess( vecSrc, tr, VEC_DUCK_HULL_MIN, VEC_DUCK_HULL_MAX, m_pPlayer->edict() );
+				ClawsFindHullIntersection( vecSrc, tr, VEC_DUCK_HULL_MIN, VEC_DUCK_HULL_MAX, m_pPlayer->edict() );
 			vecEnd = tr.vecEndPos;	// This is the point on the actual surface (the hull could have hit space)
 		}
 	}
@@ -368,16 +372,16 @@ int CClaws::Swing( int fFirst )
 			m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 1.0f;
 			// player "shoot" animation
 			m_pPlayer->SetAnimation( PLAYER_ATTACK1 );
-			if ( m_pPlayer->GetFrenzy_guess() )
+			if ( m_pPlayer->GetFrenzy() )
 			{
 				switch( ((m_iSwing++) % 2) + 1 )
 				{
 				case 0:
-					SendWeaponAnim( CLAWS_FRENZY1MISS_guess ); break;
+					SendWeaponAnim( CLAWS_FRENZY1MISS ); break;
 				case 1:
-					SendWeaponAnim( CLAWS_FRENZY2MISS_guess ); break;
+					SendWeaponAnim( CLAWS_FRENZY2MISS ); break;
 				case 2:
-					SendWeaponAnim( CLAWS_FRENZY3MISS_guess ); break;
+					SendWeaponAnim( CLAWS_FRENZY3MISS ); break;
 				}
 			}
 			else
@@ -396,16 +400,16 @@ int CClaws::Swing( int fFirst )
 	}
 	else
 	{
-		if ( m_pPlayer->GetFrenzy_guess() )
+		if ( m_pPlayer->GetFrenzy() )
 		{
 			switch( ((m_iSwing++) % 2) + 1 )
 			{
 			case 0:
-				SendWeaponAnim( CLAWS_FRENZY1HIT_guess ); break;
+				SendWeaponAnim( CLAWS_FRENZY1HIT ); break;
 			case 1:
-				SendWeaponAnim( CLAWS_FRENZY2HIT_guess ); break;
+				SendWeaponAnim( CLAWS_FRENZY2HIT ); break;
 			case 2:
-				SendWeaponAnim( CLAWS_FRENZY3HIT_guess ); break;
+				SendWeaponAnim( CLAWS_FRENZY3HIT ); break;
 			}
 		}
 		else
@@ -455,15 +459,15 @@ int CClaws::Swing( int fFirst )
 
 				// a victim that has not noticed the zombie dies at once
 				CBaseMonster *pMonster = (CBaseMonster *)pEntity;
-				if ( !pMonster->HasConditions( bits_COND_SEE_CLIENT ) && m_pPlayer->GetUpgrade_guess( 15 ) && pMonster->IsAlive() )
+				if ( !pMonster->HasConditions( bits_COND_SEE_CLIENT ) && m_pPlayer->GetUpgrade( 15 ) && pMonster->IsAlive() )
 				{
-					if ( pMonster->m_hEnemy != m_pPlayer || (m_pPlayer->pev->flags & FL_STEALTH_guess) )
+					if ( pMonster->m_hEnemy != m_pPlayer || (m_pPlayer->pev->flags & FL_STEALTH) )
 						iDamage = pMonster->pev->health;
 				}
 			}
 		}
 
-		if ( m_pPlayer->GetZombieClass_guess() == 1 )
+		if ( m_pPlayer->GetZombieClass() == 1 )
 			iDamage *= 2;
 
 		// hit
@@ -489,7 +493,7 @@ int CClaws::Swing( int fFirst )
 			}
 
 			// only the crabsuit grunts as it claws
-			if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess) )
+			if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT) )
 			{
 				switch( RANDOM_LONG(0,1) )
 				{
@@ -508,7 +512,7 @@ int CClaws::Swing( int fFirst )
 
 		m_pPlayer->m_iWeaponVolume = flVol * CROWBAR_WALLHIT_VOLUME;
 
-		if ( m_pPlayer->GetFrenzy_guess() )
+		if ( m_pPlayer->GetFrenzy() )
 			m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 0.4;
 		else
 			m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 0.8;
@@ -543,14 +547,14 @@ void Czomspit::Spawn( void )
 	pev->scale = 0.5;
 	UTIL_SetSize( pev, Vector( 0, 0, 0), Vector(0, 0, 0) );
 	m_maxFrame = (float) MODEL_FRAMES( pev->modelindex ) - 1;
-	pev->velocity = m_flSpeed_guess * gpGlobals->v_forward;
+	pev->velocity = m_flSpeed * gpGlobals->v_forward;
 }
 
 
-void Czomspit::SetSpeed_guess( int iSpeed )
+void Czomspit::SetSpeed( int iSpeed )
 {
-	m_flSpeed_guess = iSpeed;
-	ALERT( at_console, "in SetSpeed = %f\n", m_flSpeed_guess );
+	m_flSpeed = iSpeed;
+	ALERT( at_console, "in SetSpeed = %f\n", m_flSpeed );
 }
 
 
@@ -586,7 +590,7 @@ void Czomspit::Animate( void )
 void Czomspit::Shoot( entvars_t *pevOwner, Vector vecStart, Vector vecVelocity, float flSpeed )
 {
 	Czomspit *pSpit = GetClassPtr( (Czomspit *)NULL );
-	pSpit->SetSpeed_guess( flSpeed );
+	pSpit->SetSpeed( flSpeed );
 	pSpit->Spawn();
 
 	UTIL_SetOrigin( pSpit->pev, vecStart );
@@ -634,7 +638,7 @@ void Czomspit::Touch( CBaseEntity *pOther )
 				WRITE_COORD( tr.vecPlaneNormal.x);	// dir
 				WRITE_COORD( tr.vecPlaneNormal.y);
 				WRITE_COORD( tr.vecPlaneNormal.z);
-				WRITE_SHORT( iClawsSpitSprite_guess );	// model
+				WRITE_SHORT( iClawsSpitSprite );	// model
 				WRITE_BYTE ( 5 );			// count
 				WRITE_BYTE ( 30 );			// speed
 				WRITE_BYTE ( 80 );			// noise ( client will divide by 100 )
@@ -645,19 +649,19 @@ void Czomspit::Touch( CBaseEntity *pOther )
 			pOther->TakeDamage( pev, pev, gSkillData.bullsquidDmgSpit, DMG_BULLET );
 
 			// the spit may infest a turret it hits
-			if ( pOther->Unknown0b8_guess() && !RANDOM_LONG(0,15) )
+			if ( pOther->Unknown0b8() && !RANDOM_LONG(0,15) )
 			{
 				CBaseEntity::Create( "monster_infested_turret", pOther->pev->origin, pOther->pev->angles, ENT(pOther->pev) );
 				ALERT( at_console, "Infested Turret created" );
 				UTIL_Remove( pOther );
 			}
-			if ( pOther->Unknown0bc_guess() && !RANDOM_LONG(0,15) )
+			if ( pOther->Unknown0bc() && !RANDOM_LONG(0,15) )
 			{
 				CBaseEntity::Create( "monster_infested_miniturret", pOther->pev->origin, pOther->pev->angles, ENT(pOther->pev) );
 				ALERT( at_console, "Infested MiniTurret created" );
 				UTIL_Remove( pOther );
 			}
-			if ( pOther->Unknown0c0_guess() && !RANDOM_LONG(0,15) )
+			if ( pOther->Unknown0c0() && !RANDOM_LONG(0,15) )
 			{
 				CBaseEntity::Create( "monster_infested_sentry", pOther->pev->origin, pOther->pev->angles, ENT(pOther->pev) );
 				ALERT( at_console, "Infested Sentry created" );
@@ -671,11 +675,11 @@ void Czomspit::Touch( CBaseEntity *pOther )
 }
 
 
-int CClaws::Fire_guess( int iUnused )
+int CClaws::Fire( int iUnused )
 {
-	if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess) )
+	if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT) )
 	{
-		m_fCanSwing_guess = 1;
+		m_fCanSwing = 1;
 		m_flNextSecondaryAttack = UTIL_WeaponTimeBase() + 1;
 
 		UTIL_MakeVectors( m_pPlayer->pev->v_angle );
@@ -687,9 +691,9 @@ int CClaws::Fire_guess( int iUnused )
 		vecDir[0]; vecDir[1];
 		m_pPlayer->FireBulletsPlayer( 1, vecSrc, vecDir, VECTOR_CONE_3DEGREES, 8192, BULLET_PLAYER_MP5, 2, 0, m_pPlayer->pev, m_pPlayer->random_seed );
 
-		Czomspit::Shoot( pev, vecSrc, vecDir, m_flSpitSpeed_guess );
+		Czomspit::Shoot( pev, vecSrc, vecDir, m_flSpitSpeed );
 
-		m_flSpitSpeed_guess = 0;
+		m_flSpitSpeed = 0;
 		return 1;
 	}
 	return 0;
@@ -698,12 +702,12 @@ int CClaws::Fire_guess( int iUnused )
 
 void CClaws::SecondaryAttack( void )
 {
-	if ( m_pPlayer && m_pPlayer->GetUpgrade_guess( 2 ) )
+	if ( m_pPlayer && m_pPlayer->GetUpgrade( 2 ) )
 	{
 		if ( m_fInAttack == 0 )
 		{
-			m_flSpitSpeed_guess = 100;
-			m_fCanSwing_guess = 0;
+			m_flSpitSpeed = 100;
+			m_fCanSwing = 0;
 			m_fInAttack = 1;
 			m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 0.1;
 			m_pPlayer->m_flStartCharge = gpGlobals->time + 0.1;
@@ -715,17 +719,17 @@ void CClaws::SecondaryAttack( void )
 		}
 		else
 		{
-			if ( m_flSpitSpeed_guess >= 1000 )
+			if ( m_flSpitSpeed >= 1000 )
 			{
 				SendWeaponAnim( CLAWS_ATTACK1HIT );
-				Fire_guess( 1 );
+				Fire( 1 );
 				m_fInAttack = 0;
 				m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 1.0;
 				m_pPlayer->m_flNextAttack = UTIL_WeaponTimeBase() + 1;
 			}
 			else if ( gpGlobals->time >= m_pPlayer->m_flStartCharge )
 			{
-				m_flSpitSpeed_guess += 25;
+				m_flSpitSpeed += 25;
 			}
 		}
 	}
@@ -739,7 +743,7 @@ void CClaws::WeaponIdle( void )
 
 	if ( m_fInAttack )
 	{
-		Fire_guess( 1 );
+		Fire( 1 );
 		m_fInAttack = 0;
 		m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 2.0;
 	}

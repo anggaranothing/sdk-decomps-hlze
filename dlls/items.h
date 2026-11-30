@@ -24,7 +24,8 @@ public:
 	void	EXPORT ItemTouch( CBaseEntity *pOther );
 	void	EXPORT Materialize( void );
 	virtual BOOL MyTouch( CBasePlayer *pPlayer ) { return FALSE; };
-	virtual BOOL MyTouch2_guess( CBasePlayer *pPlayer ) { return FALSE; };	// Zombie Edition, never overridden
+	// TODO: unconfirmed name
+	virtual BOOL MyTouch2( CBasePlayer *pPlayer ) { return FALSE; };	// Zombie Edition, never overridden
 };
 
 #endif // ITEMS_H

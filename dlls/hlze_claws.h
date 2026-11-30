@@ -35,15 +35,17 @@ public:
 	void PrimaryAttack( void );
 	void SecondaryAttack( void );
 	int Swing( int fFirst );
-	int Fire_guess( int iUnused );
+	// TODO: unconfirmed name
+	int Fire( int iUnused );
 	BOOL Deploy( void );
 	void Holster( int skiplocal = 0 );
 	void Reload( void ) {}
 	void WeaponIdle( void );
 	int m_iSwing;
 	TraceResult m_trHit;
-	float m_flSpitSpeed_guess;
-	int m_fCanSwing_guess;
+	// TODO: unconfirmed names
+	float m_flSpitSpeed;
+	int m_fCanSwing;
 
 	virtual BOOL UseDecrement( void )
 	{

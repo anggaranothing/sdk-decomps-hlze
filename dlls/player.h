@@ -168,7 +168,7 @@ public:
 	int			m_iClientHideHUD;
 	int			m_iFOV;			// field of view
 	int			m_iClientFOV;	// client's known FOV
-	int			m_iClientExp_guess;	// Zombie Edition: client's known Experience
+	int			m_iClientExp;	// Zombie Edition: client's known Experience
 	// usable player items 
 	CBasePlayerItem	*m_rgpPlayerItems[MAX_ITEM_TYPES];
 	CBasePlayerItem *m_pActiveItem;
@@ -273,22 +273,23 @@ public:
 	void WaterMove( void );
 	void EXPORT PlayerDeathThink( void );
 	void EXPORT HClawsTouch( CBaseEntity *pOther );	// Zombie Edition: weapon_hclaws leap
-	void StartHClawsTouch_guess( void );
+	void StartHClawsTouch( void );
 	void PlayerUse( void );
 
 	// Zombie Edition: upgrades and abilities
-	int GetUpgrade_guess( int iUpgrade );
-	void SetUpgrade_guess( int iUpgrade );
-	void SetExperience_guess( int iExperience );
-	int GetExperience_guess( void );
-	void UpdateStealth_guess( int iSpeed );
-	int GetFrenzy_guess( void );
-	void ToggleFrenzy_guess( void );
-	void CommandBrood_guess( void );
-	void ClawsLeap_guess( void );
-	void SetClaws_guess( BOOL fClaws );
-	BOOL GetClaws_guess( void );
-	void ZombifySound_guess( void );
+	int GetUpgrade( int iUpgrade );
+	void SetUpgrade( int iUpgrade );
+	void SetExperience( int iExperience );
+	int GetExperience( void );
+	void UpdateStealth( int iSpeed );
+	int GetFrenzy( void );
+	void ToggleFrenzy( void );
+	// TODO: unconfirmed names (CommandBrood, ClawsLeap)
+	void CommandBrood( void );
+	void ClawsLeap( void );
+	void SetClaws( BOOL fClaws );
+	BOOL GetClaws( void );
+	void ZombifySound( void );
 
 	void CheckSuitUpdate();
 	void SetSuitUpdate(char *name, int fgroup, int iNoRepeat);
@@ -334,16 +335,18 @@ public:
 	float m_flNextChatTime;
 
 	// Zombie Edition: names, types and order from retail's save table
-	void SetZombieClass_guess( int iClass );
-	int GetZombieClass_guess( void );
-	void BecomeHeadCrab_guess( void );
-	void SpawnAsHeadCrab_guess( void );
-	void SetActiveItem_guess( CBasePlayerItem *pItem );
-	void MoveNearLocation_guess( Vector vecGoal );
-	void FinishZombify_guess( void );
-	void StartResurrect_guess( void );
-	void ResurrectNearby_guess( void );
-	int GetMaxSpeed_guess( void );			// in client.cpp
+	void SetZombieClass( int iClass );
+	int GetZombieClass( void );
+	void BecomeHeadCrab( void );
+	void SpawnAsHeadCrab( void );
+	// TODO: unconfirmed names: SetActiveItem, MoveNearLocation, FinishZombify,
+	// StartRessurect, GetMaxSpeed
+	void SetActiveItem( CBasePlayerItem *pItem );
+	void MoveNearLocation( Vector vecGoal );
+	void FinishZombify( void );
+	void StartRessurect( void );
+	void RessurectNearby( void );
+	int GetMaxSpeed( void );			// in client.cpp
 	int zombieclass;
 	BOOL CrHealthUp;
 	BOOL CrArmorUp;
@@ -363,24 +366,29 @@ public:
 	BOOL BrBabyCrab;
 	BOOL BrRessurect;
 	BOOL BrDummy;
-	float m_flScreamTime_guess;		// next long jump scream
+	float m_flScreamTime;		// next long jump scream
 	float HPRegenTime;
 	float APDecreaseTime;
 	float APFrDecreaseTime;
-	float m_flUnknown7e0_guess;
-	float m_flZombifyTime_guess;
-	float m_flResurrectNext_guess;
-	float m_flResurrectTime_guess;
+	// TODO: unknown purpose; a 1.5 second timer
+	float m_flUnknown7e0;
+	// TODO: unconfirmed names (not in the save table)
+	float m_flZombifyTime;
+	float m_flRessurectNext;
+	float m_flRessurectTime;
 	float BCRechargeTime;
 	BOOL Frenzy;
 	BOOL Claws;
 	BOOL CrabViewOn;
 	BOOL IsZombifying;
-	int m_iUnknown804_guess;
-	BOOL m_bResurrectPending_guess;
+	// TODO: unknown purpose
+	int m_iUnknown804;
+	// TODO: unconfirmed name
+	BOOL m_bRessurectPending;
 	int Experience;
-	int m_iUnknown810_guess;
-	float m_flUnknown814_guess;
+	// TODO: unknown purpose (810, 814)
+	int m_iUnknown810;
+	float m_flUnknown814;
 	float feromonetime;
 	BOOL feromonetimenow;
 	BOOL SpawnedAsHeadcrab;

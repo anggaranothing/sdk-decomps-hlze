@@ -37,13 +37,13 @@
 #define	ZOMBIE_AE_ATTACK_RIGHT		0x01
 #define	ZOMBIE_AE_ATTACK_LEFT		0x02
 #define	ZOMBIE_AE_ATTACK_BOTH		0x03
-#define	ZOMBIE_AE_FEED_guess		0x05
-#define	ZOMBIE_AE_NADE_ARM_guess	0x0A
-#define	ZOMBIE_AE_GETUP_DONE_guess	0x0B
+#define	ZOMBIE_AE_FEED		0x05
+#define	ZOMBIE_AE_NADE_ARM	0x0A
+#define	ZOMBIE_AE_NADE_ARM_DONE	0x0B
 
 #define ZOMBIE_FLINCH_DELAY			2		// at most one flinch every n secs
 
-#define	TASK_ZOMBIE_GET_PATH_TO_ENEMY_CORPSE_guess	0
+#define	TASK_ZOMBIE_GET_PATH_TO_ENEMY_CORPSE	0
 
 // Zombie Edition: zombie.mdl's bodygroups (the body group's submodel is also pev->body)
 #define	ZOMBIE_BODY_GROUP			0
@@ -64,10 +64,11 @@
 #define	ZOMBIE_NADE_NONE			0
 #define	ZOMBIE_NADE_GRENADE			1
 
-// m_flNadeState_guess
-#define	ZOMBIE_NADE_READY_guess		-1
-#define	ZOMBIE_NADE_ARMED_guess		1
-#define	ZOMBIE_NADE_DROPPED_guess	-2
+// m_flNadeState
+// TODO: unconfirmed names
+#define	ZOMBIE_NADE_READY		-1
+#define	ZOMBIE_NADE_ARMED		1
+#define	ZOMBIE_NADE_DROPPED	-2
 
 class CZombie : public CTalkMonster
 {
@@ -88,34 +89,36 @@ public:
 	MONSTERSTATE GetIdealState( void );
 	void DeclineFollowing( void );
 	int ObjectCaps( void ) { return CTalkMonster::ObjectCaps() | FCAP_IMPULSE_USE; }
-	int Unknown0a4_guess( void ) { return 1; }
+	int Unknown0a4( void ) { return 1; }
 
 	float m_flPlayerDamage;
 	float m_flNextFlinch;
-	float m_flNextWander_guess;
-	float m_flWanderStart_guess;
-	int m_fHeadGone_guess;
-	int m_fRightLegGone_guess;
-	int m_fLeftLegGone_guess;
-	int m_fHasNades_guess;
-	int m_fWandering_guess;
-	float m_flNadeState_guess;
-	int m_iSpawnSequence_guess;
+	// TODO: unconfirmed names, except m_fHasNades (the FGD's "Hgrunt with grenades")
+	float m_flNextWander;
+	float m_flWanderStart;
+	int m_fHeadGone;
+	int m_fRightLegGone;
+	int m_fLeftLegGone;
+	int m_fHasNades;
+	int m_fWandering;
+	float m_flNadeState;
+	int m_iSpawnSequence;
 
 	void PainSound( void );
 	void AlertSound( void );
 	void IdleSound( void );
 	void AttackSound( void );
-	void NadeArmSound_guess( void );
+	void NadeArmSound( void );
 
-	void RiseThink_guess( void );
-	void SetupThink_guess( void );
-	void WanderStop_guess( void );
-	void WanderStart_guess( void );
-	void Wander_guess( void );
-	void WanderDone_guess( void );
-	void DropNade_guess( void );
-	void SpawnHeadCrab_guess( void );
+	// TODO: unconfirmed names
+	void RiseThink( void );
+	void SetupThink( void );
+	void WanderStop( void );
+	void WanderStart( void );
+	void Wander( void );
+	void WanderDone( void );
+	void DropNade( void );
+	void SpawnHeadCrab( void );
 	void TalkInit( void );
 
 	static const char *pAttackHitSounds[];
@@ -124,11 +127,11 @@ public:
 	static const char *pIdleSounds[];
 	static const char *pAlertSounds[];
 	static const char *pPainSounds[];
-	static const char *pNadeAttackSounds_guess[];
-	static const char *pNadeIdleSounds_guess[];
-	static const char *pNadeAlertSounds_guess[];
-	static const char *pNadePainSounds_guess[];
-	static const char *pNadeArmSounds_guess[];
+	static const char *pNadeAttackSounds[];
+	static const char *pNadeIdleSounds[];
+	static const char *pNadeAlertSounds[];
+	static const char *pNadePainSounds[];
+	static const char *pNadeArmSounds[];
 
 	// No range attacks
 	BOOL CheckRangeAttack1 ( float flDot, float flDist ) { return FALSE; }
@@ -191,13 +194,13 @@ const char *CZombie::pPainSounds[] =
 	"zombie/zo_pain2.wav",
 };
 
-const char *CZombie::pNadeAttackSounds_guess[] =
+const char *CZombie::pNadeAttackSounds[] =
 {
 	"zombie/zo_nade_attack1.wav",
 	"zombie/zo_nade_attack2.wav",
 };
 
-const char *CZombie::pNadeIdleSounds_guess[] =
+const char *CZombie::pNadeIdleSounds[] =
 {
 	"zombie/zo_nade_idle1.wav",
 	"zombie/zo_nade_idle2.wav",
@@ -205,20 +208,20 @@ const char *CZombie::pNadeIdleSounds_guess[] =
 	"zombie/zo_nade_idle4.wav",
 };
 
-const char *CZombie::pNadeAlertSounds_guess[] =
+const char *CZombie::pNadeAlertSounds[] =
 {
 	"zombie/zo_nade_alert10.wav",
 	"zombie/zo_nade_alert20.wav",
 	"zombie/zo_nade_alert30.wav",
 };
 
-const char *CZombie::pNadePainSounds_guess[] =
+const char *CZombie::pNadePainSounds[] =
 {
 	"zombie/zo_nade_pain1.wav",
 	"zombie/zo_nade_pain2.wav",
 };
 
-const char *CZombie::pNadeArmSounds_guess[] =
+const char *CZombie::pNadeArmSounds[] =
 {
 	"zombie/zombie_nade_arm1.wav",
 	"zombie/zombie_nade_arm2.wav",
@@ -325,7 +328,7 @@ Task_t	tlZombieVictoryDance[] =
 	{ TASK_STOP_MOVING,						(float)0					},
 	{ TASK_SET_FAIL_SCHEDULE,				(float)SCHED_NONE			},
 	{ TASK_WAIT,							(float)0.2					},
-	{ TASK_ZOMBIE_GET_PATH_TO_ENEMY_CORPSE_guess,	(float)0			},
+	{ TASK_ZOMBIE_GET_PATH_TO_ENEMY_CORPSE,	(float)0			},
 	{ TASK_WALK_PATH,						(float)0					},
 	{ TASK_WAIT_FOR_MOVEMENT,				(float)0					},
 	{ TASK_FACE_ENEMY,						(float)0					},
@@ -373,31 +376,31 @@ int	CZombie :: Classify ( void )
 // RiseThink - Zombie Edition: back up after a fall, with the
 // health it had
 //=========================================================
-void CZombie :: RiseThink_guess ( void )
+void CZombie :: RiseThink ( void )
 {
 	int iHealth = pev->health;
 	MonsterInit();
 	pev->health = iHealth;
 }
 
-void CZombie :: WanderStop_guess ( void )
+void CZombie :: WanderStop ( void )
 {
-	m_fWandering_guess = 0;
+	m_fWandering = 0;
 }
 
 //=========================================================
 // DropNade - Zombie Edition: drops the armed grenade
 //=========================================================
-void CZombie :: DropNade_guess ( void )
+void CZombie :: DropNade ( void )
 {
-	if ( m_flNadeState_guess != ZOMBIE_NADE_READY_guess && m_flNadeState_guess != ZOMBIE_NADE_DROPPED_guess )
+	if ( m_flNadeState != ZOMBIE_NADE_READY && m_flNadeState != ZOMBIE_NADE_DROPPED )
 	{
 		if ( GetBodygroup( ZOMBIE_NADE_GROUP ) && GetBodygroup( ZOMBIE_HEAD_GROUP ) == ZOMBIE_HEAD_GRUNT2 )
 		{
 			UTIL_MakeVectors( pev->angles );
 			CGrenade::ShootTimed( pev, pev->origin + gpGlobals->v_forward * 17 - gpGlobals->v_right * 27 + gpGlobals->v_up * 6, g_vecZero, 3 );
 			SetBodygroup( ZOMBIE_NADE_GROUP, ZOMBIE_NADE_NONE );
-			m_flNadeState_guess = ZOMBIE_NADE_DROPPED_guess;
+			m_flNadeState = ZOMBIE_NADE_DROPPED;
 		}
 	}
 }
@@ -411,16 +414,16 @@ void CZombie :: TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecD
 	{
 		if ( ptr->iHitgroup == HITGROUP_HEAD )
 		{
-			m_fHeadGone_guess = 1;
+			m_fHeadGone = 1;
 			ptr->iHitgroup = HITGROUP_HEAD;
 			ALERT( at_console, "HEADSHOT!\n" );
 		}
 		else if ( ptr->iHitgroup == HITGROUP_LEFTLEG )
 		{
-			m_fLeftLegGone_guess = 1;
-			SetThink( &CZombie::RiseThink_guess );
+			m_fLeftLegGone = 1;
+			SetThink( &CZombie::RiseThink );
 			ptr->iHitgroup = HITGROUP_LEFTLEG;
-			if ( m_fRightLegGone_guess )
+			if ( m_fRightLegGone )
 			{
 				UTIL_SetSize( pev, Vector( -16, -32, 0 ), Vector( 16, 32, 36 ) );
 				pev->view_ofs = Vector( 0, 0, 8 );
@@ -428,11 +431,11 @@ void CZombie :: TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecD
 		}
 		else if ( ptr->iHitgroup == HITGROUP_RIGHTLEG )
 		{
-			m_fRightLegGone_guess = 1;
-			SetThink( &CZombie::RiseThink_guess );
+			m_fRightLegGone = 1;
+			SetThink( &CZombie::RiseThink );
 			pev->view_ofs = Vector( 0, 0, 8 );
 			ptr->iHitgroup = HITGROUP_RIGHTLEG;
-			if ( m_fLeftLegGone_guess )
+			if ( m_fLeftLegGone )
 			{
 				UTIL_SetSize( pev, Vector( -16, -32, 0 ), Vector( 16, 32, 36 ) );
 				pev->view_ofs = Vector( 0, 0, 8 );
@@ -447,11 +450,11 @@ void CZombie :: TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecD
 			ptr->iHitgroup = HITGROUP_CHEST;
 			if ( !RANDOM_LONG( 0, 2 ) )
 			{
-				if ( !pev->deadflag && m_fRightLegGone_guess == 1 && m_fLeftLegGone_guess == 1 )
+				if ( !pev->deadflag && m_fRightLegGone == 1 && m_fLeftLegGone == 1 )
 				{
 					SetSequenceByName( "riseandfall" );
 					pev->nextthink = gpGlobals->time + 3.1;
-					SetThink( &CZombie::RiseThink_guess );
+					SetThink( &CZombie::RiseThink );
 				}
 			}
 		}
@@ -472,28 +475,28 @@ void CZombie :: SetActivity ( Activity NewActivity )
 	switch ( NewActivity )
 	{
 	case ACT_RUN:
-		if ( m_fRightLegGone_guess == 1 && m_fLeftLegGone_guess == 1 )
+		if ( m_fRightLegGone == 1 && m_fLeftLegGone == 1 )
 		{
 			iSequence = LookupSequence( "limp_leg_run" );
 		}
-		else if ( m_flNadeState_guess != ZOMBIE_NADE_READY_guess && m_flNadeState_guess != ZOMBIE_NADE_DROPPED_guess && m_fHasNades_guess )
+		else if ( m_flNadeState != ZOMBIE_NADE_READY && m_flNadeState != ZOMBIE_NADE_DROPPED && m_fHasNades )
 		{
 			iSequence = LookupSequence( "run_grenade" );
 		}
-		else if ( m_fRightLegGone_guess == 1 )
+		else if ( m_fRightLegGone == 1 )
 		{
 			iSequence = LookupSequence( "run_limp_right" );
 		}
-		else if ( m_fLeftLegGone_guess == 1 )
+		else if ( m_fLeftLegGone == 1 )
 		{
 			iSequence = LookupSequence( "run_limp_left" );
 		}
 		else
 		{
-			if ( m_fHasNades_guess )
+			if ( m_fHasNades )
 				ALERT( at_console, "Can Use Nades and..." );
 
-			if ( m_hEnemy != NULL && m_flNadeState_guess == ZOMBIE_NADE_READY_guess && m_fHasNades_guess )
+			if ( m_hEnemy != NULL && m_flNadeState == ZOMBIE_NADE_READY && m_fHasNades )
 			{
 				ALERT( at_console, "FIRE IN THE HOLE!\n" );
 				iSequence = LookupActivity( ACT_SPECIAL_ATTACK1 );
@@ -506,7 +509,7 @@ void CZombie :: SetActivity ( Activity NewActivity )
 		}
 		break;
 	case ACT_WALK:
-		if ( m_fRightLegGone_guess == 1 && m_fLeftLegGone_guess == 1 )
+		if ( m_fRightLegGone == 1 && m_fLeftLegGone == 1 )
 		{
 			iSequence = LookupSequence( "limp_leg_walk" );
 		}
@@ -516,12 +519,12 @@ void CZombie :: SetActivity ( Activity NewActivity )
 		}
 		break;
 	case ACT_IDLE:
-		if ( m_fRightLegGone_guess == 1 && m_fLeftLegGone_guess == 1 )
+		if ( m_fRightLegGone == 1 && m_fLeftLegGone == 1 )
 		{
-			DropNade_guess();
+			DropNade();
 			iSequence = LookupActivity( ACT_COMBAT_IDLE );
 		}
-		else if ( m_flNadeState_guess != ZOMBIE_NADE_READY_guess && m_flNadeState_guess != ZOMBIE_NADE_DROPPED_guess && m_fHasNades_guess )
+		else if ( m_flNadeState != ZOMBIE_NADE_READY && m_flNadeState != ZOMBIE_NADE_DROPPED && m_fHasNades )
 		{
 			iSequence = LookupSequence( "idle_grenade" );
 		}
@@ -531,20 +534,20 @@ void CZombie :: SetActivity ( Activity NewActivity )
 		}
 		break;
 	case ACT_MELEE_ATTACK1:
-		if ( m_fRightLegGone_guess == 1 && m_fLeftLegGone_guess == 1 )
+		if ( m_fRightLegGone == 1 && m_fLeftLegGone == 1 )
 		{
 			iSequence = LookupActivity( ACT_MELEE_ATTACK2 );
 		}
 		else
 		{
-			DropNade_guess();
+			DropNade();
 			iSequence = LookupActivity( NewActivity );
 		}
 		break;
 	case ACT_MELEE_ATTACK2:
-		if ( m_fRightLegGone_guess == 1 && m_fLeftLegGone_guess == 1 )
+		if ( m_fRightLegGone == 1 && m_fLeftLegGone == 1 )
 		{
-			DropNade_guess();
+			DropNade();
 			iSequence = LookupActivity( NewActivity );
 		}
 		else
@@ -560,7 +563,7 @@ void CZombie :: SetActivity ( Activity NewActivity )
 	case ACT_DIE_CHESTSHOT:
 	case ACT_DIE_GUTSHOT:
 	case ACT_DIE_BACKSHOT:
-		if ( m_fRightLegGone_guess == 1 && m_fLeftLegGone_guess == 1 )
+		if ( m_fRightLegGone == 1 && m_fLeftLegGone == 1 )
 		{
 			iSequence = LookupSequence( "limp_leg_die" );
 		}
@@ -570,8 +573,8 @@ void CZombie :: SetActivity ( Activity NewActivity )
 		}
 		break;
 	case ACT_TWITCH:
-		ALERT( at_console, "Sequnce twitch checking... (number is %i) ", m_iSpawnSequence_guess );
-		switch ( m_iSpawnSequence_guess )
+		ALERT( at_console, "Sequnce twitch checking... (number is %i) ", m_iSpawnSequence );
+		switch ( m_iSpawnSequence )
 		{
 		case 29:
 		case 30:
@@ -594,9 +597,9 @@ void CZombie :: SetActivity ( Activity NewActivity )
 		}
 		// no break in the retail code
 	default:
-		if ( m_fRightLegGone_guess == 1 && m_fLeftLegGone_guess == 1 )
+		if ( m_fRightLegGone == 1 && m_fLeftLegGone == 1 )
 		{
-			m_iUnknown2c0_guess = 0;
+			m_iUnknown2c0 = 0;
 			iSequence = LookupActivity( ACT_COMBAT_IDLE );
 		}
 		else
@@ -606,7 +609,7 @@ void CZombie :: SetActivity ( Activity NewActivity )
 		break;
 	}
 
-	if ( m_fRightLegGone_guess == 1 && m_fLeftLegGone_guess == 1 && NewActivity == ACT_IDLE )
+	if ( m_fRightLegGone == 1 && m_fLeftLegGone == 1 && NewActivity == ACT_IDLE )
 		m_Activity = ACT_COMBAT_IDLE;
 	else
 		m_Activity = NewActivity; // Go ahead and set this so it doesn't keep trying when the anim is not present
@@ -614,7 +617,7 @@ void CZombie :: SetActivity ( Activity NewActivity )
 	// Set to the desired anim, or default anim if the desired is not present
 	if ( iSequence > ACTIVITY_NOT_AVAILABLE )
 	{
-		if ( m_fRightLegGone_guess == 1 && m_fLeftLegGone_guess == 1 && NewActivity == ACT_IDLE )
+		if ( m_fRightLegGone == 1 && m_fLeftLegGone == 1 && NewActivity == ACT_IDLE )
 		{
 			SetYawSpeed();
 		}
@@ -647,18 +650,18 @@ void CZombie :: StartTask( Task_t *pTask )
 	switch ( pTask->iTask )
 	{
 	case TASK_DIE:
-		if ( !m_fHeadGone_guess )
+		if ( !m_fHeadGone )
 		{
 			SetBodygroup( ZOMBIE_HEAD_GROUP, ZOMBIE_HEAD_HUMAN );
 			ALERT( at_console, "Bodygroup head set to human\n" );
 			ALERT( at_console, "Head before %d\n", GetBodygroup( ZOMBIE_NADE_GROUP ) );
 		}
-		DropNade_guess();
-		SpawnHeadCrab_guess();
+		DropNade();
+		SpawnHeadCrab();
 		CBaseMonster::StartTask( pTask );
 		break;
 
-	case TASK_ZOMBIE_GET_PATH_TO_ENEMY_CORPSE_guess:
+	case TASK_ZOMBIE_GET_PATH_TO_ENEMY_CORPSE:
 		UTIL_MakeVectors( pev->angles );
 		if ( BuildRoute( m_vecEnemyLKP - gpGlobals->v_forward * 50, bits_MF_TO_LOCATION, NULL ) )
 		{
@@ -713,12 +716,12 @@ int CZombie :: ISoundMask ( void)
 // Wander - Zombie Edition: an idle zombie picks a random
 // spot and walks to it
 //=========================================================
-void CZombie :: Wander_guess ( void )
+void CZombie :: Wander ( void )
 {
-	if ( m_fRightLegGone_guess == 1 && m_fLeftLegGone_guess == 1 )
+	if ( m_fRightLegGone == 1 && m_fLeftLegGone == 1 )
 		return;
 
-	if ( m_flNextWander_guess > gpGlobals->time )
+	if ( m_flNextWander > gpGlobals->time )
 		return;
 
 	Vector vecDest = pev->angles;
@@ -729,24 +732,24 @@ void CZombie :: Wander_guess ( void )
 
 	if ( BuildRoute( vecDest, bits_MF_TO_LOCATION, NULL ) )
 	{
-		m_fWandering_guess = 1;
+		m_fWandering = 1;
 		if ( !MoveToLocation( ACT_WALK, 3, vecDest ) )
 		{
 			RouteClear();
 			Stop();
 			SetActivity( ACT_MELEE_ATTACK1 );
 		}
-		m_flNextWander_guess = gpGlobals->time + RANDOM_LONG( 5, 20 );
-		m_flWanderStart_guess = gpGlobals->time;
-		WanderDone_guess();
+		m_flNextWander = gpGlobals->time + RANDOM_LONG( 5, 20 );
+		m_flWanderStart = gpGlobals->time;
+		WanderDone();
 	}
 	else
 	{
-		m_flNextWander_guess = gpGlobals->time + 0.5;
+		m_flNextWander = gpGlobals->time + 0.5;
 	}
 }
 
-void CZombie :: WanderDone_guess ( void )
+void CZombie :: WanderDone ( void )
 {
 }
 
@@ -758,7 +761,7 @@ void CZombie :: SetYawSpeed ( void )
 {
 	int ys;
 
-	if ( m_fRightLegGone_guess == 1 && m_fLeftLegGone_guess == 1 )
+	if ( m_fRightLegGone == 1 && m_fLeftLegGone == 1 )
 		ys = 40;
 	else
 		ys = 120;
@@ -792,8 +795,8 @@ void CZombie :: PainSound( void )
 
 	if (RANDOM_LONG(0,5) < 2)
 	{
-		if ( m_fHasNades_guess )
-			EMIT_SOUND_DYN ( ENT(pev), CHAN_VOICE, pNadePainSounds_guess[ RANDOM_LONG(0,ARRAYSIZE(pNadePainSounds_guess)-1) ], 1.0, ATTN_NORM, 0, pitch );
+		if ( m_fHasNades )
+			EMIT_SOUND_DYN ( ENT(pev), CHAN_VOICE, pNadePainSounds[ RANDOM_LONG(0,ARRAYSIZE(pNadePainSounds)-1) ], 1.0, ATTN_NORM, 0, pitch );
 		else
 			EMIT_SOUND_DYN ( ENT(pev), CHAN_VOICE, pPainSounds[ RANDOM_LONG(0,ARRAYSIZE(pPainSounds)-1) ], 1.0, ATTN_NORM, 0, pitch );
 	}
@@ -803,8 +806,8 @@ void CZombie :: AlertSound( void )
 {
 	int pitch = 95 + RANDOM_LONG(0,9);
 
-	if ( m_fHasNades_guess )
-		EMIT_SOUND_DYN ( ENT(pev), CHAN_VOICE, pNadeAlertSounds_guess[ RANDOM_LONG(0,ARRAYSIZE(pNadeAlertSounds_guess)-1) ], 1.0, ATTN_NORM, 0, pitch );
+	if ( m_fHasNades )
+		EMIT_SOUND_DYN ( ENT(pev), CHAN_VOICE, pNadeAlertSounds[ RANDOM_LONG(0,ARRAYSIZE(pNadeAlertSounds)-1) ], 1.0, ATTN_NORM, 0, pitch );
 	else
 		EMIT_SOUND_DYN ( ENT(pev), CHAN_VOICE, pAlertSounds[ RANDOM_LONG(0,ARRAYSIZE(pAlertSounds)-1) ], 1.0, ATTN_NORM, 0, pitch );
 }
@@ -814,8 +817,8 @@ void CZombie :: IdleSound( void )
 	int pitch = 95 + RANDOM_LONG(0,9);
 
 	// Play a random idle sound
-	if ( m_fHasNades_guess )
-		EMIT_SOUND_DYN ( ENT(pev), CHAN_VOICE, pNadeIdleSounds_guess[ RANDOM_LONG(0,ARRAYSIZE(pNadeIdleSounds_guess)-1) ], 1.0, ATTN_NORM, 0, 100 + RANDOM_LONG(-5,5) );
+	if ( m_fHasNades )
+		EMIT_SOUND_DYN ( ENT(pev), CHAN_VOICE, pNadeIdleSounds[ RANDOM_LONG(0,ARRAYSIZE(pNadeIdleSounds)-1) ], 1.0, ATTN_NORM, 0, 100 + RANDOM_LONG(-5,5) );
 	else
 		EMIT_SOUND_DYN ( ENT(pev), CHAN_VOICE, pIdleSounds[ RANDOM_LONG(0,ARRAYSIZE(pIdleSounds)-1) ], 1.0, ATTN_NORM, 0, 100 + RANDOM_LONG(-5,5) );
 }
@@ -823,18 +826,18 @@ void CZombie :: IdleSound( void )
 void CZombie :: AttackSound( void )
 {
 	// Play a random attack sound
-	if ( m_fHasNades_guess )
-		EMIT_SOUND_DYN ( ENT(pev), CHAN_VOICE, pNadeAttackSounds_guess[ RANDOM_LONG(0,ARRAYSIZE(pNadeAttackSounds_guess)-1) ], 1.0, ATTN_NORM, 0, 100 + RANDOM_LONG(-5,5) );
+	if ( m_fHasNades )
+		EMIT_SOUND_DYN ( ENT(pev), CHAN_VOICE, pNadeAttackSounds[ RANDOM_LONG(0,ARRAYSIZE(pNadeAttackSounds)-1) ], 1.0, ATTN_NORM, 0, 100 + RANDOM_LONG(-5,5) );
 	else
 		EMIT_SOUND_DYN ( ENT(pev), CHAN_VOICE, pAttackSounds[ RANDOM_LONG(0,ARRAYSIZE(pAttackSounds)-1) ], 1.0, ATTN_NORM, 0, 100 + RANDOM_LONG(-5,5) );
 }
 
-void CZombie :: NadeArmSound_guess( void )
+void CZombie :: NadeArmSound( void )
 {
-	if ( m_fHasNades_guess )
-		EMIT_SOUND_DYN ( ENT(pev), CHAN_VOICE, pNadeArmSounds_guess[ RANDOM_LONG(0,ARRAYSIZE(pNadeArmSounds_guess)-1) ], 1.0, ATTN_NORM, 0, 100 + RANDOM_LONG(-5,5) );
+	if ( m_fHasNades )
+		EMIT_SOUND_DYN ( ENT(pev), CHAN_VOICE, pNadeArmSounds[ RANDOM_LONG(0,ARRAYSIZE(pNadeArmSounds)-1) ], 1.0, ATTN_NORM, 0, 100 + RANDOM_LONG(-5,5) );
 	else
-		EMIT_SOUND_DYN ( ENT(pev), CHAN_VOICE, pNadeArmSounds_guess[ RANDOM_LONG(0,ARRAYSIZE(pNadeArmSounds_guess)-1) ], 1.0, ATTN_NORM, 0, 100 + RANDOM_LONG(-5,5) );
+		EMIT_SOUND_DYN ( ENT(pev), CHAN_VOICE, pNadeArmSounds[ RANDOM_LONG(0,ARRAYSIZE(pNadeArmSounds)-1) ], 1.0, ATTN_NORM, 0, 100 + RANDOM_LONG(-5,5) );
 }
 
 //=========================================================
@@ -913,17 +916,17 @@ void CZombie :: HandleAnimEvent( MonsterEvent_t *pEvent )
 		}
 		break;
 
-		case ZOMBIE_AE_NADE_ARM_guess:
+		case ZOMBIE_AE_NADE_ARM:
 			SetBodygroup( ZOMBIE_NADE_GROUP, ZOMBIE_NADE_GRENADE );
-			m_flNadeState_guess = ZOMBIE_NADE_ARMED_guess;
-			NadeArmSound_guess();
+			m_flNadeState = ZOMBIE_NADE_ARMED;
+			NadeArmSound();
 			break;
 
-		case ZOMBIE_AE_GETUP_DONE_guess:
+		case ZOMBIE_AE_NADE_ARM_DONE:
 			SetActivity( ACT_IDLE );
 			break;
 
-		case ZOMBIE_AE_FEED_guess:
+		case ZOMBIE_AE_FEED:
 			if ( pev->health < pev->max_health )
 				pev->health += 2;
 			{
@@ -953,8 +956,8 @@ void CZombie :: Spawn()
 
 	if ( pev->sequence )
 	{
-		m_iSpawnSequence_guess = pev->sequence;
-		ALERT( at_console, "Sequence num = %i\n", m_iSpawnSequence_guess );
+		m_iSpawnSequence = pev->sequence;
+		ALERT( at_console, "Sequence num = %i\n", m_iSpawnSequence );
 	}
 	else
 		ALERT( at_console, "Sequence num is 0\n" );
@@ -972,19 +975,19 @@ void CZombie :: Spawn()
 	m_IdealActivity		= (Activity)78;
 	SetUse( &CTalkMonster::FollowerUse );
 
-	m_fHeadGone_guess = 0;
-	m_flNextWander_guess = gpGlobals->time;
-	m_fHasNades_guess = 0;
-	m_fWandering_guess = 0;
-	m_flNadeState_guess = ZOMBIE_NADE_READY_guess;
-	m_iUnknown2c0_guess = 1;
-	SetThink( &CZombie::SetupThink_guess );
+	m_fHeadGone = 0;
+	m_flNextWander = gpGlobals->time;
+	m_fHasNades = 0;
+	m_fWandering = 0;
+	m_flNadeState = ZOMBIE_NADE_READY;
+	m_iUnknown2c0 = 1;
+	SetThink( &CZombie::SetupThink );
 }
 
 //=========================================================
 // SetupThink - Zombie Edition: body parts by pev->body
 //=========================================================
-void CZombie :: SetupThink_guess ( void )
+void CZombie :: SetupThink ( void )
 {
 	pev->nextthink = gpGlobals->time + 0.1;
 
@@ -1003,7 +1006,7 @@ void CZombie :: SetupThink_guess ( void )
 		SetBodygroup( ZOMBIE_BODY_GROUP, pev->body );
 		SetBodygroup( ZOMBIE_HEAD_GROUP, ZOMBIE_HEAD_GRUNT2 );
 		ALERT( at_console, "Grunt2 Zombie!\n" );
-		m_fHasNades_guess = 1;
+		m_fHasNades = 1;
 	}
 	else if ( pev->body == ZOMBIE_BODY_MASSN )
 	{
@@ -1023,10 +1026,10 @@ void CZombie :: SetupThink_guess ( void )
 	SetThink( &CBaseMonster::MonsterInitThink );
 }
 
-void CZombie :: WanderStart_guess ( void )
+void CZombie :: WanderStart ( void )
 {
 	SetThink( &CBaseMonster::MonsterInitThink );
-	Wander_guess();
+	Wander();
 }
 
 //=========================================================
@@ -1056,20 +1059,20 @@ void CZombie :: Precache()
 	for ( i = 0; i < ARRAYSIZE( pPainSounds ); i++ )
 		PRECACHE_SOUND((char *)pPainSounds[i]);
 
-	for ( i = 0; i < ARRAYSIZE( pNadeAttackSounds_guess ); i++ )
-		PRECACHE_SOUND((char *)pNadeAttackSounds_guess[i]);
+	for ( i = 0; i < ARRAYSIZE( pNadeAttackSounds ); i++ )
+		PRECACHE_SOUND((char *)pNadeAttackSounds[i]);
 
-	for ( i = 0; i < ARRAYSIZE( pNadeIdleSounds_guess ); i++ )
-		PRECACHE_SOUND((char *)pNadeIdleSounds_guess[i]);
+	for ( i = 0; i < ARRAYSIZE( pNadeIdleSounds ); i++ )
+		PRECACHE_SOUND((char *)pNadeIdleSounds[i]);
 
-	for ( i = 0; i < ARRAYSIZE( pNadeAlertSounds_guess ); i++ )
-		PRECACHE_SOUND((char *)pNadeAlertSounds_guess[i]);
+	for ( i = 0; i < ARRAYSIZE( pNadeAlertSounds ); i++ )
+		PRECACHE_SOUND((char *)pNadeAlertSounds[i]);
 
-	for ( i = 0; i < ARRAYSIZE( pNadePainSounds_guess ); i++ )
-		PRECACHE_SOUND((char *)pNadePainSounds_guess[i]);
+	for ( i = 0; i < ARRAYSIZE( pNadePainSounds ); i++ )
+		PRECACHE_SOUND((char *)pNadePainSounds[i]);
 
-	for ( i = 0; i < ARRAYSIZE( pNadeArmSounds_guess ); i++ )
-		PRECACHE_SOUND((char *)pNadeArmSounds_guess[i]);
+	for ( i = 0; i < ARRAYSIZE( pNadeArmSounds ); i++ )
+		PRECACHE_SOUND((char *)pNadeArmSounds[i]);
 
 	// every new zombie must call this, otherwise
 	// when a level is loaded, nobody will talk (time is reset to 0)
@@ -1084,7 +1087,7 @@ void CZombie :: TalkInit()
 {
 	CTalkMonster::TalkInit();
 
-	if ( !m_fHasNades_guess )
+	if ( !m_fHasNades )
 	{
 		m_szGrp[TLK_ANSWER]  =	"ZOM_ANSWER";
 		m_szGrp[TLK_QUESTION] =	"ZOM_QUESTION";
@@ -1152,7 +1155,7 @@ Schedule_t* CZombie :: GetScheduleOfType ( int Type )
 	case SCHED_TARGET_CHASE:
 		return slZoFollow;
 
-	case SCHED_UNKNOWN_B_guess:
+	case SCHED_UNKNOWN_B:
 		psched = CTalkMonster::GetScheduleOfType(Type);
 		if (psched == slIdleZoStand)
 			return slIdleZoStand;
@@ -1240,7 +1243,7 @@ Schedule_t *CZombie :: GetSchedule ( void )
 		if ( m_MonsterState == MONSTERSTATE_IDLE && !HasConditions( bits_COND_HEAR_SOUND | bits_COND_SEE_CLIENT ) &&
 			pev->velocity == Vector( 0, 0, 0 ) )
 		{
-			Wander_guess();
+			Wander();
 		}
 		break;
 	}
@@ -1262,12 +1265,12 @@ void CZombie::DeclineFollowing( void )
 // SpawnHeadCrab - Zombie Edition: the crab leaves a dying
 // zombie that still has its head
 //=========================================================
-void CZombie :: SpawnHeadCrab_guess ( void )
+void CZombie :: SpawnHeadCrab ( void )
 {
-	if ( !m_fHeadGone_guess )
+	if ( !m_fHeadGone )
 	{
-		m_fHeadGone_guess = 1;
-		m_iUnknown2c0_guess = 0;
+		m_fHeadGone = 1;
+		m_iUnknown2c0 = 0;
 
 		CBaseEntity *pCrab = CBaseEntity::Create( "monster_headcrab", pev->origin + Vector( 0, 0, 65 ), pev->angles, ENT(pev) );
 		pCrab->pev->velocity = Vector( RANDOM_FLOAT( -100, 100 ), RANDOM_FLOAT( -100, 100 ), RANDOM_FLOAT( 200, 300 ) );

@@ -34,13 +34,13 @@ enum babycrab_e {
 	BABYCRAB_THROW
 };
 
-LINK_ENTITY_TO_CLASS( weapon_babycrab, CBabyCrabGun_guess );
+LINK_ENTITY_TO_CLASS( weapon_babycrab, CBabyCrabGun );
 
 
-void CBabyCrabGun_guess::Spawn( )
+void CBabyCrabGun::Spawn( )
 {
 	Precache( );
-	m_iId = WEAPON_BABYCRAB_guess;
+	m_iId = WEAPON_BABYCRAB;
 	UTIL_SetSize( pev, Vector( -64, -64, 0 ), Vector( 64, 64, 64 ) );
 	pev->solid = SOLID_SLIDEBOX;
 	pev->movetype = MOVETYPE_STEP;
@@ -54,11 +54,11 @@ void CBabyCrabGun_guess::Spawn( )
 	pev->animtime = gpGlobals->time;
 	pev->framerate = 1.0;
 
-	m_flRechargeTime_guess = gpGlobals->time + 8;
+	m_flRechargeTime = gpGlobals->time + 8;
 }
 
 
-void CBabyCrabGun_guess::Precache( void )
+void CBabyCrabGun::Precache( void )
 {
 	PRECACHE_MODEL("models/baby_headcrab.mdl");
 	PRECACHE_MODEL("models/v_babycrab.mdl");
@@ -67,11 +67,11 @@ void CBabyCrabGun_guess::Precache( void )
 	PRECACHE_SOUND("headcrab/hc_alert1.wav");
 	UTIL_PrecacheOther("monster_babycrab");
 
-	m_usBabyCrabFire_guess = PRECACHE_EVENT ( 1, "events/snarkfire.sc" );
+	m_usBabyCrabFire = PRECACHE_EVENT ( 1, "events/snarkfire.sc" );
 }
 
 
-int CBabyCrabGun_guess::GetItemInfo(ItemInfo *p)
+int CBabyCrabGun::GetItemInfo(ItemInfo *p)
 {
 	p->pszName = STRING(pev->classname);
 	p->pszAmmo1 = "BabyCrabs";
@@ -81,7 +81,7 @@ int CBabyCrabGun_guess::GetItemInfo(ItemInfo *p)
 	p->iMaxAmmo2 = -1;
 	p->iSlot = 3;
 	p->iPosition = 4;
-	p->iId = m_iId = WEAPON_BABYCRAB_guess;
+	p->iId = m_iId = WEAPON_BABYCRAB;
 	p->iWeight = SNARK_WEIGHT;
 	p->iFlags = ITEM_FLAG_SELECTONEMPTY | ITEM_FLAG_NOAUTORELOAD | ITEM_FLAG_NOAUTOSWITCHEMPTY;
 
@@ -89,7 +89,7 @@ int CBabyCrabGun_guess::GetItemInfo(ItemInfo *p)
 }
 
 
-BOOL CBabyCrabGun_guess::Deploy( )
+BOOL CBabyCrabGun::Deploy( )
 {
 	EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "headcrab/hc_alert1.wav", 1, ATTN_NORM, 0, 125);
 
@@ -99,7 +99,7 @@ BOOL CBabyCrabGun_guess::Deploy( )
 }
 
 
-void CBabyCrabGun_guess::Holster( int skiplocal /* = 0 */ )
+void CBabyCrabGun::Holster( int skiplocal /* = 0 */ )
 {
 	m_pPlayer->m_flNextAttack = UTIL_WeaponTimeBase() + 1.3;
 
@@ -108,7 +108,7 @@ void CBabyCrabGun_guess::Holster( int skiplocal /* = 0 */ )
 }
 
 
-void CBabyCrabGun_guess::PrimaryAttack()
+void CBabyCrabGun::PrimaryAttack()
 {
 	if ( m_pPlayer->pev->waterlevel == 3 )
 	{
@@ -137,7 +137,7 @@ void CBabyCrabGun_guess::PrimaryAttack()
 		UTIL_TraceLine( trace_origin + gpGlobals->v_forward * 20, trace_origin + gpGlobals->v_forward * 64, dont_ignore_monsters, NULL, &tr );
 
 
-		PLAYBACK_EVENT_FULL( 0, m_pPlayer->edict(), m_usBabyCrabFire_guess, 0.0, (float *)&g_vecZero, (float *)&g_vecZero, 0.0, 0.0, 0, 0, 0, 0 );
+		PLAYBACK_EVENT_FULL( 0, m_pPlayer->edict(), m_usBabyCrabFire, 0.0, (float *)&g_vecZero, (float *)&g_vecZero, 0.0, 0.0, 0, 0, 0, 0 );
 
 		if ( tr.fAllSolid == 0 && tr.fStartSolid == 0 && tr.flFraction > 0.25 )
 		{
@@ -163,13 +163,13 @@ void CBabyCrabGun_guess::PrimaryAttack()
 
 			SendWeaponAnim( BABYCRAB_THROW );
 
-			m_flRechargeTime_guess = UTIL_WeaponTimeBase() + 8;
+			m_flRechargeTime = UTIL_WeaponTimeBase() + 8;
 		}
 	}
 }
 
 
-void CBabyCrabGun_guess::WeaponIdle( void )
+void CBabyCrabGun::WeaponIdle( void )
 {
 	if ( m_flTimeWeaponIdle > UTIL_WeaponTimeBase() )
 		return;
@@ -195,7 +195,7 @@ void CBabyCrabGun_guess::WeaponIdle( void )
 }
 
 
-int CBabyCrabGun_guess::AddToPlayer( CBasePlayer *pPlayer )
+int CBabyCrabGun::AddToPlayer( CBasePlayer *pPlayer )
 {
 	if ( pPlayer && !IsHeadCrabNow )
 	{

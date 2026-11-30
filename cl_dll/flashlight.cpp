@@ -65,9 +65,9 @@ int CHudFlashlight::VidInit(void)
 	m_hSprite1 = gHUD.GetSprite(HUD_flash_empty);
 	m_hSprite2 = gHUD.GetSprite(HUD_flash_full);
 	m_hBeam = gHUD.GetSprite(HUD_flash_beam);
-	m_hCrabEmpty_guess = gHUD.GetSprite(HUD_crabflash_empty);
-	m_hCrabFull_guess = gHUD.GetSprite(HUD_crabflash_full);
-	m_hCrabBeam_guess = gHUD.GetSprite(HUD_crabflash_beam);
+	m_hCrabflashEmpty = gHUD.GetSprite(HUD_crabflash_empty);
+	m_hCrabflashFull = gHUD.GetSprite(HUD_crabflash_full);
+	m_hCrabflashBeam = gHUD.GetSprite(HUD_crabflash_beam);
 	m_prc1 = &gHUD.GetSpriteRect(HUD_flash_empty);
 	m_prc2 = &gHUD.GetSpriteRect(HUD_flash_full);
 	m_prcBeam = &gHUD.GetSpriteRect(HUD_flash_beam);
@@ -108,11 +108,11 @@ int CHudFlashlight::Draw(float flTime)
 	int r, g, b, x, y, a;
 	wrect_t rc;
 
-	if (!(gHUD.m_iWeaponBits & ((1<<(WEAPON_SUIT)) | (1<<(WEAPON_CRABSUIT_guess))) ))
+	if (!(gHUD.m_iWeaponBits & ((1<<(WEAPON_SUIT)) | (1<<(WEAPON_CRABSUIT))) ))
 		return 1;
 
 	// Zombie Edition: the crabsuit's flashlight covers the screen in blood
-	if ( m_fOn && (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess))) )
+	if ( m_fOn && (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT))) )
 	{
 		HSPRITE hBlood = SPR_Load( "sprites/blood_tile.spr" );
 		SPR_Set( hBlood, 64, 16, 16 );
@@ -133,12 +133,12 @@ int CHudFlashlight::Draw(float flTime)
 	else
 		a = MIN_ALPHA;
 
-	if ( gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess)) )
+	if ( gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)) )
 	{
 		if (m_flBat < 0.20)
 			UnpackRGB(r,g,b, 0x00FFFFFF);
 		else
-			UnpackRGB(r,g,b, RGB_CRABSUIT_guess);
+			UnpackRGB(r,g,b, RGB_CRABSUIT);
 	}
 	else
 	{
@@ -154,9 +154,9 @@ int CHudFlashlight::Draw(float flTime)
 	x = ScreenWidth - m_iWidth - m_iWidth/2 ;
 
 	// Draw the flashlight casing
-	if ( gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess)) )
+	if ( gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)) )
 	{
-		SPR_Set(m_hCrabEmpty_guess, r, g, b );
+		SPR_Set(m_hCrabflashEmpty, r, g, b );
 		SPR_DrawAdditive( 0,  x, y, m_prc1);
 	}
 	else
@@ -184,9 +184,9 @@ int CHudFlashlight::Draw(float flTime)
 		rc = *m_prc2;
 		rc.left += iOffset;
 
-		if ( gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess)) )
+		if ( gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)) )
 		{
-			SPR_Set( m_hCrabFull_guess, r, g, b );
+			SPR_Set( m_hCrabflashFull, r, g, b );
 			SPR_DrawAdditive( 0, x + iOffset, y, &rc);
 		}
 		else

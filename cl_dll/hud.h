@@ -22,7 +22,7 @@
 
 
 #define RGB_YELLOWISH 0x00FFA000 //255,160,0
-#define RGB_CRABSUIT_guess 0x00EE0000 //238,0,0
+#define RGB_CRABSUIT 0x00EE0000 //238,0,0
 #define RGB_REDISH 0x00FF1010 //255,160,0
 #define RGB_GREENISH 0x0000A000 //0,160,0
 
@@ -62,7 +62,8 @@ public:
 	POSITION  m_pos;
 	int   m_type;
 	int	  m_iFlags; // active, moving, 
-	int	  m_iUnknown_guess;
+	// TODO: unknown purpose
+	int	  m_iUnknown;
 	virtual int Init( void ) {return 0;}
 	virtual int VidInit( void ) {return 0;}
 	virtual int Draw(float flTime) {return 0;}
@@ -377,10 +378,10 @@ public:
 private:
 	HSPRITE m_hSprite1;
 	HSPRITE m_hSprite2;
-	HSPRITE m_hSuitEmpty_guess;
-	HSPRITE m_hSuitFull_guess;
-	HSPRITE m_hCrabsuitEmpty_guess;
-	HSPRITE m_hCrabsuitFull_guess;
+	HSPRITE m_hSuitEmpty;
+	HSPRITE m_hSuitFull;
+	HSPRITE m_hCrabsuitEmpty;
+	HSPRITE m_hCrabsuitFull;
 	wrect_t *m_prc1;
 	wrect_t *m_prc2;
 	int	  m_iBat;	
@@ -406,9 +407,9 @@ private:
 	HSPRITE m_hSprite1;
 	HSPRITE m_hSprite2;
 	HSPRITE m_hBeam;
-	HSPRITE m_hCrabEmpty_guess;
-	HSPRITE m_hCrabFull_guess;
-	HSPRITE m_hCrabBeam_guess;
+	HSPRITE m_hCrabflashEmpty;
+	HSPRITE m_hCrabflashFull;
+	HSPRITE m_hCrabflashBeam;
 	wrect_t *m_prc1;
 	wrect_t *m_prc2;
 	wrect_t *m_prcBeam;
@@ -534,7 +535,7 @@ private:
 typedef struct cvar_s cvar_t;
 
 // Zombie Edition: the experience counter ("Exp" message, exp_sign sprite).
-class CHudExp_guess: public CHudBase
+class CHudExp: public CHudBase
 {
 public:
 	int Init( void );
@@ -543,12 +544,13 @@ public:
 	int MsgFunc_Exp(const char *pszName,  int iSize, void *pbuf);
 
 private:
-	int m_iExp_guess;
-	int m_HUD_exp_sign_guess;
-	float m_fFade_guess;
+	int m_iExp;
+	int m_HUD_exp_sign;
+	float m_fFade;
 };
 
-struct zemenuitem_guess_t
+// TODO: unconfirmed name
+struct zemenuitem_t
 {
 	char szText[128];
 	int iCentered;
@@ -557,7 +559,8 @@ struct zemenuitem_guess_t
 };
 
 // Zombie Edition: the menu opened by the "menuopen" message.
-class CHudZEMenu_guess: public CHudBase
+// TODO: unconfirmed names (the class, its methods and members)
+class CHudZEMenu: public CHudBase
 {
 public:
 	int Init( void );
@@ -567,18 +570,18 @@ public:
 	void InitHUDData( void );
 	int MsgFunc_menuopen(const char *pszName,  int iSize, void *pbuf);
 
-	void Select_guess( void );
-	void SelectNext_guess( void );
-	void SelectPrev_guess( void );
+	void Select( void );
+	void SelectNext( void );
+	void SelectPrev( void );
 
-	int m_iSelected_guess;
-	int m_iItemCount_guess;
-	int m_iMenuFlags_guess;
-	char m_fDisplayed_guess;
-	char m_fClosable_guess;
-	zemenuitem_guess_t *m_pItems_guess;
-	int m_iSelR_guess, m_iSelG_guess, m_iSelB_guess;
-	int m_iR_guess, m_iG_guess, m_iB_guess;
+	int m_iSelected;
+	int m_iItemCount;
+	int m_iMenuFlags;
+	char m_fDisplayed;
+	char m_fClosable;
+	zemenuitem_t *m_pItems;
+	int m_iSelR, m_iSelG, m_iSelB;
+	int m_iR, m_iG, m_iB;
 };
 
 class CHud
@@ -595,8 +598,9 @@ private:
 
 public:
 
-	int							m_iUnknown1_guess;
-	int							m_iUnknown2_guess;
+	// TODO: unknown purpose (m_iUnknown1, m_iUnknown2)
+	int							m_iUnknown1;
+	int							m_iUnknown2;
 	HSPRITE						m_hsprCursor;
 	float m_flTime;	   // the current client time
 	float m_fOldTime;  // the time at which the HUD was last redrawn
@@ -653,17 +657,19 @@ public:
 	CHudAmmoSecondary	m_AmmoSecondary;
 	CHudTextMessage m_TextMessage;
 	CHudStatusIcons m_StatusIcons;
-	CHudZEMenu_guess m_ZEMenu_guess;
-	CHudExp_guess	m_Exp_guess;
+	// TODO: unconfirmed name
+	CHudZEMenu m_ZEMenu;
+	CHudExp	m_Exp;
 
 	// Zombie Edition: hallucination screen effect
-	int		m_iGalluc_guess;
-	float	m_flGallucAmount_guess;
-	float	m_flGallucStart_guess;
-	float	m_flGallucNext_guess;
-	int		m_iGallucReset_guess;
-	int		m_iGallucMode_guess;
-	int		m_iGallucFrame_guess;
+	int		m_iGalluc;
+	// TODO: unconfirmed names
+	float	m_flGallucAmount;
+	float	m_flGallucStart;
+	float	m_flGallucNext;
+	int		m_iGallucReset;
+	int		m_iGallucMode;
+	int		m_iGallucFrame;
 
 	void Init( void );
 	void VidInit( void );

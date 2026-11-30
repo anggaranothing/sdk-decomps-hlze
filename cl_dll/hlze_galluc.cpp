@@ -29,7 +29,8 @@
 
 
 // Zombie Edition: one textured quad in screen coordinates.
-void Tri_DrawQuad_guess( int x1, int y1, int x2, int y2 )
+// TODO: unconfirmed name
+void Tri_DrawQuad( int x1, int y1, int x2, int y2 )
 {
 	gEngfuncs.pTriAPI->Begin( TRI_QUADS );
 
@@ -49,7 +50,7 @@ void Tri_DrawQuad_guess( int x1, int y1, int x2, int y2 )
 }
 
 // Zombie Edition: stretches a sprite of 1, 2 or 4 frames over the screen.
-void Tri_DrawOrthoSprite_guess( HSPRITE hSprite, int iRenderMode, float r, float g, float b, float a )
+void Tri_DrawOrthoSprite( HSPRITE hSprite, int iRenderMode, float r, float g, float b, float a )
 {
 	if ( !hSprite )
 		return;
@@ -66,37 +67,37 @@ void Tri_DrawOrthoSprite_guess( HSPRITE hSprite, int iRenderMode, float r, float
 			gEngfuncs.pTriAPI->SpriteTexture( pModel, 0 );
 			gEngfuncs.pTriAPI->CullFace( TRI_NONE );
 			gEngfuncs.pTriAPI->Color4f( r, g, b, a );
-			Tri_DrawQuad_guess( 0, 0, ScreenWidth, ScreenHeight );
+			Tri_DrawQuad( 0, 0, ScreenWidth, ScreenHeight );
 		break;
 
 	case 2:
 			gEngfuncs.pTriAPI->SpriteTexture( pModel, 0 );
 			gEngfuncs.pTriAPI->CullFace( TRI_NONE );
 			gEngfuncs.pTriAPI->Color4f( r, g, b, a );
-			Tri_DrawQuad_guess( 0, 0, ScreenWidth / 2, ScreenHeight );
+			Tri_DrawQuad( 0, 0, ScreenWidth / 2, ScreenHeight );
 			gEngfuncs.pTriAPI->SpriteTexture( pModel, 1 );
 			gEngfuncs.pTriAPI->CullFace( TRI_NONE );
 			gEngfuncs.pTriAPI->Color4f( r, g, b, a );
-			Tri_DrawQuad_guess( ScreenWidth / 2, 0, ScreenWidth, ScreenHeight );
+			Tri_DrawQuad( ScreenWidth / 2, 0, ScreenWidth, ScreenHeight );
 		break;
 
 	case 4:
 			gEngfuncs.pTriAPI->SpriteTexture( pModel, 0 );
 			gEngfuncs.pTriAPI->CullFace( TRI_NONE );
 			gEngfuncs.pTriAPI->Color4f( r, g, b, a );
-			Tri_DrawQuad_guess( 0, 0, ScreenWidth / 2, ScreenHeight / 2 );
+			Tri_DrawQuad( 0, 0, ScreenWidth / 2, ScreenHeight / 2 );
 			gEngfuncs.pTriAPI->SpriteTexture( pModel, 1 );
 			gEngfuncs.pTriAPI->CullFace( TRI_NONE );
 			gEngfuncs.pTriAPI->Color4f( r, g, b, a );
-			Tri_DrawQuad_guess( ScreenWidth / 2, 0, ScreenWidth, ScreenHeight / 2 );
+			Tri_DrawQuad( ScreenWidth / 2, 0, ScreenWidth, ScreenHeight / 2 );
 			gEngfuncs.pTriAPI->SpriteTexture( pModel, 2 );
 			gEngfuncs.pTriAPI->CullFace( TRI_NONE );
 			gEngfuncs.pTriAPI->Color4f( r, g, b, a );
-			Tri_DrawQuad_guess( 0, ScreenHeight / 2, ScreenWidth / 2, ScreenHeight );
+			Tri_DrawQuad( 0, ScreenHeight / 2, ScreenWidth / 2, ScreenHeight );
 			gEngfuncs.pTriAPI->SpriteTexture( pModel, 3 );
 			gEngfuncs.pTriAPI->CullFace( TRI_NONE );
 			gEngfuncs.pTriAPI->Color4f( r, g, b, a );
-			Tri_DrawQuad_guess( ScreenWidth / 2, ScreenHeight / 2, ScreenWidth, ScreenHeight );
+			Tri_DrawQuad( ScreenWidth / 2, ScreenHeight / 2, ScreenWidth, ScreenHeight );
 		break;
 
 	default:
@@ -107,7 +108,7 @@ void Tri_DrawOrthoSprite_guess( HSPRITE hSprite, int iRenderMode, float r, float
 
 // Zombie Edition: the hallucination overlay, fading with the time since it
 // started.
-void HUD_DrawGalluc_guess( int iUnused, float flStart, float flAmount, int iMode, int iFrame )
+void HUD_DrawGalluc( int iUnused, float flStart, float flAmount, int iMode, int iFrame )
 {
 	char szPart[8];
 	char szName[64];
@@ -144,5 +145,5 @@ void HUD_DrawGalluc_guess( int iUnused, float flStart, float flAmount, int iMode
 
 	float flColor = (1.0f - flFade) * 255.0f;
 
-	Tri_DrawOrthoSprite_guess( hSprite, kRenderTransAdd, flColor, flColor, flColor, 1.0 );
+	Tri_DrawOrthoSprite( hSprite, kRenderTransAdd, flColor, flColor, flColor, 1.0 );
 }

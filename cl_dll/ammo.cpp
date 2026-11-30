@@ -394,9 +394,9 @@ int CHudAmmo::VidInit(void)
 //
 void CHudAmmo::Think(void)
 {
-	if ( (gHUD.m_iKeyBits & IN_ATTACK) && gHUD.m_ZEMenu_guess.m_fDisplayed_guess )
+	if ( (gHUD.m_iKeyBits & IN_ATTACK) && gHUD.m_ZEMenu.m_fDisplayed )
 	{
-		gHUD.m_ZEMenu_guess.Select_guess();
+		gHUD.m_ZEMenu.Select();
 		return;
 	}
 
@@ -482,10 +482,10 @@ void WeaponsResource :: SelectSlot( int iSlot, int fAdvance, int iDirection )
 	if ( gHUD.m_fPlayerDead || gHUD.m_iHideHUDDisplay & ( HIDEHUD_WEAPONS | HIDEHUD_ALL ) )
 		return;
 
-	if (!(gHUD.m_iWeaponBits & ((1<<(WEAPON_SUIT)) | (1<<(WEAPON_CRABSUIT_guess))) ))
+	if (!(gHUD.m_iWeaponBits & ((1<<(WEAPON_SUIT)) | (1<<(WEAPON_CRABSUIT))) ))
 		return;
 
-	if ( ! ( gHUD.m_iWeaponBits & ~((1<<(WEAPON_SUIT)) | (1<<(WEAPON_CRABSUIT_guess))) ))
+	if ( ! ( gHUD.m_iWeaponBits & ~((1<<(WEAPON_SUIT)) | (1<<(WEAPON_CRABSUIT))) ))
 		return;
 
 	WEAPON *p = NULL;
@@ -781,14 +781,14 @@ void CHudAmmo::UserCmd_Slot10(void)
 
 void CHudAmmo::UserCmd_Close(void)
 {
-	if ( gHUD.m_ZEMenu_guess.m_fClosable_guess && gHUD.m_ZEMenu_guess.m_fDisplayed_guess )
+	if ( gHUD.m_ZEMenu.m_fClosable && gHUD.m_ZEMenu.m_fDisplayed )
 	{
-		gHUD.m_ZEMenu_guess.m_pItems_guess = NULL;
-		gHUD.m_ZEMenu_guess.m_iSelected_guess = 0;
-		gHUD.m_ZEMenu_guess.m_fDisplayed_guess = 0;
-		gHUD.m_ZEMenu_guess.m_iItemCount_guess = 0;
-		gHUD.m_ZEMenu_guess.m_iMenuFlags_guess &= ~HUD_ACTIVE;
-		gHUD.m_ZEMenu_guess.m_fClosable_guess = 0;
+		gHUD.m_ZEMenu.m_pItems = NULL;
+		gHUD.m_ZEMenu.m_iSelected = 0;
+		gHUD.m_ZEMenu.m_fDisplayed = 0;
+		gHUD.m_ZEMenu.m_iItemCount = 0;
+		gHUD.m_ZEMenu.m_iMenuFlags &= ~HUD_ACTIVE;
+		gHUD.m_ZEMenu.m_fClosable = 0;
 		return;
 	}
 
@@ -806,9 +806,9 @@ void CHudAmmo::UserCmd_Close(void)
 // Selects the next item in the weapon menu
 void CHudAmmo::UserCmd_NextWeapon(void)
 {
-	if ( gHUD.m_ZEMenu_guess.m_fDisplayed_guess )
+	if ( gHUD.m_ZEMenu.m_fDisplayed )
 	{
-		gHUD.m_ZEMenu_guess.SelectNext_guess();
+		gHUD.m_ZEMenu.SelectNext();
 		return;
 	}
 
@@ -853,9 +853,9 @@ void CHudAmmo::UserCmd_NextWeapon(void)
 // Selects the previous item in the menu
 void CHudAmmo::UserCmd_PrevWeapon(void)
 {
-	if ( gHUD.m_ZEMenu_guess.m_fDisplayed_guess )
+	if ( gHUD.m_ZEMenu.m_fDisplayed )
 	{
-		gHUD.m_ZEMenu_guess.SelectPrev_guess();
+		gHUD.m_ZEMenu.SelectPrev();
 		return;
 	}
 
@@ -908,7 +908,7 @@ int CHudAmmo::Draw(float flTime)
 	int a, x, y, r, g, b;
 	int AmmoWidth;
 
-	if (!(gHUD.m_iWeaponBits & ((1<<(WEAPON_SUIT)) | (1<<(WEAPON_CRABSUIT_guess))) ))
+	if (!(gHUD.m_iWeaponBits & ((1<<(WEAPON_SUIT)) | (1<<(WEAPON_CRABSUIT))) ))
 		return 1;
 
 	if ( (gHUD.m_iHideHUDDisplay & ( HIDEHUD_WEAPONS | HIDEHUD_ALL )) )
@@ -942,8 +942,8 @@ int CHudAmmo::Draw(float flTime)
 	if (m_fFade > 0)
 		m_fFade -= (gHUD.m_flTimeDelta * 20);
 
-	if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess)))
-		UnpackRGB(r,g,b, RGB_CRABSUIT_guess);
+	if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)))
+		UnpackRGB(r,g,b, RGB_CRABSUIT);
 	else
 		UnpackRGB(r,g,b, RGB_YELLOWISH);
 
@@ -974,8 +974,8 @@ int CHudAmmo::Draw(float flTime)
 
 			x += AmmoWidth/2;
 
-			if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess)))
-				UnpackRGB(r,g,b, RGB_CRABSUIT_guess);
+			if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)))
+				UnpackRGB(r,g,b, RGB_CRABSUIT);
 			else
 				UnpackRGB(r,g,b, RGB_YELLOWISH);
 
@@ -1050,8 +1050,8 @@ int DrawBar(int x, int y, int width, int height, float f)
 		width -= w;
 	}
 
-	if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess)))
-		UnpackRGB(r, g, b, RGB_CRABSUIT_guess);
+	if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)))
+		UnpackRGB(r, g, b, RGB_CRABSUIT);
 	else
 		UnpackRGB(r, g, b, RGB_YELLOWISH);
 
@@ -1129,8 +1129,8 @@ int CHudAmmo::DrawWList(float flTime)
 	{
 		int iWidth;
 
-		if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess)))
-			UnpackRGB(r,g,b, RGB_CRABSUIT_guess);
+		if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)))
+			UnpackRGB(r,g,b, RGB_CRABSUIT);
 		else
 			UnpackRGB(r,g,b, RGB_YELLOWISH);
 	
@@ -1184,8 +1184,8 @@ int CHudAmmo::DrawWList(float flTime)
 				if ( !p || !p->iId )
 					continue;
 
-				if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess)))
-					UnpackRGB( r,g,b, RGB_CRABSUIT_guess );
+				if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)))
+					UnpackRGB( r,g,b, RGB_CRABSUIT );
 				else
 					UnpackRGB( r,g,b, RGB_YELLOWISH );
 			
@@ -1207,7 +1207,7 @@ int CHudAmmo::DrawWList(float flTime)
 						ScaleColors(r, g, b, 192);
 					else
 					{
-						if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess)))
+						if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)))
 							UnpackRGB(r,g,b, 0x00FFFFFF);
 						else
 							UnpackRGB(r,g,b, RGB_REDISH);
@@ -1232,8 +1232,8 @@ int CHudAmmo::DrawWList(float flTime)
 		{
 			// Draw Row of weapons.
 
-			if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess)))
-				UnpackRGB(r,g,b, RGB_CRABSUIT_guess);
+			if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)))
+				UnpackRGB(r,g,b, RGB_CRABSUIT);
 			else
 				UnpackRGB(r,g,b, RGB_YELLOWISH);
 
@@ -1246,15 +1246,15 @@ int CHudAmmo::DrawWList(float flTime)
 
 				if ( gWR.HasAmmo(p) )
 				{
-					if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess)))
-						UnpackRGB(r,g,b, RGB_CRABSUIT_guess);
+					if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)))
+						UnpackRGB(r,g,b, RGB_CRABSUIT);
 					else
 						UnpackRGB(r,g,b, RGB_YELLOWISH);
 					a = 128;
 				}
 				else
 				{
-					if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess)))
+					if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)))
 						UnpackRGB(r,g,b, 0x00FFFFFF);
 					else
 						UnpackRGB(r,g,b, RGB_REDISH);

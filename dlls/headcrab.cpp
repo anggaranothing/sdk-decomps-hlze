@@ -98,17 +98,18 @@ public:
 	// Zombie Edition: a headcrab can be picked up as snark ammo, and
 	// zombifies what its leap hits
 	void EXPORT Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
-	int IsScientist_guess( void ) { return 1; }
-	int IsBarney_guess( void ) { return 1; }
-	int IsHGrunt_guess( void ) { return 1; }
-	int Unknown0b0_guess( void ) { return 1; }
-	virtual int GetItemInfo( ItemInfo *p ) { p->iId = m_iId_guess = WEAPON_SNARK; return 1; }
+	int IsScientist( void ) { return 1; }
+	int IsBarney( void ) { return 1; }
+	int IsHGrunt( void ) { return 1; }
+	int Unknown0b0( void ) { return 1; }
+	virtual int GetItemInfo( ItemInfo *p ) { p->iId = m_iId = WEAPON_SNARK; return 1; }
 	int ObjectCaps( void ) { return FCAP_IMPULSE_USE; }
 
-	int m_iUnknown2c8_guess;
-	int m_iId_guess;
-	int m_iUnknown2d0_guess;
-	int m_iUnknown2d4_guess;
+	// TODO: unknown purpose (2c8, 2d0, 2d4)
+	int m_iUnknown2c8;
+	int m_iId;
+	int m_iUnknown2d0;
+	int m_iUnknown2d4;
 
 	virtual float GetDamageAmount( void ) { return gSkillData.headcrabDmgBite; }
 	virtual int GetVoicePitch( void ) { return 100; }
@@ -160,7 +161,7 @@ void CHeadCrab :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE u
 		int iIndex = pPlayer->GetAmmoIndex( "Snarks" );
 		int iAmmo = pPlayer->m_rgAmmo[ iIndex ];
 
-		if ( !pPlayer->GetUpgrade_guess( 6 ) )
+		if ( !pPlayer->GetUpgrade( 6 ) )
 		{
 			iMaxAmmo = 3;
 			ALERT( at_console, "no AmmoUp\n" );
@@ -363,7 +364,7 @@ void CHeadCrab :: Spawn()
 	pev->yaw_speed		= 5;//!!! should we put this in the monster's changeanim function since turn rates may vary with state/anim?
 	m_flFieldOfView		= 0.5;// indicates the width of this monster's forward view cone ( as a dotproduct result )
 	m_MonsterState		= MONSTERSTATE_NONE;
-	m_iUnknown2d4_guess	= 0;
+	m_iUnknown2d4	= 0;
 
 	MonsterInit();
 	UTIL_PrecacheOther( "monster_fast_zombie" );
@@ -491,7 +492,7 @@ void CHeadCrab :: LeapTouch ( CBaseEntity *pOther )
 
 		EMIT_SOUND_DYN( edict(), CHAN_WEAPON, RANDOM_SOUND_ARRAY(pBiteSounds), GetSoundVolue(), ATTN_IDLE, 0, GetVoicePitch() );
 
-		if ( pOther->IsScientist_guess() )
+		if ( pOther->IsScientist() )
 		{
 			CBaseEntity::Create( "monster_zombie_scientist", pOther->pev->origin, pOther->pev->angles, ENT(pOther->pev) );
 			ALERT( at_console, "SciZom created" );
@@ -508,14 +509,14 @@ void CHeadCrab :: LeapTouch ( CBaseEntity *pOther )
 				UTIL_Remove( this );
 			}
 		}
-		else if ( pOther->IsBarney_guess() )
+		else if ( pOther->IsBarney() )
 		{
 			CBaseEntity::Create( "monster_zombie_barney", pOther->pev->origin, pOther->pev->angles, ENT(pOther->pev) );
 			ALERT( at_console, "BarneyZom created" );
 			UTIL_Remove( pOther );
 			UTIL_Remove( this );
 		}
-		else if ( pOther->IsHGrunt_guess() )
+		else if ( pOther->IsHGrunt() )
 		{
 			void *pmodel = GET_MODEL_PTR( ENT(pOther->pev) );
 
@@ -534,7 +535,7 @@ void CHeadCrab :: LeapTouch ( CBaseEntity *pOther )
 			UTIL_Remove( pOther );
 			UTIL_Remove( this );
 		}
-		else if ( pOther->Unknown0b0_guess() )
+		else if ( pOther->Unknown0b0() )
 		{
 			CBaseEntity::Create( "monster_fast_zombie", pOther->pev->origin, pOther->pev->angles, ENT(pOther->pev) );
 			ALERT( at_console, "Fast Zombie created" );

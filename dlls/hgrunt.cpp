@@ -81,14 +81,15 @@ extern DLL_GLOBAL int		g_iSkillLevel;
 // Zombie Edition: spare clips on the belt, one submodel per ClipNum. No shipped
 // hgrunt.mdl has this group (beta: groups 0-2; 1.00-1.10: group 3 is "organs"),
 // so these calls change nothing in game.
-#define AMMO_GROUP_guess			3
-#define AMMO_MP5_1CLIP_guess		0
-#define AMMO_MP5_2CLIPS_guess		1
-#define AMMO_MP5_3CLIPS_guess		2
-#define AMMO_SHOTGUN_1CLIP_guess	3
-#define AMMO_SHOTGUN_2CLIPS_guess	4
-#define AMMO_SHOTGUN_3CLIPS_guess	5
-#define AMMO_NONE_guess			6
+// TODO: unconfirmed names
+#define AMMO_GROUP			3
+#define AMMO_MP5_1CLIP		0
+#define AMMO_MP5_2CLIPS		1
+#define AMMO_MP5_3CLIPS		2
+#define AMMO_SHOTGUN_1CLIP	3
+#define AMMO_SHOTGUN_2CLIPS	4
+#define AMMO_SHOTGUN_3CLIPS	5
+#define AMMO_NONE			6
 
 //=========================================================
 // Monster's Anim Events Go Here
@@ -120,7 +121,7 @@ enum
 	SCHED_GRUNT_WAIT_FACE_ENEMY,
 	SCHED_GRUNT_TAKECOVER_FAILED,// special schedule type that forces analysis of conditions and picks the best possible schedule to recover from this type of failure.
 	SCHED_GRUNT_ELOF_FAIL,
-	SCHED_GRUNT_GET_WEAPON_guess,	// Zombie Edition
+	SCHED_GRUNT_GET_WEAPON,	// Zombie Edition
 };
 
 //=========================================================
@@ -131,7 +132,8 @@ enum
 	TASK_GRUNT_FACE_TOSS_DIR = LAST_COMMON_TASK + 1,
 	TASK_GRUNT_SPEAK_SENTENCE,
 	TASK_GRUNT_CHECK_FIRE,
-	TASK_GRUNT_MOVE_TO_WEAPON_guess,	// Zombie Edition
+	// TODO: unconfirmed name
+	TASK_GRUNT_MOVE_TO_WEAPON,	// Zombie Edition
 };
 
 //=========================================================
@@ -167,19 +169,20 @@ public:
 	void SpeakSentence( void );
 
 	// Zombie Edition: dropping, finding and picking up weapons
-	void DropGun_guess( void );
-	void FindWeapon_guess( void );
-	void MoveToWeapon_guess( Vector vecWeapon );
-	void PickupWeapon_guess( void );
-	void PickupAmmo_guess( void );
-	void DropAllWeapons_guess( void );
-	void Reload_guess( void );
+	// TODO: unconfirmed names, except Reload
+	void DropGun( void );
+	void FindWeapon( void );
+	void MoveToWeapon( Vector vecWeapon );
+	void PickupWeapon( void );
+	void PickupAmmo( void );
+	void DropAllWeapons( void );
+	void Reload( void );
 
 	int	Save( CSave &save ); 
 	int Restore( CRestore &restore );
 	
 	int	ObjectCaps( void ) { return FCAP_CONTINUOUS_USE; }
-	int	IsHGrunt_guess( void ) { return 1; }
+	int	IsHGrunt( void ) { return 1; }
 	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	CBaseEntity	*Kick( void );
 	Schedule_t	*GetSchedule( void );
@@ -197,9 +200,11 @@ public:
 
 	// checking the feasibility of a grenade toss is kind of costly, so we do it every couple of seconds,
 	// not every server frame.
-	int m_iUnknown300_guess;	// Zombie Edition
+	// TODO: unknown purpose
+	int m_iUnknown300;	// Zombie Edition
 	int ClipNum;
-	int m_iUnknown308_guess;
+	// TODO: unknown name; the grenade count
+	int m_iUnknown308;
 	float m_flNextGrenadeCheck;
 	float m_flNextPainTime;
 	float m_flLastEnemySightTime;
@@ -277,7 +282,7 @@ void CHGrunt :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE use
 
 	CBasePlayer *pPlayer = (CBasePlayer *)pActivator;
 
-	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws_guess() )
+	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws() )
 	{
 		if ( m_iFood <= 0 )
 		{
@@ -290,7 +295,7 @@ void CHGrunt :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE use
 		{
 			MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, pActivator->pev );
 				WRITE_BYTE( 11 );
-				WRITE_BYTE( pPlayer->GetZombieClass_guess() );
+				WRITE_BYTE( pPlayer->GetZombieClass() );
 			MESSAGE_END();
 
 			m_flAnimTime = gpGlobals->time + 2;
@@ -315,14 +320,14 @@ void CHGrunt :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE use
 
 		if ( m_flNextCharge < gpGlobals->time )
 		{
-			if ( pPlayer->GetUpgrade_guess( 1 ) )
+			if ( pPlayer->GetUpgrade( 1 ) )
 				pActivator->pev->armorvalue += 1;
 
 			pActivator->pev->armorvalue += 2;
 			pActivator->TakeHealth( 2, DMG_GENERIC );
 
 			if ( RANDOM_LONG( 0, 1 ) == 1 )
-				pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() + 1 );
+				pPlayer->SetExperience( pPlayer->GetExperience() + 1 );
 
 			m_iFood -= 2;
 			m_flNextCharge = gpGlobals->time + 0.333;
@@ -647,7 +652,7 @@ BOOL CHGrunt :: CheckRangeAttack2 ( float flDot, float flDist )
 		// estimate position
 		// vecTarget = vecTarget + m_hEnemy->pev->velocity * 2;
 	}
-	else if ( ClipNum > 0 && m_iUnknown308_guess > 0 )
+	else if ( ClipNum > 0 && m_iUnknown308 > 0 )
 	{
 		// find target
 		// vecTarget = m_hEnemy->BodyTarget( pev->origin );
@@ -742,7 +747,7 @@ void CHGrunt :: TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecD
 		if (GetBodygroup( 1 ) == HEAD_GRUNT && (bitsDamageType & (DMG_BULLET | DMG_SLASH | DMG_BLAST | DMG_CLUB)))
 		{
 			// absorb damage
-			if ( !(pevAttacker->flags & FL_CLIENT) || !((CBasePlayer *)CBaseEntity::Instance( pevAttacker ))->GetUpgrade_guess( 5 ) )
+			if ( !(pevAttacker->flags & FL_CLIENT) || !((CBasePlayer *)CBaseEntity::Instance( pevAttacker ))->GetUpgrade( 5 ) )
 				flDamage -= 20;
 
 			if (flDamage <= 0)
@@ -756,14 +761,14 @@ void CHGrunt :: TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecD
 	}
 	else if (ptr->iHitgroup == HITGROUP_CHEST)
 	{
-		if ( !(pevAttacker->flags & FL_CLIENT) || !((CBasePlayer *)CBaseEntity::Instance( pevAttacker ))->GetUpgrade_guess( 5 ) )
+		if ( !(pevAttacker->flags & FL_CLIENT) || !((CBasePlayer *)CBaseEntity::Instance( pevAttacker ))->GetUpgrade( 5 ) )
 			flDamage *= 0.5;
 
 		ptr->iHitgroup = HITGROUP_CHEST;
 	}
 	else if (ptr->iHitgroup == HITGROUP_STOMACH)
 	{
-		if ( !(pevAttacker->flags & FL_CLIENT) || !((CBasePlayer *)CBaseEntity::Instance( pevAttacker ))->GetUpgrade_guess( 5 ) )
+		if ( !(pevAttacker->flags & FL_CLIENT) || !((CBasePlayer *)CBaseEntity::Instance( pevAttacker ))->GetUpgrade( 5 ) )
 			flDamage *= 0.5;
 
 		ptr->iHitgroup = HITGROUP_STOMACH;
@@ -886,7 +891,7 @@ void CHGrunt :: CheckAmmo ( void )
 // Zombie Edition: drop the empty gun and go looking for
 // another one
 //=========================================================
-void CHGrunt :: DropGun_guess( void )
+void CHGrunt :: DropGun( void )
 {
 	if ( ClipNum == -1 )
 	{
@@ -915,11 +920,11 @@ void CHGrunt :: DropGun_guess( void )
 			pev->weapons &= ~HGRUNT_GRENADELAUNCHER;
 		}
 
-		FindWeapon_guess();
+		FindWeapon();
 	}
 }
 
-void CHGrunt :: FindWeapon_guess( void )
+void CHGrunt :: FindWeapon( void )
 {
 	Vector vecWeapon;
 	CBaseEntity *pList[100];
@@ -948,8 +953,8 @@ void CHGrunt :: FindWeapon_guess( void )
 					if ( BuildRoute( vecDest, bits_MF_TO_LOCATION, NULL ) )
 					{
 						vecWeapon = vecDest;
-						m_hWeapon_guess = pEntity;
-						MoveToWeapon_guess( vecWeapon );
+						m_hWeapon = pEntity;
+						MoveToWeapon( vecWeapon );
 						return;
 					}
 				}
@@ -961,14 +966,14 @@ void CHGrunt :: FindWeapon_guess( void )
 	GetScheduleOfType( 21 );
 }
 
-void CHGrunt :: MoveToWeapon_guess( Vector vecWeapon )
+void CHGrunt :: MoveToWeapon( Vector vecWeapon )
 {
 	ALERT( at_console, "Moving to weapon...\n" );
 
 	if ( vecWeapon )
 	{
 		MoveToLocation( ACT_RUN, 0, vecWeapon );
-		m_iUnknown300_guess = 1;
+		m_iUnknown300 = 1;
 	}
 	else
 	{
@@ -976,43 +981,43 @@ void CHGrunt :: MoveToWeapon_guess( Vector vecWeapon )
 	}
 }
 
-void CHGrunt :: PickupWeapon_guess( void )
+void CHGrunt :: PickupWeapon( void )
 {
-	if ( m_hWeapon_guess != NULL )
+	if ( m_hWeapon != NULL )
 	{
-		Vector vecTarget = m_hWeapon_guess->pev->origin;
+		Vector vecTarget = m_hWeapon->pev->origin;
 		Vector vecSrc = ( pev ? pev : pev )->origin;	// sic: a stand-in; through ?: the address of pev->origin is not
 																// kept in a register, and VC6 reads the components at pev + 8 as retail does
 
 		if ( (vecTarget - vecSrc).Length() <= 86 )
 		{
-			CBaseEntity *pWeapon = m_hWeapon_guess;
+			CBaseEntity *pWeapon = m_hWeapon;
 
 			if ( FClassnameIs( pWeapon->pev, "weapon_9mmAR" ) )
 			{
 				pev->weapons |= HGRUNT_9MMAR;
 				SetBodygroup( GUN_GROUP, GUN_MP5 );
 				m_cClipSize = 36;
-				m_hWeapon_guess = NULL;
+				m_hWeapon = NULL;
 			}
 			else if ( FClassnameIs( pWeapon->pev, "weapon_shotgun" ) )
 			{
 				pev->weapons |= HGRUNT_SHOTGUN;
 				SetBodygroup( GUN_GROUP, GUN_SHOTGUN );
 				m_cClipSize = 8;
-				m_hWeapon_guess = NULL;
+				m_hWeapon = NULL;
 			}
 
 			m_cAmmoLoaded = m_cClipSize;
 			ClipNum = 0;
 			UTIL_Remove( pWeapon );
-			PickupAmmo_guess();
+			PickupAmmo();
 			GetScheduleOfType( 53 );
 		}
 	}
 }
 
-void CHGrunt :: PickupAmmo_guess( void )
+void CHGrunt :: PickupAmmo( void )
 {
 	CBaseEntity *pList[100];
 	Vector delta( 64, 64, 64 );
@@ -1150,7 +1155,7 @@ void CHGrunt :: Shotgun ( void )
 // HandleAnimEvent - catches the monster-specific messages
 // that occur when tagged animation frames are played.
 //=========================================================
-void CHGrunt :: Reload_guess( void )
+void CHGrunt :: Reload( void )
 {
 	m_cAmmoLoaded = m_cClipSize;
 	ClipNum--;
@@ -1159,24 +1164,24 @@ void CHGrunt :: Reload_guess( void )
 	if ( FBitSet( pev->weapons, HGRUNT_SHOTGUN ) )
 	{
 		if ( ClipNum == 0 )
-			SetBodygroup( AMMO_GROUP_guess, AMMO_NONE_guess );
+			SetBodygroup( AMMO_GROUP, AMMO_NONE );
 		else if ( ClipNum == 1 )
-			SetBodygroup( AMMO_GROUP_guess, AMMO_SHOTGUN_1CLIP_guess );
+			SetBodygroup( AMMO_GROUP, AMMO_SHOTGUN_1CLIP );
 		else if ( ClipNum == 2 )
-			SetBodygroup( AMMO_GROUP_guess, AMMO_SHOTGUN_2CLIPS_guess );
+			SetBodygroup( AMMO_GROUP, AMMO_SHOTGUN_2CLIPS );
 		else if ( ClipNum == 3 )
-			SetBodygroup( AMMO_GROUP_guess, AMMO_SHOTGUN_3CLIPS_guess );
+			SetBodygroup( AMMO_GROUP, AMMO_SHOTGUN_3CLIPS );
 	}
 	else
 	{
 		if ( ClipNum == 0 )
-			SetBodygroup( AMMO_GROUP_guess, AMMO_NONE_guess );
+			SetBodygroup( AMMO_GROUP, AMMO_NONE );
 		else if ( ClipNum == 1 )
-			SetBodygroup( AMMO_GROUP_guess, AMMO_MP5_1CLIP_guess );
+			SetBodygroup( AMMO_GROUP, AMMO_MP5_1CLIP );
 		else if ( ClipNum == 2 )
-			SetBodygroup( AMMO_GROUP_guess, AMMO_MP5_2CLIPS_guess );
+			SetBodygroup( AMMO_GROUP, AMMO_MP5_2CLIPS );
 		else if ( ClipNum == 3 )
-			SetBodygroup( AMMO_GROUP_guess, AMMO_MP5_3CLIPS_guess );
+			SetBodygroup( AMMO_GROUP, AMMO_MP5_3CLIPS );
 	}
 
 	ClearConditions( bits_COND_NO_AMMO_LOADED );
@@ -1194,7 +1199,7 @@ void CHGrunt :: HandleAnimEvent( MonsterEvent_t *pEvent )
 
 		case HGRUNT_AE_RELOAD:
 			EMIT_SOUND( ENT(pev), CHAN_WEAPON, "hgrunt/gr_reload1.wav", 1, ATTN_NORM );
-			Reload_guess();
+			Reload();
 			break;
 
 		case HGRUNT_AE_GREN_TOSS:
@@ -1211,7 +1216,7 @@ void CHGrunt :: HandleAnimEvent( MonsterEvent_t *pEvent )
 
 		case HGRUNT_AE_GREN_LAUNCH:
 		{
-			m_iUnknown308_guess--;
+			m_iUnknown308--;
 			EMIT_SOUND(ENT(pev), CHAN_WEAPON, "weapons/glauncher.wav", 0.8, ATTN_NORM);
 			CGrenade::ShootContact( pev, GetGunPosition(), m_vecTossVelocity );
 			m_fThrowGrenade = FALSE;
@@ -1295,7 +1300,7 @@ void CHGrunt :: HandleAnimEvent( MonsterEvent_t *pEvent )
 //=========================================================
 // Zombie Edition: drop the gun and the spare clips
 //=========================================================
-void CHGrunt :: DropAllWeapons_guess( void )
+void CHGrunt :: DropAllWeapons( void )
 {
 	Vector	vecGunPos;
 	Vector	vecGunAngles;
@@ -1310,7 +1315,7 @@ void CHGrunt :: DropAllWeapons_guess( void )
 		for ( int i = 0; i < ClipNum - 1; i++ )
 			DropItem( "ammo_buckshot", pev->origin, pev->angles );
 
-		SetBodygroup( AMMO_GROUP_guess, AMMO_NONE_guess );
+		SetBodygroup( AMMO_GROUP, AMMO_NONE );
 	}
 	else if ( FBitSet( pev->weapons, HGRUNT_9MMAR ) )
 	{
@@ -1319,10 +1324,10 @@ void CHGrunt :: DropAllWeapons_guess( void )
 		for ( int i = 0; i < ClipNum - 1; i++ )
 			DropItem( "ammo_mp5clip", pev->origin, pev->angles );
 
-		SetBodygroup( AMMO_GROUP_guess, AMMO_NONE_guess );
+		SetBodygroup( AMMO_GROUP, AMMO_NONE );
 	}
 
-	if ( FBitSet( pev->weapons, HGRUNT_GRENADELAUNCHER ) && m_iUnknown308_guess > 0 )
+	if ( FBitSet( pev->weapons, HGRUNT_GRENADELAUNCHER ) && m_iUnknown308 > 0 )
 	{
 		DropItem( "ammo_ARgrenades", BodyTarget( pev->origin ), vecGunAngles );
 	}
@@ -1359,7 +1364,7 @@ void CHGrunt :: Spawn()
 	// Zombie Edition: food on the body, looking for a weapon
 	m_flNextCharge	= gpGlobals->time;
 	m_iFood			= 32;
-	m_iUnknown300_guess = 0;
+	m_iUnknown300 = 0;
 
 	if (pev->weapons == 0)
 	{
@@ -1392,24 +1397,24 @@ void CHGrunt :: Spawn()
 	if (FBitSet( pev->weapons, HGRUNT_SHOTGUN ))
 	{
 		if ( ClipNum == 0 )
-			SetBodygroup( AMMO_GROUP_guess, AMMO_NONE_guess );
+			SetBodygroup( AMMO_GROUP, AMMO_NONE );
 		else if ( ClipNum == 1 )
-			SetBodygroup( AMMO_GROUP_guess, AMMO_SHOTGUN_1CLIP_guess );
+			SetBodygroup( AMMO_GROUP, AMMO_SHOTGUN_1CLIP );
 		else if ( ClipNum == 2 )
-			SetBodygroup( AMMO_GROUP_guess, AMMO_SHOTGUN_2CLIPS_guess );
+			SetBodygroup( AMMO_GROUP, AMMO_SHOTGUN_2CLIPS );
 		else if ( ClipNum == 3 )
-			SetBodygroup( AMMO_GROUP_guess, AMMO_SHOTGUN_3CLIPS_guess );
+			SetBodygroup( AMMO_GROUP, AMMO_SHOTGUN_3CLIPS );
 	}
 	else
 	{
 		if ( ClipNum == 0 )
-			SetBodygroup( AMMO_GROUP_guess, AMMO_NONE_guess );
+			SetBodygroup( AMMO_GROUP, AMMO_NONE );
 		else if ( ClipNum == 1 )
-			SetBodygroup( AMMO_GROUP_guess, AMMO_MP5_1CLIP_guess );
+			SetBodygroup( AMMO_GROUP, AMMO_MP5_1CLIP );
 		else if ( ClipNum == 2 )
-			SetBodygroup( AMMO_GROUP_guess, AMMO_MP5_2CLIPS_guess );
+			SetBodygroup( AMMO_GROUP, AMMO_MP5_2CLIPS );
 		else if ( ClipNum == 3 )
-			SetBodygroup( AMMO_GROUP_guess, AMMO_MP5_3CLIPS_guess );
+			SetBodygroup( AMMO_GROUP, AMMO_MP5_3CLIPS );
 	}
 
 	if (FBitSet( pev->weapons, HGRUNT_SHOTGUN ))
@@ -1418,7 +1423,7 @@ void CHGrunt :: Spawn()
 	}
 	else if (FBitSet( pev->weapons, HGRUNT_GRENADELAUNCHER ))
 	{
-		m_iUnknown308_guess = RANDOM_LONG( 1, 3 );	// grenades
+		m_iUnknown308 = RANDOM_LONG( 1, 3 );	// grenades
 		SetBodygroup( HEAD_GROUP, HEAD_M203 );
 		pev->skin = 1; // alway dark skin
 	}
@@ -1500,8 +1505,8 @@ void CHGrunt :: StartTask ( Task_t *pTask )
 		CSquadMonster ::StartTask( pTask );
 		break;
 
-	case TASK_GRUNT_MOVE_TO_WEAPON_guess:
-		MoveToLocation( ACT_RUN, 3, m_hWeapon_guess->pev->origin );
+	case TASK_GRUNT_MOVE_TO_WEAPON:
+		MoveToLocation( ACT_RUN, 3, m_hWeapon->pev->origin );
 		TaskComplete();
 		break;
 
@@ -1522,7 +1527,7 @@ void CHGrunt :: StartTask ( Task_t *pTask )
 		break;
 
 	case TASK_DIE:
-		DropAllWeapons_guess();
+		DropAllWeapons();
 
 	default: 
 		CSquadMonster :: StartTask( pTask );
@@ -1706,7 +1711,7 @@ Task_t	tlGruntGetWeapon[] =
 	{ TASK_STOP_MOVING,			(float)0					},
 	{ TASK_RUN_PATH,			(float)0					},
 	{ TASK_WAIT_FOR_MOVEMENT,	(float)0					},
-	{ TASK_UNKNOWN032_guess,	(float)0					},
+	{ TASK_UNKNOWN032,	(float)0					},
 	{ TASK_PLAY_SEQUENCE,		(float)ACT_VICTORY_DANCE	},
 };
 
@@ -2361,11 +2366,11 @@ void CHGrunt :: SetActivity ( Activity NewActivity )
 		}
 		break;
 	case ACT_IDLE:
-		if ( m_iUnknown300_guess )
+		if ( m_iUnknown300 )
 		{
 			// Zombie Edition: arrived at the weapon
-			m_iUnknown300_guess = 0;
-			PickupWeapon_guess();
+			m_iUnknown300 = 0;
+			PickupWeapon();
 		}
 		else if ( m_MonsterState == MONSTERSTATE_COMBAT )
 		{
@@ -2376,7 +2381,7 @@ void CHGrunt :: SetActivity ( Activity NewActivity )
 	case ACT_RELOAD:
 		if ( ClipNum == 0 )
 		{
-			Reload_guess();
+			Reload();
 		}
 		else
 		{
@@ -2478,7 +2483,7 @@ Schedule_t *CHGrunt :: GetSchedule( void )
 		{
 			// Zombie Edition
 			if ( ClipNum == -2 )
-				FindWeapon_guess();
+				FindWeapon();
 
 // dead enemy
 			if ( HasConditions( bits_COND_ENEMY_DEAD ) )
@@ -2661,7 +2666,7 @@ Schedule_t *CHGrunt :: GetSchedule( void )
 
 	case MONSTERSTATE_IDLE:
 		if ( ClipNum == -2 )
-			FindWeapon_guess();
+			FindWeapon();
 		break;
 	}
 	
@@ -2777,7 +2782,7 @@ Schedule_t* CHGrunt :: GetScheduleOfType ( int Type )
 
 			return &slGruntVictoryDance[ 0 ];
 		}
-	case SCHED_GRUNT_GET_WEAPON_guess:
+	case SCHED_GRUNT_GET_WEAPON:
 		{
 			return &slGruntGetWeapon[ 0 ];
 		}
@@ -3016,7 +3021,7 @@ void CDeadHGrunt :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 
 	CBasePlayer *pPlayer = (CBasePlayer *)pActivator;
 
-	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws_guess() )
+	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws() )
 	{
 		if ( m_iFood <= 0 )
 		{
@@ -3029,7 +3034,7 @@ void CDeadHGrunt :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 		{
 			MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, pActivator->pev );
 				WRITE_BYTE( 11 );
-				WRITE_BYTE( pPlayer->GetZombieClass_guess() );
+				WRITE_BYTE( pPlayer->GetZombieClass() );
 			MESSAGE_END();
 
 			m_flAnimTime = gpGlobals->time + 2;
@@ -3054,7 +3059,7 @@ void CDeadHGrunt :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 
 		if ( m_flNextCharge < gpGlobals->time )
 		{
-			if ( pPlayer->GetUpgrade_guess( 1 ) )
+			if ( pPlayer->GetUpgrade( 1 ) )
 				pActivator->pev->armorvalue += 1;
 
 			pActivator->pev->armorvalue += 2;
@@ -3062,8 +3067,8 @@ void CDeadHGrunt :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 
 			if ( RANDOM_LONG( 0, 1 ) == 1 )
 			{
-				int iExp = pPlayer->GetExperience_guess();
-				pPlayer->SetExperience_guess( iExp + 1 );
+				int iExp = pPlayer->GetExperience();
+				pPlayer->SetExperience( iExp + 1 );
 			}
 
 			m_iFood -= 2;

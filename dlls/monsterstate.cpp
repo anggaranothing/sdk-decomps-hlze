@@ -98,7 +98,7 @@ void CBaseMonster :: RunAI ( void )
 		}
 
 		CheckAmmo();
-		DropGun_guess();
+		DropGun();
 	}
 
 	FCheckAITrigger();

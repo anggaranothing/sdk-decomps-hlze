@@ -94,7 +94,7 @@ public:
 	void RunTask( Task_t *pTask );
 	void StartTask( Task_t *pTask );
 	int	ObjectCaps( void ) { return CTalkMonster :: ObjectCaps() | FCAP_CONTINUOUS_USE; }
-	int	IsScientist_guess( void ) { return 1; }
+	int	IsScientist( void ) { return 1; }
 	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	int TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker, float flDamage, int bitsDamageType);
 	virtual int FriendNumber( int arrayNumber );
@@ -129,19 +129,21 @@ public:
 	CUSTOM_SCHEDULES;
 
 	// Zombie Edition: armed scientists
+	// TODO: unconfirmed names: DropGun, FindWeapon, MoveToWeapon, PickupWeapon,
+	// PickupAmmo, FirePistol
 	CBaseEntity *Kick( void );
 	void CheckAmmo( void );
-	void DropGun_guess( void );
-	void FindWeapon_guess( void );
-	void MoveToWeapon_guess( Vector vecWeapon );
-	void PickupWeapon_guess( void );
-	void PickupAmmo_guess( void );
+	void DropGun( void );
+	void FindWeapon( void );
+	void MoveToWeapon( Vector vecWeapon );
+	void PickupWeapon( void );
+	void PickupAmmo( void );
 	BOOL CheckMeleeAttack1( float flDot, float flDist );
 	BOOL CheckRangeAttack1( float flDot, float flDist );
-	void FirePistol_guess( void );
+	void FirePistol( void );
 	void Shotgun( void );
 	void Shoot( void );
-	void Reload_guess( void );
+	void Reload( void );
 
 private:
 	// Zombie Edition: feeding on the body
@@ -151,7 +153,8 @@ private:
 	float	m_flAnimTime;
 	int		m_cClipSize;
 	int		ClipNum;
-	int		m_iUnknown350_guess;	// walking to a weapon
+	// TODO: unknown name
+	int		m_iUnknown350;	// walking to a weapon
 	int		m_iBrassShell;
 	int		m_iShotgunShell;
 	float	m_checkAttackTime;
@@ -211,7 +214,7 @@ void CScientist :: CheckAmmo ( void )
 	}
 }
 
-void CScientist :: DropGun_guess( void )
+void CScientist :: DropGun( void )
 {
 	if ( ClipNum == -1 )
 	{
@@ -236,12 +239,12 @@ void CScientist :: DropGun_guess( void )
 
 		pev->weapons = 0;
 		GetAttachment( 0, vecGunPos, vecGunAngles );
-		FindWeapon_guess();
+		FindWeapon();
 		ClipNum = -2;
 	}
 }
 
-void CScientist :: FindWeapon_guess( void )
+void CScientist :: FindWeapon( void )
 {
 	Vector vecWeapon;
 	CBaseEntity *pList[100];
@@ -270,8 +273,8 @@ void CScientist :: FindWeapon_guess( void )
 					if ( BuildRoute( vecDest, bits_MF_TO_LOCATION, NULL ) )
 					{
 						vecWeapon = vecDest;
-						m_hWeapon_guess = pEntity;
-						MoveToWeapon_guess( vecWeapon );
+						m_hWeapon = pEntity;
+						MoveToWeapon( vecWeapon );
 						return;
 					}
 				}
@@ -284,14 +287,14 @@ void CScientist :: FindWeapon_guess( void )
 	GetScheduleOfType( 21 );
 }
 
-void CScientist :: MoveToWeapon_guess( Vector vecWeapon )
+void CScientist :: MoveToWeapon( Vector vecWeapon )
 {
 	ALERT( at_console, "Moving to weapon...\n" );
 
 	if ( vecWeapon )
 	{
 		MoveToLocation( ACT_RUN, 0, vecWeapon );
-		m_iUnknown350_guess = 1;
+		m_iUnknown350 = 1;
 	}
 	else
 	{
@@ -299,17 +302,17 @@ void CScientist :: MoveToWeapon_guess( Vector vecWeapon )
 	}
 }
 
-void CScientist :: PickupWeapon_guess( void )
+void CScientist :: PickupWeapon( void )
 {
-	if ( m_hWeapon_guess != NULL )
+	if ( m_hWeapon != NULL )
 	{
-		Vector vecTarget = m_hWeapon_guess->pev->origin;
+		Vector vecTarget = m_hWeapon->pev->origin;
 		Vector vecSrc = ( pev ? pev : pev )->origin;	// sic: a stand-in; through ?: the address of pev->origin is not
 																// kept in a register, and VC6 reads the components at pev + 8 as retail does
 
 		if ( (vecTarget - vecSrc).Length() <= 86 )
 		{
-			CBaseEntity *pWeapon = m_hWeapon_guess;
+			CBaseEntity *pWeapon = m_hWeapon;
 
 			if ( FClassnameIs( pWeapon->pev, "weapon_9mmAR" ) )
 			{
@@ -333,13 +336,13 @@ void CScientist :: PickupWeapon_guess( void )
 			m_cAmmoLoaded = m_cClipSize;
 			ClipNum = 0;
 			UTIL_Remove( pWeapon );
-			PickupAmmo_guess();
+			PickupAmmo();
 			GetScheduleOfType( 15 );
 		}
 	}
 }
 
-void CScientist :: PickupAmmo_guess( void )
+void CScientist :: PickupAmmo( void )
 {
 	CBaseEntity *pList[100];
 	Vector delta( 64, 64, 64 );
@@ -400,7 +403,7 @@ BOOL CScientist :: CheckRangeAttack1 ( float flDot, float flDist )
 	return FALSE;
 }
 
-void CScientist :: FirePistol_guess( void )
+void CScientist :: FirePistol( void )
 {
 	Vector vecShootOrigin;
 
@@ -430,7 +433,7 @@ void CScientist :: FirePistol_guess( void )
 }
 
 // sic: a stand-in. One inline level down the subtraction gets a small share, so VC6 calls it out of line inside EjectBrass's arguments, like retail; pOwner->pev (not pev) gives retail's registers
-inline void EjectShell_guess( const Vector &vecOrigin, const Vector &vecOff, const Vector &vecVelocity, CBaseEntity *pOwner, const int &model, const int &soundtype ) { EjectBrass( vecOrigin - vecOff, vecVelocity, pOwner->pev->angles.y, model, soundtype ); }
+inline void EjectShell( const Vector &vecOrigin, const Vector &vecOff, const Vector &vecVelocity, CBaseEntity *pOwner, const int &model, const int &soundtype ) { EjectBrass( vecOrigin - vecOff, vecVelocity, pOwner->pev->angles.y, model, soundtype ); }
 void CScientist :: Shotgun ( void )
 {
 	if (m_hEnemy == NULL)
@@ -458,7 +461,7 @@ void CScientist :: Shotgun ( void )
 	ALERT( at_console, "Blending = %f\n", flBlend );
 
 	Vector	vecShellVelocity = gpGlobals->v_right * RANDOM_FLOAT(40,90) + gpGlobals->v_up * RANDOM_FLOAT(75,200) + gpGlobals->v_forward * RANDOM_FLOAT(-40, 40);
-	EjectShell_guess( vecShootOrigin, vecAim * 24, vecShellVelocity, this, m_iShotgunShell, TE_BOUNCE_SHOTSHELL );
+	EjectShell( vecShootOrigin, vecAim * 24, vecShellVelocity, this, m_iShotgunShell, TE_BOUNCE_SHOTSHELL );
 	FireBullets(gSkillData.hgruntShotgunPellets, vecShootOrigin, vecAim, VECTOR_CONE_20DEGREES, 2048, BULLET_PLAYER_BUCKSHOT, 0 );
 
 	pev->effects |= EF_MUZZLEFLASH;
@@ -839,7 +842,7 @@ void CScientist :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE 
 
 	CBasePlayer *pPlayer = (CBasePlayer *)pActivator;
 
-	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws_guess() )
+	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws() )
 	{
 		if ( m_iFood <= 0 )
 		{
@@ -852,7 +855,7 @@ void CScientist :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE 
 		{
 			MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, pActivator->pev );
 				WRITE_BYTE( 11 );
-				WRITE_BYTE( pPlayer->GetZombieClass_guess() );
+				WRITE_BYTE( pPlayer->GetZombieClass() );
 			MESSAGE_END();
 
 			m_flAnimTime = gpGlobals->time + 2;
@@ -877,14 +880,14 @@ void CScientist :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE 
 
 		if ( m_flNextCharge < gpGlobals->time )
 		{
-			if ( pPlayer->GetUpgrade_guess( 1 ) )
+			if ( pPlayer->GetUpgrade( 1 ) )
 				pActivator->pev->armorvalue += 1;
 
 			pActivator->pev->armorvalue += 2;
 			pActivator->TakeHealth( 2, DMG_GENERIC );
 
 			if ( RANDOM_LONG( 0, 1 ) == 1 )
-				pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() + 1 );
+				pPlayer->SetExperience( pPlayer->GetExperience() + 1 );
 
 			m_iFood -= 2;
 			m_flNextCharge = gpGlobals->time + 0.333;
@@ -1090,7 +1093,7 @@ void CScientist :: SetYawSpeed ( void )
 //=========================================================
 // Zombie Edition: Reload
 //=========================================================
-void CScientist :: Reload_guess( void )
+void CScientist :: Reload( void )
 {
 	m_cAmmoLoaded = m_cClipSize;
 	ClipNum--;
@@ -1108,7 +1111,7 @@ void CScientist :: HandleAnimEvent( MonsterEvent_t *pEvent )
 	case SCIENTIST_AE_SHOOT:
 		if ( pev->weapons == SCIENTIST_WEAPON_BERETTA )
 		{
-			FirePistol_guess();
+			FirePistol();
 		}
 		else if ( pev->weapons == SCIENTIST_WEAPON_M16 )
 		{
@@ -1136,7 +1139,7 @@ void CScientist :: HandleAnimEvent( MonsterEvent_t *pEvent )
 
 	case SCIENTIST_AE_RELOAD:
 		EMIT_SOUND( ENT(pev), CHAN_WEAPON, "hgrunt/gr_reload1.wav", 1, ATTN_NORM );
-		Reload_guess();
+		Reload();
 		break;
 
 	case SCIENTIST_AE_KICK:
@@ -1448,17 +1451,17 @@ void CScientist :: SetActivity ( Activity newActivity )
 			iSequence = LookupActivity( ACT_IDLE );
 		}
 
-		if ( m_iUnknown350_guess )
+		if ( m_iUnknown350 )
 		{
 			// arrived at the weapon
-			m_iUnknown350_guess = 0;
-			PickupWeapon_guess();
+			m_iUnknown350 = 0;
+			PickupWeapon();
 		}
 		break;
 	case ACT_RELOAD:
 		if ( ClipNum == 0 )
 		{
-			Reload_guess();
+			Reload();
 		}
 		else if ( pev->weapons == SCIENTIST_WEAPON_BERETTA )
 		{
@@ -1629,7 +1632,7 @@ Schedule_t *CScientist :: GetSchedule ( void )
 		}
 
 		if ( ClipNum == -2 )
-			FindWeapon_guess();
+			FindWeapon();
 
 		if ( HasConditions(bits_COND_LIGHT_DAMAGE | bits_COND_HEAVY_DAMAGE))
 		{
@@ -1702,7 +1705,7 @@ Schedule_t *CScientist :: GetSchedule ( void )
 		break;
 	case MONSTERSTATE_COMBAT:
 		if ( ClipNum == -2 )
-			FindWeapon_guess();
+			FindWeapon();
 
 		if ( HasConditions( bits_COND_NO_AMMO_LOADED ) && pev->weapons )
 			return GetScheduleOfType( SCHED_RELOAD );
@@ -1894,7 +1897,7 @@ void CDeadScientist :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_T
 
 	CBasePlayer *pPlayer = (CBasePlayer *)pActivator;
 
-	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws_guess() )
+	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws() )
 	{
 		if ( m_iFood <= 0 )
 		{
@@ -1907,7 +1910,7 @@ void CDeadScientist :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_T
 		{
 			MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, pActivator->pev );
 				WRITE_BYTE( 11 );
-				WRITE_BYTE( pPlayer->GetZombieClass_guess() );
+				WRITE_BYTE( pPlayer->GetZombieClass() );
 			MESSAGE_END();
 
 			m_flAnimTime = gpGlobals->time + 2;
@@ -1932,7 +1935,7 @@ void CDeadScientist :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_T
 
 		if ( m_flNextCharge < gpGlobals->time )
 		{
-			if ( pPlayer->GetUpgrade_guess( 1 ) )
+			if ( pPlayer->GetUpgrade( 1 ) )
 				pActivator->pev->armorvalue += 1;
 
 			pActivator->pev->armorvalue += 2;
@@ -1940,8 +1943,8 @@ void CDeadScientist :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_T
 
 			if ( RANDOM_LONG( 0, 1 ) == 1 )
 			{
-				int iExp = pPlayer->GetExperience_guess();
-				pPlayer->SetExperience_guess( iExp + 1 );
+				int iExp = pPlayer->GetExperience();
+				pPlayer->SetExperience( iExp + 1 );
 			}
 
 			m_iFood -= 2;
@@ -2323,7 +2326,7 @@ void CZombieScientist :: CreateZombie( void )
 	ALERT( at_console, "Zombie created" );
 
 	pZombie->pev->body = 0;
-	pZombie->m_iUnknown018_guess = 6;
+	pZombie->m_iUnknown018 = 6;
 	pZombie->pev->effects |= EF_NOINTERP;
 	pZombie->pev->framerate = 0;
 	pZombie->pev->sequence = 19;

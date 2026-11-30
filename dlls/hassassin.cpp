@@ -83,7 +83,7 @@ public:
 	void RunTask ( Task_t *pTask );
 	void DeathSound ( void );
 	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
-	int Unknown0b0_guess( void ) { return 1; }
+	int Unknown0b0( void ) { return 1; }
 	void IdleSound ( void );
 	CUSTOM_SCHEDULES;
 
@@ -200,7 +200,7 @@ void CHAssassin :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE 
 
 	CBasePlayer *pPlayer = (CBasePlayer *)pActivator;
 
-	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws_guess() )
+	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws() )
 	{
 		if ( m_iFood <= 0 )
 		{
@@ -213,7 +213,7 @@ void CHAssassin :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE 
 		{
 			MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, pActivator->pev );
 				WRITE_BYTE( 11 );
-				WRITE_BYTE( pPlayer->GetZombieClass_guess() );
+				WRITE_BYTE( pPlayer->GetZombieClass() );
 			MESSAGE_END();
 
 			m_flAnimTime = gpGlobals->time + 2;
@@ -238,14 +238,14 @@ void CHAssassin :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE 
 
 		if ( m_flNextCharge < gpGlobals->time )
 		{
-			if ( pPlayer->GetUpgrade_guess( 1 ) )
+			if ( pPlayer->GetUpgrade( 1 ) )
 				pActivator->pev->armorvalue += 1;
 
 			pActivator->pev->armorvalue += 2;
 			pActivator->TakeHealth( 2, DMG_GENERIC );
 
 			if ( RANDOM_LONG( 0, 1 ) == 1 )
-				pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() + 1 );
+				pPlayer->SetExperience( pPlayer->GetExperience() + 1 );
 
 			m_iFood -= 2;
 			m_flNextCharge = gpGlobals->time + 0.333;

@@ -16,16 +16,19 @@
 // hlze_vgui_zepanel.h
 //
 // Zombie Edition: the mod's buy panel.
+// TODO: no retail names survive for the panel's classes, members and helpers;
+// they are named from behaviour. Retail strings confirm the zombie classes
+// (Crasher, Rusher, Breeder), their menus, the tiers and the upgrade numbers.
 //
 
 #ifndef HLZE_VGUI_ZEPANEL_H
 #define HLZE_VGUI_ZEPANEL_H
 
 // Zombie Edition: the upgrade buttons of the mod's buy panel
-class CZEButton_guess : public Button
+class CZEButton : public Button
 {
 public:
-	CZEButton_guess( const char *text, int x, int y ) : Button( text, x, y ) {}
+	CZEButton( const char *text, int x, int y ) : Button( text, x, y ) {}
 
 	virtual void paintBackground()
 	{
@@ -59,7 +62,7 @@ public:
 		setSelected( false );
 	}
 
-	void Highlight_guess()
+	void Highlight()
 	{
 		int r, g, b, a;
 		getBgColor( r, g, b, a );
@@ -83,7 +86,7 @@ public:
 		}
 	}
 
-	void Dim_guess()
+	void Dim()
 	{
 		int r, g, b, a;
 		getBgColor( r, g, b, a );
@@ -109,13 +112,13 @@ public:
 };
 
 // Zombie Edition: shows an upgrade's description while the cursor is over it
-class CZEHandler_Info_guess : public InputSignal
+class CZEHandler_Info : public InputSignal
 {
 private:
 	const char	*m_pszText;
 	Label		*m_pLabel;
 public:
-	CZEHandler_Info_guess( const char *pszText, Label *pLabel )
+	CZEHandler_Info( const char *pszText, Label *pLabel )
 	{
 		m_pszText = pszText;
 		m_pLabel = pLabel;
@@ -146,13 +149,13 @@ public:
 };
 
 // Zombie Edition: tells the server which upgrade was picked
-class CZEHandler_Buy_guess : public ActionSignal
+class CZEHandler_Buy : public ActionSignal
 {
 private:
 	int		m_iType;
 	Button	*m_pButton;
 public:
-	CZEHandler_Buy_guess( int iType, Button *pButton )
+	CZEHandler_Buy( int iType, Button *pButton )
 	{
 		m_iType = iType;
 		m_pButton = pButton;
@@ -168,144 +171,144 @@ public:
 };
 
 // Zombie Edition: the description line of the mod's buy panel
-extern Label *g_pZELabel_guess;
+extern Label *g_pZELabel;
 
 // Zombie Edition: the mod's buy panel, owned by the viewport
-class CZEPanel_guess : public Panel, public ActionSignal
+class CZEPanel : public Panel, public ActionSignal
 {
 public:
-	CZEPanel_guess();
+	CZEPanel();
 
-	void ShowTier3_guess( int i )
+	void ShowTier3( int i )
 	{
-		m_pTier3_guess[i]->setVisible( true );
+		m_pTier3[i]->setVisible( true );
 	}
 
 	// One row of third tier upgrades per class
-	void HideCrasherTier3_guess()
+	void HideCrasherTier3()
 	{
-		m_pTier3_guess[0]->setVisible( false );
-		m_pTier3_guess[1]->setVisible( false );
-		m_pTier3_guess[2]->setVisible( false );
+		m_pTier3[0]->setVisible( false );
+		m_pTier3[1]->setVisible( false );
+		m_pTier3[2]->setVisible( false );
 	}
 
-	void HideRusherTier3_guess()
+	void HideRusherTier3()
 	{
-		m_pTier3_guess[3]->setVisible( false );
-		m_pTier3_guess[4]->setVisible( false );
-		m_pTier3_guess[5]->setVisible( false );
+		m_pTier3[3]->setVisible( false );
+		m_pTier3[4]->setVisible( false );
+		m_pTier3[5]->setVisible( false );
 	}
 
-	void HideBreederTier3_guess()
+	void HideBreederTier3()
 	{
-		m_pTier3_guess[6]->setVisible( false );
-		m_pTier3_guess[7]->setVisible( false );
-		m_pTier3_guess[8]->setVisible( false );
+		m_pTier3[6]->setVisible( false );
+		m_pTier3[7]->setVisible( false );
+		m_pTier3[8]->setVisible( false );
 	}
 
-	void HideTier3_guess()
+	void HideTier3()
 	{
-		HideCrasherTier3_guess();
-		HideRusherTier3_guess();
-		HideBreederTier3_guess();
+		HideCrasherTier3();
+		HideRusherTier3();
+		HideBreederTier3();
 	}
 
-	void ShowCrasherButtons_guess()
+	void ShowCrasherButtons()
 	{
-		m_pCrasher_guess[0]->setVisible( true );
-		m_pCrasher_guess[1]->setVisible( true );
-		m_pCrasher_guess[2]->setVisible( true );
-		m_pCrasher_guess[3]->setVisible( true );
-		m_pTier3_guess[2]->setVisible( true );
+		m_pCrasher[0]->setVisible( true );
+		m_pCrasher[1]->setVisible( true );
+		m_pCrasher[2]->setVisible( true );
+		m_pCrasher[3]->setVisible( true );
+		m_pTier3[2]->setVisible( true );
 	}
 
-	void HideCrasherButtons_guess()
+	void HideCrasherButtons()
 	{
-		m_pCrasher_guess[0]->setVisible( false );
-		m_pCrasher_guess[1]->setVisible( false );
-		m_pCrasher_guess[2]->setVisible( false );
-		m_pCrasher_guess[3]->setVisible( false );
-		m_pTier3_guess[2]->setVisible( false );
+		m_pCrasher[0]->setVisible( false );
+		m_pCrasher[1]->setVisible( false );
+		m_pCrasher[2]->setVisible( false );
+		m_pCrasher[3]->setVisible( false );
+		m_pTier3[2]->setVisible( false );
 	}
 
-	void ShowRusherButtons_guess()
+	void ShowRusherButtons()
 	{
-		m_pRusher_guess[0]->setVisible( true );
-		m_pRusher_guess[1]->setVisible( true );
-		m_pRusher_guess[2]->setVisible( true );
-		m_pRusher_guess[3]->setVisible( true );
-		m_pTier3_guess[3]->setVisible( true );
+		m_pRusher[0]->setVisible( true );
+		m_pRusher[1]->setVisible( true );
+		m_pRusher[2]->setVisible( true );
+		m_pRusher[3]->setVisible( true );
+		m_pTier3[3]->setVisible( true );
 	}
 
-	void HideRusherButtons_guess()
+	void HideRusherButtons()
 	{
-		m_pRusher_guess[0]->setVisible( false );
-		m_pRusher_guess[1]->setVisible( false );
-		m_pRusher_guess[2]->setVisible( false );
-		m_pRusher_guess[3]->setVisible( false );
-		m_pTier3_guess[3]->setVisible( false );
+		m_pRusher[0]->setVisible( false );
+		m_pRusher[1]->setVisible( false );
+		m_pRusher[2]->setVisible( false );
+		m_pRusher[3]->setVisible( false );
+		m_pTier3[3]->setVisible( false );
 	}
 
-	void ShowBreederButtons_guess()
+	void ShowBreederButtons()
 	{
-		m_pBreeder_guess[0]->setVisible( true );
-		m_pBreeder_guess[1]->setVisible( true );
-		m_pBreeder_guess[2]->setVisible( true );
-		m_pBreeder_guess[3]->setVisible( true );
-		m_pTier3_guess[8]->setVisible( true );
+		m_pBreeder[0]->setVisible( true );
+		m_pBreeder[1]->setVisible( true );
+		m_pBreeder[2]->setVisible( true );
+		m_pBreeder[3]->setVisible( true );
+		m_pTier3[8]->setVisible( true );
 	}
 
-	void HideBreederButtons_guess()
+	void HideBreederButtons()
 	{
-		m_pBreeder_guess[0]->setVisible( false );
-		m_pBreeder_guess[1]->setVisible( false );
-		m_pBreeder_guess[2]->setVisible( false );
-		m_pBreeder_guess[3]->setVisible( false );
-		m_pTier3_guess[8]->setVisible( false );
+		m_pBreeder[0]->setVisible( false );
+		m_pBreeder[1]->setVisible( false );
+		m_pBreeder[2]->setVisible( false );
+		m_pBreeder[3]->setVisible( false );
+		m_pTier3[8]->setVisible( false );
 	}
 
-	void ShowCrasherMenu_guess()
+	void ShowCrasherMenu()
 	{
 		gEngfuncs.Con_Printf( "Crasher menu\n" );
-		m_pClass_guess[0]->setVisible( false );
-		m_pClass_guess[1]->setVisible( false );
-		m_pClass_guess[2]->setVisible( false );
-		ShowCrasherButtons_guess();
-		HideRusherButtons_guess();
-		HideBreederButtons_guess();
+		m_pClass[0]->setVisible( false );
+		m_pClass[1]->setVisible( false );
+		m_pClass[2]->setVisible( false );
+		ShowCrasherButtons();
+		HideRusherButtons();
+		HideBreederButtons();
 	}
 
-	void ShowRusherMenu_guess()
+	void ShowRusherMenu()
 	{
 		gEngfuncs.Con_Printf( "Rusher menu\n" );
-		m_pClass_guess[0]->setVisible( false );
-		m_pClass_guess[1]->setVisible( false );
-		m_pClass_guess[2]->setVisible( false );
-		HideCrasherButtons_guess();
-		ShowRusherButtons_guess();
-		HideBreederButtons_guess();
+		m_pClass[0]->setVisible( false );
+		m_pClass[1]->setVisible( false );
+		m_pClass[2]->setVisible( false );
+		HideCrasherButtons();
+		ShowRusherButtons();
+		HideBreederButtons();
 	}
 
-	void ShowBreederMenu_guess()
+	void ShowBreederMenu()
 	{
 		gEngfuncs.Con_Printf( "Breeder menu\n" );
-		m_pClass_guess[0]->setVisible( false );
-		m_pClass_guess[1]->setVisible( false );
-		m_pClass_guess[2]->setVisible( false );
-		HideCrasherButtons_guess();
-		HideRusherButtons_guess();
-		ShowBreederButtons_guess();
+		m_pClass[0]->setVisible( false );
+		m_pClass[1]->setVisible( false );
+		m_pClass[2]->setVisible( false );
+		HideCrasherButtons();
+		HideRusherButtons();
+		ShowBreederButtons();
 	}
 
-	void ShowClassChoice_guess()
+	void ShowClassChoice()
 	{
-		m_pClass_guess[0]->setVisible( true );
-		m_pClass_guess[1]->setVisible( true );
-		m_pClass_guess[2]->setVisible( true );
-		HideTier3_guess();
-		HideCrasherButtons_guess();
-		HideRusherButtons_guess();
-		HideBreederButtons_guess();
+		m_pClass[0]->setVisible( true );
+		m_pClass[1]->setVisible( true );
+		m_pClass[2]->setVisible( true );
+		HideTier3();
+		HideCrasherButtons();
+		HideRusherButtons();
+		HideBreederButtons();
 	}
 
 	// The close button
@@ -314,23 +317,24 @@ public:
 	virtual void paint()
 	{
 		int x, y;
-		g_pZELabel_guess->getPos( x, y );
+		g_pZELabel->getPos( x, y );
 
 		drawSetColor( 255, 255, 255, 200 );
-		drawFilledRect( 0, y, getWide(), g_pZELabel_guess->getTall() + y );
+		drawFilledRect( 0, y, getWide(), g_pZELabel->getTall() + y );
 	}
 
 	virtual void internalCursorEntered()
 	{
-		g_pZELabel_guess->setText( "" );
+		g_pZELabel->setText( "" );
 	}
 
-	int				m_iUnknown0c0_guess;
-	CZEButton_guess	*m_pClass_guess[3];
-	CZEButton_guess	*m_pCrasher_guess[4];
-	CZEButton_guess	*m_pRusher_guess[4];
-	CZEButton_guess	*m_pBreeder_guess[4];
-	CZEButton_guess	*m_pTier3_guess[9];
+	// TODO: unknown purpose
+	int				m_iUnknown0c0;
+	CZEButton	*m_pClass[3];
+	CZEButton	*m_pCrasher[4];
+	CZEButton	*m_pRusher[4];
+	CZEButton	*m_pBreeder[4];
+	CZEButton	*m_pTier3[9];
 };
 
 #endif // HLZE_VGUI_ZEPANEL_H

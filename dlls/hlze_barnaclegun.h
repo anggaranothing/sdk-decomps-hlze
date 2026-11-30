@@ -37,18 +37,21 @@ public:
 	void WeaponIdle( void );
 
 	void EXPORT ShootAgain( void );
-	int Fire_guess( int iUnused );
+	// TODO: unconfirmed name
+	int Fire( int iUnused );
 
 	virtual BOOL UseDecrement( void )
 	{
 		return FALSE;
 	}
 
-	int m_iUnknown0d4_guess[14];
-	int m_fSpitFired_guess;
+	// TODO: unknown purpose
+	int m_iUnknown0d4[14];
+	// TODO: unconfirmed name
+	int m_fSpitFired;
 
 private:
-	unsigned short m_usBarnacleGunFire_guess;
+	unsigned short m_usBarnacleGunFire;
 };
 
 #endif // HLZE_BARNACLEGUN_H

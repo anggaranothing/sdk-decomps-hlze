@@ -200,7 +200,7 @@ int CSatchel::AddDuplicate( CBasePlayerItem *pOriginal )
 //=========================================================
 int CSatchel::AddToPlayer( CBasePlayer *pPlayer )
 {
-	if (pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess))
+	if (pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT))
 		return FALSE;
 
 	int bResult = CBasePlayerItem::AddToPlayer( pPlayer );

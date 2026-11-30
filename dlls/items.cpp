@@ -146,7 +146,7 @@ void CItem::ItemTouch( CBaseEntity *pOther )
 		UTIL_Remove( this );
 	}
 
-	if (MyTouch2_guess( pPlayer ))
+	if (MyTouch2( pPlayer ))
 	{
 		SUB_UseTargets( pOther, USE_TOGGLE, 0 );
 		SetTouch( NULL );
@@ -229,7 +229,7 @@ class CItemCrabSuit : public CItem
 	}
 	BOOL MyTouch( CBasePlayer *pPlayer )
 	{
-		if ( pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess) )
+		if ( pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT) )
 			return FALSE;
 
 		pPlayer->RemoveAllItems( TRUE );
@@ -242,7 +242,7 @@ class CItemCrabSuit : public CItem
 		pPlayer->m_fLongJump = TRUE;
 		g_engfuncs.pfnSetPhysicsKeyValue( pPlayer->edict(), "slj", "1" );
 
-		int iClass = pPlayer->GetZombieClass_guess();
+		int iClass = pPlayer->GetZombieClass();
 		if ( iClass == 1 )
 		{
 			pPlayer->pev->health = 40;
@@ -267,7 +267,7 @@ class CItemCrabSuit : public CItem
 
 		pPlayer->m_bloodColor = BLOOD_COLOR_YELLOW;
 		pPlayer->FlashlightTurnOff();
-		pPlayer->pev->weapons |= (1<<WEAPON_CRABSUIT_guess);
+		pPlayer->pev->weapons |= (1<<WEAPON_CRABSUIT);
 		return TRUE;
 	}
 };

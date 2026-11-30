@@ -333,7 +333,7 @@ void CBaseMonster :: Look ( int iDistance )
 			{
 				// the looker will want to consider this entity
 				// don't check anything else about an entity that can't be seen, or an entity that you don't care about.
-				if ( IRelationship( pSightEnt ) != R_NO && FInViewCone( pSightEnt ) && !FBitSet( pSightEnt->pev->flags, FL_NOTARGET ) && !FBitSet( pSightEnt->pev->flags, FL_STEALTH_guess ) && FVisible( pSightEnt ) )
+				if ( IRelationship( pSightEnt ) != R_NO && FInViewCone( pSightEnt ) && !FBitSet( pSightEnt->pev->flags, FL_NOTARGET ) && !FBitSet( pSightEnt->pev->flags, FL_STEALTH ) && FVisible( pSightEnt ) )
 				{
 					if ( pSightEnt->IsPlayer() )
 					{
@@ -576,7 +576,7 @@ void CBaseMonster :: MonsterUse ( CBaseEntity *pActivator, CBaseEntity *pCaller,
 {
 	ALERT( at_console, "MONSTER USE!" );
 
-	if ( Unknown0b4_guess() )
+	if ( Unknown0b4() )
 	{
 		ALERT( at_console, "HeadCrab Use" );
 		UTIL_Remove( this );

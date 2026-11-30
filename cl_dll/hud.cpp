@@ -29,7 +29,8 @@
 #include "demo.h"
 #include "demo_api.h"
 
-void ZEMenu_HookMessages_guess( void );
+// TODO: unconfirmed name
+void ZEMenu_HookMessages( void );
 
 extern client_sprite_t *GetSpriteList(client_sprite_t *pList, const char *psz, int iRes, int iCount);
 
@@ -297,14 +298,14 @@ void CHud :: Init( void )
 
 	m_SayText.Init();
 	m_Menu.Init();
-	m_Exp_guess.Init();
-	m_ZEMenu_guess.Init();
+	m_Exp.Init();
+	m_ZEMenu.Init();
 
 	// Zombie Edition: Quake-style view roll
 	cl_rollangle = gEngfuncs.pfnRegisterVariable( "cl_rollangle", "0.65", FCVAR_CLIENTDLL|FCVAR_ARCHIVE );
 	cl_rollspeed = gEngfuncs.pfnRegisterVariable( "cl_rollspeed", "300", FCVAR_CLIENTDLL|FCVAR_ARCHIVE );
 	
-	ZEMenu_HookMessages_guess();
+	ZEMenu_HookMessages();
 	ServersInit();
 
 	MsgFunc_ResetHUD(0, 0, NULL );
@@ -363,10 +364,10 @@ void CHud :: VidInit( void )
 	m_hsprLogo = 0;	
 	m_hsprCursor = 0;
 
-	m_iGalluc_guess = 0;
-	m_flGallucAmount_guess = 0;
-	m_flGallucNext_guess = gEngfuncs.GetClientTime();
-	m_iGallucReset_guess = 1;
+	m_iGalluc = 0;
+	m_flGallucAmount = 0;
+	m_flGallucNext = gEngfuncs.GetClientTime();
+	m_iGallucReset = 1;
 
 	if (ScreenWidth < 640)
 		m_iRes = 320;
@@ -454,8 +455,8 @@ void CHud :: VidInit( void )
 	m_AmmoSecondary.VidInit();
 	m_TextMessage.VidInit();
 	m_StatusIcons.VidInit();
-	m_Exp_guess.VidInit();
-	m_ZEMenu_guess.VidInit();
+	m_Exp.VidInit();
+	m_ZEMenu.VidInit();
 }
 
 int CHud::MsgFunc_Logo(const char *pszName,  int iSize, void *pbuf)

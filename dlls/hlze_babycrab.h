@@ -21,7 +21,7 @@
 #ifndef HLZE_BABYCRAB_H
 #define HLZE_BABYCRAB_H
 
-class CBabyCrabGun_guess : public CBasePlayerWeapon
+class CBabyCrabGun : public CBasePlayerWeapon
 {
 public:
 	void Spawn( void );
@@ -40,10 +40,12 @@ public:
 		return FALSE;
 	}
 
-	float m_flRechargeTime_guess;
+	// TODO: unconfirmed name (CHgun's recharge member has it)
+	float m_flRechargeTime;
 
 private:
-	unsigned short m_usBabyCrabFire_guess;
+	// TODO: unconfirmed name; it plays events/snarkfire.sc, CSqueak's m_usSnarkFire
+	unsigned short m_usBabyCrabFire;
 };
 
 #endif // HLZE_BABYCRAB_H

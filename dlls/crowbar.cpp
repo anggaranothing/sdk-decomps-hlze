@@ -94,7 +94,7 @@ int CCrowbar::GetItemInfo(ItemInfo *p)
 
 BOOL CCrowbar::Deploy( )
 {
-	if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess) )
+	if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT) )
 		return DefaultDeploy( "models/v_zclaws.mdl", "models/p_crowbar.mdl", CROWBAR_DRAW, "crowbar" );
 	return DefaultDeploy( "models/v_crowbar.mdl", "models/p_crowbar.mdl", CROWBAR_DRAW, "crowbar" );
 }
@@ -158,7 +158,7 @@ void CCrowbar::PrimaryAttack()
 		SetThink( SwingAgain );
 
 		// Zombie Edition: the crabsuit claws swing again sooner
-		if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess) )
+		if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT) )
 			pev->nextthink = gpGlobals->time + 1;
 		else
 			pev->nextthink = gpGlobals->time + 3;
@@ -312,7 +312,7 @@ int CCrowbar::Swing( int fFirst )
 
 			// also play crowbar strike
 			// Zombie Edition: only the crabsuit grunts as it claws
-			if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess) )
+			if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT) )
 			{
 				switch( RANDOM_LONG(0,1) )
 				{
@@ -344,7 +344,7 @@ int CCrowbar::Swing( int fFirst )
 int CCrowbar::AddToPlayer( CBasePlayer *pPlayer )
 {
 	// Zombie Edition: only one crowbar, and none while wearing the crabsuit bit
-	if ( !(pPlayer->pev->weapons & (1<<WEAPON_CROWBAR)) && !(pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess)) && CBasePlayerWeapon::AddToPlayer( pPlayer ) )
+	if ( !(pPlayer->pev->weapons & (1<<WEAPON_CROWBAR)) && !(pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT)) && CBasePlayerWeapon::AddToPlayer( pPlayer ) )
 	{
 		MESSAGE_BEGIN( MSG_ONE, gmsgWeapPickup, NULL, pPlayer->pev );
 			WRITE_BYTE( m_iId );

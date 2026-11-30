@@ -28,7 +28,7 @@
 #include "explode.h"
 #include "player.h"
 
-#define SF_BREAK_CRASHER_ONLY_guess		8
+#define SF_BREAK_CRASHER_ONLY		8
 
 extern DLL_GLOBAL Vector		g_vecAttackDir;
 
@@ -549,11 +549,11 @@ int CBreakable :: TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker, f
 			flDamage = pev->health;
 
 		// Zombie Edition: some breakables only give way to a crasher's claws
-		if ( pev->spawnflags & SF_BREAK_CRASHER_ONLY_guess )
+		if ( pev->spawnflags & SF_BREAK_CRASHER_ONLY )
 		{
 			ALERT( at_console, "only crasher\n" );
 			if ( (pevAttacker->flags & FL_CLIENT) &&
-					((CBasePlayer *)CBaseEntity::Instance( pevAttacker ))->GetZombieClass_guess() == 1 &&
+					((CBasePlayer *)CBaseEntity::Instance( pevAttacker ))->GetZombieClass() == 1 &&
 					(bitsDamageType & DMG_CLUB) )
 			{
 				flDamage = pev->health;

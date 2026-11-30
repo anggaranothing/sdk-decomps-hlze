@@ -190,7 +190,7 @@ private:
 	int m_iStartSpin;
 
 public:
-	int Unknown0b8_guess( void ) { return 1; }
+	int Unknown0b8( void ) { return 1; }
 };
 TYPEDESCRIPTION	CTurret::m_SaveData[] = 
 {
@@ -207,12 +207,12 @@ public:
 	void Precache(void);
 	// other functions
 	void Shoot(Vector &vecSrc, Vector &vecDirToEnemy);
-	int Unknown0bc_guess( void ) { return 1; }
+	int Unknown0bc( void ) { return 1; }
 };
 
 
 // Zombie Edition: turrets taken over by headcrabs
-class CInfestedTurret_guess : public CBaseTurret
+class CInfestedTurret : public CBaseTurret
 {
 public:
 	void Spawn( );
@@ -223,7 +223,7 @@ public:
 };
 
 
-class CInfestedMiniTurret_guess : public CBaseTurret
+class CInfestedMiniTurret : public CBaseTurret
 {
 public:
 	void Spawn( );
@@ -236,8 +236,8 @@ public:
 
 LINK_ENTITY_TO_CLASS( monster_turret, CTurret );
 LINK_ENTITY_TO_CLASS( monster_miniturret, CMiniTurret );
-LINK_ENTITY_TO_CLASS( monster_infested_turret, CInfestedTurret_guess );
-LINK_ENTITY_TO_CLASS( monster_infested_miniturret, CInfestedMiniTurret_guess );
+LINK_ENTITY_TO_CLASS( monster_infested_turret, CInfestedTurret );
+LINK_ENTITY_TO_CLASS( monster_infested_miniturret, CInfestedMiniTurret );
 
 void CBaseTurret::KeyValue( KeyValueData *pkvd )
 {
@@ -382,7 +382,7 @@ void CMiniTurret::Precache()
 }
 
 
-void CInfestedTurret_guess::Spawn()
+void CInfestedTurret::Spawn()
 {
 	Precache( );
 	SET_MODEL(ENT(pev), "models/turret.mdl");
@@ -408,14 +408,14 @@ void CInfestedTurret_guess::Spawn()
 	pev->nextthink = gpGlobals->time + 0.3;
 }
 
-void CInfestedTurret_guess::Precache()
+void CInfestedTurret::Precache()
 {
 	CBaseTurret::Precache( );
 	PRECACHE_MODEL ("models/turret.mdl");
 	PRECACHE_MODEL (TURRET_GLOW_SPRITE);
 }
 
-void CInfestedMiniTurret_guess::Spawn()
+void CInfestedMiniTurret::Spawn()
 {
 	Precache( );
 	SET_MODEL(ENT(pev), "models/miniturret.mdl");
@@ -440,7 +440,7 @@ void CInfestedMiniTurret_guess::Spawn()
 	pev->nextthink = gpGlobals->time + 0.3;
 }
 
-void CInfestedMiniTurret_guess::Precache()
+void CInfestedMiniTurret::Precache()
 {
 	CBaseTurret::Precache( );
 	PRECACHE_MODEL (TURRET_GLOW_SPRITE);
@@ -450,14 +450,14 @@ void CInfestedMiniTurret_guess::Precache()
 	PRECACHE_SOUND("weapons/hks3.wav");
 }
 
-int CInfestedTurret_guess::Classify( void )
+int CInfestedTurret::Classify( void )
 {
 	if (m_iOn || m_iAutoStart)
 		return CLASS_ALIEN_MONSTER;
 	return CLASS_NONE;
 }
 
-int CInfestedMiniTurret_guess::Classify( void )
+int CInfestedMiniTurret::Classify( void )
 {
 	if (m_iOn || m_iAutoStart)
 		return CLASS_ALIEN_MONSTER;
@@ -749,7 +749,7 @@ void CMiniTurret::Shoot(Vector &vecSrc, Vector &vecDirToEnemy)
 }
 
 
-void CInfestedTurret_guess::Shoot(Vector &vecSrc, Vector &vecDirToEnemy)
+void CInfestedTurret::Shoot(Vector &vecSrc, Vector &vecDirToEnemy)
 {
 	FireBullets( 1, vecSrc, vecDirToEnemy, TURRET_SPREAD, TURRET_RANGE, BULLET_MONSTER_12MM, 1 );
 	EMIT_SOUND(ENT(pev), CHAN_WEAPON, "turret/tu_fire1.wav", 1, 0.6);
@@ -757,7 +757,7 @@ void CInfestedTurret_guess::Shoot(Vector &vecSrc, Vector &vecDirToEnemy)
 }
 
 
-void CInfestedMiniTurret_guess::Shoot(Vector &vecSrc, Vector &vecDirToEnemy)
+void CInfestedMiniTurret::Shoot(Vector &vecSrc, Vector &vecDirToEnemy)
 {
 	FireBullets( 1, vecSrc, vecDirToEnemy, TURRET_SPREAD, TURRET_RANGE, BULLET_MONSTER_9MM, 1 );
 
@@ -1266,6 +1266,7 @@ int CBaseTurret::MoveTurret(void)
 int	CBaseTurret::Classify ( void )
 {
 	if (m_iOn || m_iAutoStart)
+		// Zombie Edition: spawnflag 8 is the FGD's "BMRF friendly"
 		return (pev->spawnflags & 8) ? CLASS_PLAYER_ALLY : CLASS_MACHINE;
 	return CLASS_NONE;
 }
@@ -1286,7 +1287,7 @@ public:
 	int TakeDamage(entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType);
 	void EXPORT SentryTouch( CBaseEntity *pOther );
 	void EXPORT SentryDeath( void );
-	int Unknown0c0_guess( void ) { return 1; }
+	int Unknown0c0( void ) { return 1; }
 
 };
 
@@ -1440,7 +1441,7 @@ void CSentry ::	SentryDeath( void )
 
 
 // Zombie Edition: a sentry gun taken over by a headcrab, already damaged
-class CInfestedSentry_guess : public CSentry
+class CInfestedSentry : public CSentry
 {
 public:
 	void Spawn( );
@@ -1450,16 +1451,16 @@ public:
 	void Shoot(Vector &vecSrc, Vector &vecDirToEnemy);
 };
 
-LINK_ENTITY_TO_CLASS( monster_infested_sentry, CInfestedSentry_guess );
+LINK_ENTITY_TO_CLASS( monster_infested_sentry, CInfestedSentry );
 
-void CInfestedSentry_guess::Precache()
+void CInfestedSentry::Precache()
 {
 	CBaseTurret::Precache( );
 	PRECACHE_MODEL ("models/sentry.mdl");
 	PRECACHE_MODEL (TURRET_GLOW_SPRITE);
 }
 
-void CInfestedSentry_guess::Spawn()
+void CInfestedSentry::Spawn()
 {
 	Precache( );
 	pev->solid			= SOLID_BBOX;
@@ -1521,7 +1522,7 @@ void CInfestedSentry_guess::Spawn()
 	MonsterInit( );
 }
 
-void CInfestedSentry_guess::Shoot(Vector &vecSrc, Vector &vecDirToEnemy)
+void CInfestedSentry::Shoot(Vector &vecSrc, Vector &vecDirToEnemy)
 {
 	FireBullets( 1, vecSrc, vecDirToEnemy, TURRET_SPREAD, TURRET_RANGE, BULLET_MONSTER_MP5, 1 );
 	
@@ -1534,7 +1535,7 @@ void CInfestedSentry_guess::Shoot(Vector &vecSrc, Vector &vecDirToEnemy)
 	pev->effects = pev->effects | EF_MUZZLEFLASH;
 }
 
-int CInfestedSentry_guess::Classify( void )
+int CInfestedSentry::Classify( void )
 {
 	if (m_iOn || m_iAutoStart)
 		return CLASS_ALIEN_MONSTER;

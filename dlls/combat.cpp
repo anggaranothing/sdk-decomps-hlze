@@ -183,7 +183,7 @@ void CGib :: SpawnHeadGib( entvars_t *pevVictim )
 }
 
 // Zombie Edition: a security guard loses the helmet. "human" is not used.
-void SpawnHelmetGibs_guess( entvars_t *pevVictim, int cGibs, int human )
+void SpawnHelmetGibs( entvars_t *pevVictim, int cGibs, int human )
 {
 	int cSplat;
 
@@ -300,13 +300,14 @@ void CGib :: SpawnRandomGibs( entvars_t *pevVictim, int cGibs, int human )
 
 
 // Zombie Edition: heal whoever takes the gib. No caller is left.
-class CHealthGib_guess : public CGib
+// TODO: unconfirmed names
+class CHealthGib : public CGib
 {
 public:
-	BOOL GiveHealth_guess( CBaseEntity *pOther );
+	BOOL GiveHealth( CBaseEntity *pOther );
 };
 
-BOOL CHealthGib_guess :: GiveHealth_guess( CBaseEntity *pOther )
+BOOL CHealthGib :: GiveHealth( CBaseEntity *pOther )
 {
 	if ( pOther->pev->deadflag != DEAD_NO )
 		return FALSE;
@@ -1301,7 +1302,7 @@ BOOL CBaseEntity :: FVisible ( CBaseEntity *pEntity )
 	if (FBitSet( pEntity->pev->flags, FL_NOTARGET ))
 		return FALSE;
 
-	if (FBitSet( pEntity->pev->flags, FL_STEALTH_guess ))
+	if (FBitSet( pEntity->pev->flags, FL_STEALTH ))
 		return FALSE;
 
 	// don't look through water

@@ -669,7 +669,7 @@ void CWorld :: Precache( void )
 
 
 // Zombie Edition: light level at or below which a stealthy player goes unseen
-int g_iDarkLevel_guess;
+int g_iDarkLevel = 0;
 
 //
 // Just to ignore the "wad" field.
@@ -742,7 +742,7 @@ void CWorld :: KeyValue( KeyValueData *pkvd )
 	}
 	else if ( FStrEq(pkvd->szKeyName, "darklevel") )
 	{
-		g_iDarkLevel_guess = atoi(pkvd->szValue);
+		g_iDarkLevel = atoi(pkvd->szValue);
 		pkvd->fHandled = TRUE;
 	}
 	else

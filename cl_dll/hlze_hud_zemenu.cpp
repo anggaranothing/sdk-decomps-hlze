@@ -25,7 +25,7 @@
 #include <string.h>
 #include <stdio.h>
 
-zemenuitem_guess_t g_ZETestMenu_guess[] =
+zemenuitem_t g_ZETestMenu[] =
 {
 	{ "T e s t M e n u", 1, 0, -1 },
 	{ "", 0, 0, -1 },
@@ -39,9 +39,9 @@ zemenuitem_guess_t g_ZETestMenu_guess[] =
 	{ "To Move The Selection", 0, 0, -1 },
 };
 
-DECLARE_MESSAGE(m_ZEMenu_guess, menuopen )
+DECLARE_MESSAGE(m_ZEMenu, menuopen )
 
-int CHudZEMenu_guess::Init(void)
+int CHudZEMenu::Init(void)
 {
 	HOOK_MESSAGE(menuopen);
 
@@ -50,39 +50,39 @@ int CHudZEMenu_guess::Init(void)
 	return 1;
 }
 
-void CHudZEMenu_guess::InitHUDData(void)
+void CHudZEMenu::InitHUDData(void)
 {
-	UnpackRGB(m_iSelR_guess, m_iSelG_guess, m_iSelB_guess, 0x00FFFFFF);
-	UnpackRGB(m_iR_guess, m_iG_guess, m_iB_guess, RGB_CRABSUIT_guess);
-	m_pItems_guess = NULL;
-	m_fDisplayed_guess = 0;
-	m_fClosable_guess = 0;
-	m_iItemCount_guess = 0;
-	m_iSelected_guess = 0;
+	UnpackRGB(m_iSelR, m_iSelG, m_iSelB, 0x00FFFFFF);
+	UnpackRGB(m_iR, m_iG, m_iB, RGB_CRABSUIT);
+	m_pItems = NULL;
+	m_fDisplayed = 0;
+	m_fClosable = 0;
+	m_iItemCount = 0;
+	m_iSelected = 0;
 }
 
-int CHudZEMenu_guess::Draw(float flTime)
+int CHudZEMenu::Draw(float flTime)
 {
 	int iLeft = ScreenWidth / 4;
-	int y = (ScreenHeight - m_iItemCount_guess * 12) / 2;
+	int y = (ScreenHeight - m_iItemCount * 12) / 2;
 
-	for (int i = 0; i < m_iItemCount_guess; i++)
+	for (int i = 0; i < m_iItemCount; i++)
 	{
 		int x = iLeft;
 
-		if (m_pItems_guess[i].iCentered == 1)
+		if (m_pItems[i].iCentered == 1)
 		{
 			int len = 0;
-			while (m_pItems_guess[i].szText[len])
+			while (m_pItems[i].szText[len])
 				len++;
 
 			x = (ScreenWidth - len * 15) / 2;
 		}
 
-		if (i == m_iSelected_guess)
-			gHUD.DrawHudString(x, y, ScreenWidth, m_pItems_guess[i].szText, m_iSelR_guess, m_iSelG_guess, m_iSelB_guess);
+		if (i == m_iSelected)
+			gHUD.DrawHudString(x, y, ScreenWidth, m_pItems[i].szText, m_iSelR, m_iSelG, m_iSelB);
 		else
-			gHUD.DrawHudString(x, y, ScreenWidth, m_pItems_guess[i].szText, m_iR_guess, m_iG_guess, m_iB_guess);
+			gHUD.DrawHudString(x, y, ScreenWidth, m_pItems[i].szText, m_iR, m_iG, m_iB);
 
 		y += 12;
 	}
@@ -90,71 +90,71 @@ int CHudZEMenu_guess::Draw(float flTime)
 	return 1;
 }
 
-int CHudZEMenu_guess:: MsgFunc_menuopen(const char *pszName,  int iSize, void *pbuf )
+int CHudZEMenu:: MsgFunc_menuopen(const char *pszName,  int iSize, void *pbuf )
 {
 	BEGIN_READ( pbuf, iSize );
 	gEngfuncs.pfnConsolePrint( "Msg hooked!\n" );
 
 	READ_BYTE();
-	m_fClosable_guess = READ_BYTE() != 0;
-	m_pItems_guess = g_ZETestMenu_guess;
-	m_iItemCount_guess = 10;
-	m_iSelected_guess = 0;
+	m_fClosable = READ_BYTE() != 0;
+	m_pItems = g_ZETestMenu;
+	m_iItemCount = 10;
+	m_iSelected = 0;
 
-	if (!g_ZETestMenu_guess[0].iSelectable)
-		SelectNext_guess();
+	if (!g_ZETestMenu[0].iSelectable)
+		SelectNext();
 
-	m_fDisplayed_guess = 1;
-	m_iMenuFlags_guess |= HUD_ACTIVE;
+	m_fDisplayed = 1;
+	m_iMenuFlags |= HUD_ACTIVE;
 	return 1;
 }
 
-void CHudZEMenu_guess::Select_guess(void)
+void CHudZEMenu::Select(void)
 {
-	if (m_pItems_guess && m_fDisplayed_guess && m_pItems_guess[m_iSelected_guess].iSelectable)
+	if (m_pItems && m_fDisplayed && m_pItems[m_iSelected].iSelectable)
 	{
 		char szbuf[32];
-		sprintf(szbuf, "menuselect %d\n", m_pItems_guess[m_iSelected_guess].iCommand);
+		sprintf(szbuf, "menuselect %d\n", m_pItems[m_iSelected].iCommand);
 		ClientCmd(szbuf);
 
-		m_pItems_guess = NULL;
-		m_iItemCount_guess = 0;
-		m_iSelected_guess = 0;
-		m_fDisplayed_guess = 0;
-		m_fClosable_guess = 0;
-		m_iMenuFlags_guess &= ~HUD_ACTIVE;
+		m_pItems = NULL;
+		m_iItemCount = 0;
+		m_iSelected = 0;
+		m_fDisplayed = 0;
+		m_fClosable = 0;
+		m_iMenuFlags &= ~HUD_ACTIVE;
 		gHUD.m_iKeyBits &= ~IN_ATTACK;
 	}
 }
 
-void CHudZEMenu_guess::SelectNext_guess(void)
+void CHudZEMenu::SelectNext(void)
 {
-	if (m_iSelected_guess == m_iItemCount_guess - 1)
-		m_iSelected_guess = 0;
+	if (m_iSelected == m_iItemCount - 1)
+		m_iSelected = 0;
 	else
-		m_iSelected_guess++;
+		m_iSelected++;
 
-	while (m_pItems_guess[m_iSelected_guess].iSelectable != 1)
+	while (m_pItems[m_iSelected].iSelectable != 1)
 	{
-		if (m_iSelected_guess == m_iItemCount_guess - 1)
-			m_iSelected_guess = 0;
+		if (m_iSelected == m_iItemCount - 1)
+			m_iSelected = 0;
 		else
-			m_iSelected_guess++;
+			m_iSelected++;
 	}
 }
 
-void CHudZEMenu_guess::SelectPrev_guess(void)
+void CHudZEMenu::SelectPrev(void)
 {
-	if (m_iSelected_guess == 0)
-		m_iSelected_guess = m_iItemCount_guess - 1;
+	if (m_iSelected == 0)
+		m_iSelected = m_iItemCount - 1;
 	else
-		m_iSelected_guess--;
+		m_iSelected--;
 
-	while (m_pItems_guess[m_iSelected_guess].iSelectable != 1)
+	while (m_pItems[m_iSelected].iSelectable != 1)
 	{
-		if (m_iSelected_guess == 0)
-			m_iSelected_guess = m_iItemCount_guess - 1;
+		if (m_iSelected == 0)
+			m_iSelected = m_iItemCount - 1;
 		else
-			m_iSelected_guess--;
+			m_iSelected--;
 	}
 }

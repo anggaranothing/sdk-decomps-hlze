@@ -110,7 +110,8 @@ public:
 	int m_iHealth;
 	int m_HUD_dmg_bio;
 	int m_HUD_cross;
-	int m_HUD_crabcross_guess;
+	// TODO: unconfirmed name; it loads "cross"
+	int m_HUD_crabcross;
 	float m_fAttackFront, m_fAttackRear, m_fAttackLeft, m_fAttackRight;
 	void GetPainColor( int &r, int &g, int &b );
 	float m_fFade;

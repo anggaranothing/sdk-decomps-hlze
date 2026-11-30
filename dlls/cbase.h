@@ -27,7 +27,7 @@ CBaseEntity
 */
 
 // Zombie Edition: the unused flag bit 20 marks an unseen player
-#define FL_STEALTH_guess	(1<<20)
+#define FL_STEALTH	(1<<20)
 
 #define		MAX_PATH_SIZE	10 // max number of nodes available for a path.
 
@@ -149,7 +149,8 @@ public:
 	// Zombie Edition: names from CBasePlayer's save table
 	BOOL				IsHeadCrabNow;
 	int					DeadZombieBodyNum;
-	int					m_iUnknown018_guess;
+	// TODO: unknown purpose; zombie barney and scientist set 6 on the zombie they make
+	int					m_iUnknown018;
 
 	// initialization functions
 	virtual void	Spawn( void ) { return; }
@@ -203,15 +204,19 @@ public:
 	virtual BOOL    IsInWorld( void );
 	virtual	BOOL	IsPlayer( void ) { return FALSE; }
 	// Zombie Edition: nine more virtuals; all return 0 here
-	virtual int		IsScientist_guess( void ) { return 0; }
-	virtual int		Unknown0a4_guess( void ) { return 0; }
-	virtual int		IsBarney_guess( void ) { return 0; }
-	virtual int		IsHGrunt_guess( void ) { return 0; }
-	virtual int		Unknown0b0_guess( void ) { return 0; }
-	virtual int		Unknown0b4_guess( void ) { return 0; }
-	virtual int		Unknown0b8_guess( void ) { return 0; }
-	virtual int		Unknown0bc_guess( void ) { return 0; }
-	virtual int		Unknown0c0_guess( void ) { return 0; }
+	// TODO: retail names unknown. The Is* three are named after the class that
+	// returns 1 (CHeadCrab returns 1 from all three), the others after their vtable
+	// offset: 0a4 CZombie, 0b0 CHAssassin and CHeadCrab, 0b8 CTurret, 0bc CMiniTurret,
+	// 0c0 CSentry; nothing returns 1 from 0b4.
+	virtual int		IsScientist( void ) { return 0; }
+	virtual int		Unknown0a4( void ) { return 0; }
+	virtual int		IsBarney( void ) { return 0; }
+	virtual int		IsHGrunt( void ) { return 0; }
+	virtual int		Unknown0b0( void ) { return 0; }
+	virtual int		Unknown0b4( void ) { return 0; }
+	virtual int		Unknown0b8( void ) { return 0; }
+	virtual int		Unknown0bc( void ) { return 0; }
+	virtual int		Unknown0c0( void ) { return 0; }
 	virtual BOOL	IsNetClient( void ) { return FALSE; }
 	virtual const char *TeamID( void ) { return ""; }
 

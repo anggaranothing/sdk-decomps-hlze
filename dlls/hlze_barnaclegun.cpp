@@ -25,7 +25,8 @@
 #include "decals.h"
 #include "hlze_barnaclegun.h"
 
-int iBarnacleSpitSprite_guess;
+// TODO: unconfirmed name
+int iBarnacleSpitSprite;
 
 enum barnaclegun_e {
 	BARNACLEGUN_IDLE = 0,
@@ -56,7 +57,7 @@ void CBarnacleGun::Spawn( )
 {
 	pev->classname = MAKE_STRING("weapon_barnaclegun");
 	Precache( );
-	m_iId = WEAPON_BARNACLEGUN_guess;
+	m_iId = WEAPON_BARNACLEGUN;
 	SET_MODEL(ENT(pev), "models/w_barnaclegun.mdl");
 
 	m_iDefaultAmmo = 1;
@@ -67,7 +68,7 @@ void CBarnacleGun::Spawn( )
 
 void CBarnacleGun::Precache( void )
 {
-	iBarnacleSpitSprite_guess = PRECACHE_MODEL("sprites/tinyspit.spr");
+	iBarnacleSpitSprite = PRECACHE_MODEL("sprites/tinyspit.spr");
 	PRECACHE_MODEL("sprites/bigspit.spr");
 	PRECACHE_SOUND("barnacle/bcl_tongue1.wav");
 	PRECACHE_SOUND("bullchicken/bc_spithit1.wav");
@@ -86,7 +87,7 @@ void CBarnacleGun::Precache( void )
 	PRECACHE_SOUND("barnacle/bcl_die1.wav");
 	PRECACHE_SOUND("barnacle/bcl_die3.wav");
 
-	m_usBarnacleGunFire_guess = PRECACHE_EVENT ( 1, "events/barnaclegun.sc" );
+	m_usBarnacleGunFire = PRECACHE_EVENT ( 1, "events/barnaclegun.sc" );
 }
 
 
@@ -100,7 +101,7 @@ int CBarnacleGun::GetItemInfo(ItemInfo *p)
 	p->iMaxClip = WEAPON_NOCLIP;
 	p->iSlot = 2;
 	p->iPosition = 0;
-	p->iId = m_iId = WEAPON_BARNACLEGUN_guess;
+	p->iId = m_iId = WEAPON_BARNACLEGUN;
 	p->iWeight = 0;
 	p->iFlags = ITEM_FLAG_LIMITINWORLD | ITEM_FLAG_EXHAUSTIBLE;
 
@@ -110,7 +111,7 @@ int CBarnacleGun::GetItemInfo(ItemInfo *p)
 
 BOOL CBarnacleGun::Deploy( )
 {
-	m_fSpitFired_guess = 0;
+	m_fSpitFired = 0;
 
 	return DefaultDeploy( "models/v_barnaclegun.mdl", "models/p_crowbar.mdl", BARNACLEGUN_DRAW, "barnaclegun", 0.5 );
 }
@@ -125,13 +126,13 @@ void CBarnacleGun::Holster( int skiplocal /* = 0 */ )
 
 void CBarnacleGun::WeaponIdle( void )
 {
-	if ( m_fSpitFired_guess )
+	if ( m_fSpitFired )
 	{
 		if ( m_flNextPrimaryAttack > UTIL_WeaponTimeBase() + 0.95 )
 			return;
 
 		ShootAgain();
-		m_fSpitFired_guess = 0;
+		m_fSpitFired = 0;
 	}
 
 	if ( m_flTimeWeaponIdle != 0 && m_flNextPrimaryAttack < UTIL_WeaponTimeBase() )
@@ -141,8 +142,9 @@ void CBarnacleGun::WeaponIdle( void )
 	}
 }
 
-// Zombie Edition: crowbar.cpp's helper, copied here; nothing calls it, but retail's server has it (name ours)
-void FindHullIntersection_guess( const Vector &vecSrc, TraceResult &tr, float *mins, float *maxs, edict_t *pEntity )
+// Zombie Edition: crowbar.cpp's helper, copied here; nothing calls it, but retail's server has it
+// TODO: unconfirmed name; crowbar.cpp's copy has the global name
+void BarnacleGunFindHullIntersection( const Vector &vecSrc, TraceResult &tr, float *mins, float *maxs, edict_t *pEntity )
 {
 	int			i, j, k;
 	float		distance;
@@ -204,7 +206,7 @@ void CBarnacleGun::PrimaryAttack()
 	}
 
 	m_pPlayer->m_iWeaponVolume = QUIET_GUN_VOLUME;
-	m_fSpitFired_guess = 1;
+	m_fSpitFired = 1;
 	m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType]--;
 
 	// player "shoot" animation
@@ -222,7 +224,7 @@ void CBarnacleGun::PrimaryAttack()
 
 void CBarnacleGun::ShootAgain( void )
 {
-	Fire_guess( 0 );
+	Fire( 0 );
 }
 
 
@@ -309,7 +311,7 @@ void Cbarnaclespit::Touch( CBaseEntity *pOther )
 				WRITE_COORD( tr.vecPlaneNormal.x);	// dir
 				WRITE_COORD( tr.vecPlaneNormal.y);
 				WRITE_COORD( tr.vecPlaneNormal.z);
-				WRITE_SHORT( iBarnacleSpitSprite_guess );	// model
+				WRITE_SHORT( iBarnacleSpitSprite );	// model
 				WRITE_BYTE ( 10 );			// count
 				WRITE_BYTE ( 30 );			// speed
 				WRITE_BYTE ( 80 );			// noise ( client will divide by 100 )
@@ -331,7 +333,7 @@ void Cbarnaclespit::Touch( CBaseEntity *pOther )
 }
 
 
-int CBarnacleGun::Fire_guess( int iUnused )
+int CBarnacleGun::Fire( int iUnused )
 {
 	m_flNextSecondaryAttack = UTIL_WeaponTimeBase() + 1;
 
@@ -351,7 +353,7 @@ int CBarnacleGun::Fire_guess( int iUnused )
 
 int CBarnacleGun::AddToPlayer( CBasePlayer *pPlayer )
 {
-	if ( pPlayer && !pPlayer->IsHeadCrabNow && pPlayer->GetUpgrade_guess( 7 ) && CBasePlayerWeapon::AddToPlayer( pPlayer ) )
+	if ( pPlayer && !pPlayer->IsHeadCrabNow && pPlayer->GetUpgrade( 7 ) && CBasePlayerWeapon::AddToPlayer( pPlayer ) )
 	{
 		MESSAGE_BEGIN( MSG_ONE, gmsgWeapPickup, NULL, pPlayer->pev );
 			WRITE_BYTE( m_iId );

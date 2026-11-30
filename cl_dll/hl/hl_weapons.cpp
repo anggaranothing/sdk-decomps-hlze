@@ -523,7 +523,7 @@ CBasePlayerWeapon :: DefaultDeploy
 
 =====================
 */
-BOOL CBasePlayerWeapon :: DefaultDeploy( char *szViewModel, char *szWeaponModel, int iAnim, char *szAnimExt, float fDelay_guess )
+BOOL CBasePlayerWeapon :: DefaultDeploy( char *szViewModel, char *szWeaponModel, int iAnim, char *szAnimExt, float fDelay )
 {
 	if ( !CanDeploy() )
 		return FALSE;
@@ -532,7 +532,7 @@ BOOL CBasePlayerWeapon :: DefaultDeploy( char *szViewModel, char *szWeaponModel,
 	
 	SendWeaponAnim( iAnim, 0 );
 
-	m_pPlayer->m_flNextAttack = fDelay_guess + 0.5;
+	m_pPlayer->m_flNextAttack = fDelay + 0.5;
 	m_flTimeWeaponIdle = 1.0;
 	return TRUE;
 }
@@ -592,16 +592,16 @@ void CBasePlayerWeapon::SendWeaponAnim( int iAnim, int skiplocal, int body )
 	HUD_SendWeaponAnim( iAnim, 0, 0 );
 }
 
-void CBasePlayerWeapon :: InitWeaponBody_guess( void )
+void CBasePlayerWeapon :: InitWeaponBody( void )
 {
-	if ( !m_iUnknown094_guess )
+	if ( !m_iUnknown094 )
 	{
-		MESSAGE_BEGIN( MSG_ONE, m_iUnknown0a0_guess, NULL, m_pPlayer->pev );
+		MESSAGE_BEGIN( MSG_ONE, m_iUnknown0a0, NULL, m_pPlayer->pev );
 			WRITE_BYTE( pev->body );
 		MESSAGE_END();
 
 		m_flTimeWeaponIdle = UTIL_WeaponTimeBase();
-		m_iUnknown094_guess = 1;
+		m_iUnknown094 = 1;
 	}
 }
 

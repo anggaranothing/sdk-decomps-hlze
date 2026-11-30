@@ -198,7 +198,8 @@ void DecalGunshot( TraceResult *pTrace, int iBulletType )
 //
 // Zombie Edition: spit decal on a wall. No caller is left.
 //
-void DecalSpit_guess( TraceResult *pTrace )
+// TODO: unconfirmed name
+void DecalSpit( TraceResult *pTrace )
 {
 	// Is the entity valid
 	if ( !UTIL_IsValidEntity( pTrace->pHit ) )
@@ -663,7 +664,7 @@ BOOL CanAttack( float attack_time, float curtime, BOOL isPredicted )
 
 void CBasePlayerWeapon::ItemPostFrame( void )
 {
-	InitWeaponBody_guess();
+	InitWeaponBody();
 
 	if ( ShouldWeaponIdle() )
 	{
@@ -898,8 +899,8 @@ void CBasePlayerWeapon::SendWeaponAnim( int iAnim, int skiplocal, int body )
 	m_pPlayer->pev->weaponanim = iAnim;
 
 	// Zombie Edition: the view model's body follows the zombie class
-	if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess) )
-		pev->body = m_pPlayer->GetZombieClass_guess();
+	if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT) )
+		pev->body = m_pPlayer->GetZombieClass();
 
 #if defined( CLIENT_WEAPONS )
 	if ( skiplocal && ENGINE_CANSKIP( m_pPlayer->edict() ) )
@@ -1016,16 +1017,16 @@ BOOL CBasePlayerWeapon :: CanDeploy( void )
 	return TRUE;
 }
 
-BOOL CBasePlayerWeapon :: DefaultDeploy( char *szViewModel, char *szWeaponModel, int iAnim, char *szAnimExt, float fDelay_guess /* = 0.5 */ )
+BOOL CBasePlayerWeapon :: DefaultDeploy( char *szViewModel, char *szWeaponModel, int iAnim, char *szAnimExt, float fDelay /* = 0.5 */ )
 {
-	if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess) )
-		pev->body = m_pPlayer->GetZombieClass_guess();
+	if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT) )
+		pev->body = m_pPlayer->GetZombieClass();
 
 	if ( g_pGameRules->IsMultiplayer() && !CanDeploy( ) )
 		return FALSE;
 
-	m_iUnknown08c_guess = -1;
-	m_iUnknown094_guess = 1;
+	m_iUnknown08c = -1;
+	m_iUnknown094 = 1;
 
 	m_pPlayer->TabulateAmmo();
 	m_pPlayer->pev->viewmodel = MAKE_STRING(szViewModel);
@@ -1033,21 +1034,21 @@ BOOL CBasePlayerWeapon :: DefaultDeploy( char *szViewModel, char *szWeaponModel,
 	strcpy( m_pPlayer->m_szAnimExtention, szAnimExt );
 	SendWeaponAnim( iAnim );
 
-	m_pPlayer->m_flNextAttack = UTIL_WeaponTimeBase() + fDelay_guess;
-	m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + fDelay_guess + 0.5;
+	m_pPlayer->m_flNextAttack = UTIL_WeaponTimeBase() + fDelay;
+	m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + fDelay + 0.5;
 
 	return TRUE;
 }
 
-void CBasePlayerWeapon :: InitWeaponBody_guess( void )
+void CBasePlayerWeapon :: InitWeaponBody( void )
 {
-	if ( !m_iUnknown094_guess )
+	if ( !m_iUnknown094 )
 	{
-		if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess) )
-			pev->body = m_pPlayer->GetZombieClass_guess();
+		if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT) )
+			pev->body = m_pPlayer->GetZombieClass();
 
 		m_flTimeWeaponIdle = UTIL_WeaponTimeBase();
-		m_iUnknown094_guess = 1;
+		m_iUnknown094 = 1;
 	}
 }
 

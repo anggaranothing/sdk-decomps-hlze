@@ -25,27 +25,27 @@
 #include <string.h>
 #include <stdio.h>
 
-DECLARE_MESSAGE(m_Exp_guess, Exp )
+DECLARE_MESSAGE(m_Exp, Exp )
 
-int CHudExp_guess::Init(void)
+int CHudExp::Init(void)
 {
 	HOOK_MESSAGE(Exp);
 
-	m_iExp_guess = 0;
-	m_fFade_guess = 0;
+	m_iExp = 0;
+	m_fFade = 0;
 	m_iFlags = 0;
 
 	gHUD.AddHudElem(this);
 	return 1;
 }
 
-int CHudExp_guess::VidInit(void)
+int CHudExp::VidInit(void)
 {
-	m_HUD_exp_sign_guess = gHUD.GetSpriteIndex( "exp_sign" );
+	m_HUD_exp_sign = gHUD.GetSpriteIndex( "exp_sign" );
 	return 1;
 }
 
-int CHudExp_guess:: MsgFunc_Exp(const char *pszName,  int iSize, void *pbuf )
+int CHudExp:: MsgFunc_Exp(const char *pszName,  int iSize, void *pbuf )
 {
 	BEGIN_READ( pbuf, iSize );
 	int x = READ_BYTE();
@@ -53,16 +53,16 @@ int CHudExp_guess:: MsgFunc_Exp(const char *pszName,  int iSize, void *pbuf )
 	m_iFlags |= HUD_ACTIVE;
 
 	// Only update the fade if the experience changed
-	if (x != m_iExp_guess)
+	if (x != m_iExp)
 	{
-		m_fFade_guess = FADE_TIME;
-		m_iExp_guess = x;
+		m_fFade = FADE_TIME;
+		m_iExp = x;
 	}
 
 	return 1;
 }
 
-int CHudExp_guess::Draw(float flTime)
+int CHudExp::Draw(float flTime)
 {
 	int r, g, b;
 	int a = 0, x, y;
@@ -72,37 +72,37 @@ int CHudExp_guess::Draw(float flTime)
 	if ( gHUD.m_iHideHUDDisplay & HIDEHUD_HEALTH )
 		return 1;
 
-	if (m_fFade_guess)
+	if (m_fFade)
 	{
-		m_fFade_guess -= (gHUD.m_flTimeDelta * 20);
-		if (m_fFade_guess <= 0)
+		m_fFade -= (gHUD.m_flTimeDelta * 20);
+		if (m_fFade <= 0)
 		{
 			a = MIN_ALPHA;
-			m_fFade_guess = 0;
+			m_fFade = 0;
 		}
 
-		a = MIN_ALPHA +  (m_fFade_guess/FADE_TIME) * 128;
+		a = MIN_ALPHA +  (m_fFade/FADE_TIME) * 128;
 	}
 	else
 		a = MIN_ALPHA;
 
 	ScaleColors(r, g, b, a );
 
-	if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess)))
+	if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)))
 	{
 		int NumWidth = gHUD.GetSpriteRect(gHUD.m_HUD_number_0).right - gHUD.GetSpriteRect(gHUD.m_HUD_number_0).left;
-		int SignWidth = gHUD.GetSpriteRect(m_HUD_exp_sign_guess).right - gHUD.GetSpriteRect(m_HUD_exp_sign_guess).left;
+		int SignWidth = gHUD.GetSpriteRect(m_HUD_exp_sign).right - gHUD.GetSpriteRect(m_HUD_exp_sign).left;
 
 		y = ScreenHeight - gHUD.m_iFontHeight * 3 - gHUD.m_iFontHeight / 2;
 
 		x = SignWidth / 2;
 
-		SPR_Set(gHUD.GetSprite(m_HUD_exp_sign_guess), r, g, b);
-		SPR_DrawAdditive(0, x, y, &gHUD.GetSpriteRect(m_HUD_exp_sign_guess));
+		SPR_Set(gHUD.GetSprite(m_HUD_exp_sign), r, g, b);
+		SPR_DrawAdditive(0, x, y, &gHUD.GetSpriteRect(m_HUD_exp_sign));
 
 		x = NumWidth + SignWidth;
 
-		gHUD.DrawHudNumber(x, y, DHN_3DIGITS | DHN_DRAWZERO, m_iExp_guess, r, g, b);
+		gHUD.DrawHudNumber(x, y, DHN_3DIGITS | DHN_DRAWZERO, m_iExp, r, g, b);
 	}
 
 	return 1;
