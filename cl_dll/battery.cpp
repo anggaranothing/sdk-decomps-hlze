@@ -45,12 +45,19 @@ int CHudBattery::VidInit(void)
 {
 	int HUD_suit_empty = gHUD.GetSpriteIndex( "suit_empty" );
 	int HUD_suit_full = gHUD.GetSpriteIndex( "suit_full" );
+	int HUD_crabsuit_empty = gHUD.GetSpriteIndex( "crabsuit_empty" );
+	int HUD_crabsuit_full = gHUD.GetSpriteIndex( "crabsuit_full" );
 
 	m_hSprite1 = m_hSprite2 = 0;  // delaying get sprite handles until we know the sprites are loaded
-	m_prc1 = &gHUD.GetSpriteRect( HUD_suit_empty );
-	m_prc2 = &gHUD.GetSpriteRect( HUD_suit_full );
+	m_prc1 = &gHUD.GetSpriteRect( HUD_crabsuit_empty );
+	m_prc2 = &gHUD.GetSpriteRect( HUD_crabsuit_full );
 	m_iHeight = m_prc2->bottom - m_prc1->top;
 	m_fFade = 0;
+
+	m_hSuitEmpty_guess = gHUD.GetSprite( gHUD.GetSpriteIndex( "suit_empty" ) );
+	m_hSuitFull_guess = gHUD.GetSprite( gHUD.GetSpriteIndex( "suit_full" ) );
+	m_hCrabsuitEmpty_guess = gHUD.GetSprite( gHUD.GetSpriteIndex( "crabsuit_empty" ) );
+	m_hCrabsuitFull_guess = gHUD.GetSprite( gHUD.GetSpriteIndex( "crabsuit_full" ) );
 	return 1;
 };
 
@@ -83,9 +90,11 @@ int CHudBattery::Draw(float flTime)
 	rc = *m_prc2;
 	rc.top  += m_iHeight * ((float)(100-(min(100,m_iBat))) * 0.01);	// battery can go from 0 to 100 so * 0.01 goes from 0 to 1
 
-	UnpackRGB(r,g,b, RGB_YELLOWISH);
-
-	if (!(gHUD.m_iWeaponBits & (1<<(WEAPON_SUIT)) ))
+	if ( gHUD.m_iWeaponBits & (1<<(WEAPON_SUIT)) )
+		UnpackRGB(r,g,b, RGB_YELLOWISH);
+	else if ( gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess)) )
+		UnpackRGB(r,g,b, RGB_CRABSUIT_guess);
+	else
 		return 1;
 
 	// Has health changed? Flash the health #
@@ -116,14 +125,16 @@ int CHudBattery::Draw(float flTime)
 	y = ScreenHeight - gHUD.m_iFontHeight - gHUD.m_iFontHeight / 2;
 	x = ScreenWidth/5;
 
-	// make sure we have the right sprite handles
-	if ( !m_hSprite1 )
-		m_hSprite1 = gHUD.GetSprite( gHUD.GetSpriteIndex( "suit_empty" ) );
-	if ( !m_hSprite2 )
-		m_hSprite2 = gHUD.GetSprite( gHUD.GetSpriteIndex( "suit_full" ) );
-
-	SPR_Set(m_hSprite1, r, g, b );
-	SPR_DrawAdditive( 0,  x, y - iOffset, m_prc1);
+	if ( gHUD.m_iWeaponBits & (1<<(WEAPON_SUIT)) )
+	{
+		SPR_Set( m_hSuitEmpty_guess, r, g, b );
+		SPR_DrawAdditive( 0,  x, y - iOffset, m_prc1);
+	}
+	else
+	{
+		SPR_Set( m_hCrabsuitEmpty_guess, r, g, b );
+		SPR_DrawAdditive( 0,  x, y - iOffset, m_prc1);
+	}
 
 	if (rc.bottom > rc.top)
 	{
@@ -131,8 +142,7 @@ int CHudBattery::Draw(float flTime)
 		SPR_DrawAdditive( 0, x, y - iOffset + (rc.top - m_prc2->top), &rc);
 	}
 
-	x += (m_prc1->right - m_prc1->left);
-	x = gHUD.DrawHudNumber(x, y, DHN_3DIGITS | DHN_DRAWZERO, m_iBat, r, g, b);
+	gHUD.DrawHudNumber(x + (m_prc1->right - m_prc1->left), y, DHN_3DIGITS | DHN_DRAWZERO, m_iBat, r, g, b);
 
 	return 1;
 }

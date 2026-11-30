@@ -56,7 +56,8 @@ int CPython::GetItemInfo(ItemInfo *p)
 
 int CPython::AddToPlayer( CBasePlayer *pPlayer )
 {
-	if ( CBasePlayerWeapon::AddToPlayer( pPlayer ) )
+	// Zombie Edition: no weapons while wearing the crabsuit bit
+	if ( !(pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess)) && CBasePlayerWeapon::AddToPlayer( pPlayer ) )
 	{
 		MESSAGE_BEGIN( MSG_ONE, gmsgWeapPickup, NULL, pPlayer->pev );
 			WRITE_BYTE( m_iId );
@@ -132,27 +133,28 @@ void CPython::Holster( int skiplocal /* = 0 */ )
 
 void CPython::SecondaryAttack( void )
 {
-#ifdef CLIENT_DLL
-	if ( !bIsMultiplayer() )
-#else
-	if ( !g_pGameRules->IsMultiplayer() )
-#endif
-	{
-		return;
-	}
+	// Zombie Edition: an animated scope, in single player too
+	m_pPlayer->m_flNextAttack = UTIL_WeaponTimeBase() + 0.5;
+	m_flNextPrimaryAttack = 0.5;
 
 	if ( m_pPlayer->pev->fov != 0 )
 	{
+		m_pPlayer->m_flNextAttack = UTIL_WeaponTimeBase() + 0.5;
 		m_fInZoom = FALSE;
+		SendWeaponAnim( 10 );
 		m_pPlayer->pev->fov = m_pPlayer->m_iFOV = 0;  // 0 means reset to default fov
 	}
-	else if ( m_pPlayer->pev->fov != 40 )
+	else if ( m_pPlayer->pev->fov != 20 )
 	{
+		m_pPlayer->m_flNextAttack = UTIL_WeaponTimeBase() + 0.5;
 		m_fInZoom = TRUE;
-		m_pPlayer->pev->fov = m_pPlayer->m_iFOV = 40;
+		SendWeaponAnim( 8 );
+		m_pPlayer->pev->fov = m_pPlayer->m_iFOV = 20;
+		SendWeaponAnim( 9 );
 	}
 
 	m_flNextSecondaryAttack = 0.5;
+	m_flNextPrimaryAttack = 0.5;
 }
 
 void CPython::PrimaryAttack()
@@ -210,8 +212,8 @@ void CPython::PrimaryAttack()
 		// HEV suit - indicate out of ammo condition
 		m_pPlayer->SetSuitUpdate("!HEV_AMO0", FALSE, 0);
 
-	m_flNextPrimaryAttack = 0.75;
-	m_flTimeWeaponIdle = UTIL_SharedRandomFloat( m_pPlayer->random_seed, 10, 15 );
+	m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 0.75;
+	m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + UTIL_SharedRandomFloat( m_pPlayer->random_seed, 10, 15 );
 }
 
 
@@ -226,7 +228,7 @@ void CPython::Reload( void )
 		m_pPlayer->pev->fov = m_pPlayer->m_iFOV = 0;  // 0 means reset to default fov
 	}
 
-	if (DefaultReload( 6, PYTHON_RELOAD, 2.0 ))
+	if (DefaultReload( 6, PYTHON_RELOAD, 2.0, g_pGameRules->IsMultiplayer() ))
 	{
 		m_flSoundDelay = 1.5;
 	}
@@ -236,6 +238,10 @@ void CPython::Reload( void )
 void CPython::WeaponIdle( void )
 {
 	ResetEmptySound( );
+
+	// Zombie Edition: only the scoped revolver idles
+	if ( m_fInZoom != TRUE )
+		return;
 
 	m_pPlayer->GetAutoaimVector( AUTOAIM_10DEGREES );
 
@@ -254,24 +260,23 @@ void CPython::WeaponIdle( void )
 	if (flRand <= 0.5)
 	{
 		iAnim = PYTHON_IDLE1;
-		m_flTimeWeaponIdle = (70.0/30.0);
+		m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + (70.0/30.0);
 	}
 	else if (flRand <= 0.7)
 	{
 		iAnim = PYTHON_IDLE2;
-		m_flTimeWeaponIdle = (60.0/30.0);
+		m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + (60.0/30.0);
 	}
 	else if (flRand <= 0.9)
 	{
 		iAnim = PYTHON_IDLE3;
-		m_flTimeWeaponIdle = (88.0/30.0);
+		m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + (88.0/30.0);
 	}
 	else
 	{
 		iAnim = PYTHON_FIDGET;
-		m_flTimeWeaponIdle = (170.0/30.0);
+		m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + (170.0/30.0);
 	}
-	SendWeaponAnim( iAnim );
 }
 
 
@@ -291,7 +296,7 @@ class CPythonAmmo : public CBasePlayerAmmo
 	}
 	BOOL AddAmmo( CBaseEntity *pOther ) 
 	{ 
-		if (pOther->GiveAmmo( AMMO_357BOX_GIVE, "357", _357_MAX_CARRY ) != -1)
+		if (!(pOther->pev->weapons & (1<<WEAPON_CRABSUIT_guess)) && pOther->GiveAmmo( AMMO_357BOX_GIVE, "357", _357_MAX_CARRY ) != -1)
 		{
 			EMIT_SOUND(ENT(pev), CHAN_ITEM, "items/9mmclip1.wav", 1, ATTN_NORM);
 			return TRUE;

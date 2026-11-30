@@ -151,11 +151,12 @@ void CSqueakGrenade::Precache( void )
 	PRECACHE_MODEL("models/w_squeak.mdl");
 	PRECACHE_SOUND("squeek/sqk_blast1.wav");
 	PRECACHE_SOUND("common/bodysplat.wav");
-	PRECACHE_SOUND("squeek/sqk_die1.wav");
+	PRECACHE_SOUND("headcrab/hc_alert1.wav");
+	PRECACHE_SOUND("squeek/sqk_deploy1.wav");
 	PRECACHE_SOUND("squeek/sqk_hunt1.wav");
 	PRECACHE_SOUND("squeek/sqk_hunt2.wav");
 	PRECACHE_SOUND("squeek/sqk_hunt3.wav");
-	PRECACHE_SOUND("squeek/sqk_deploy1.wav");
+	PRECACHE_SOUND("squeek/sqk_die1.wav");
 }
 
 
@@ -416,11 +417,14 @@ void CSqueak::Spawn( )
 {
 	Precache( );
 	m_iId = WEAPON_SNARK;
+	UTIL_SetSize( pev, Vector( -64, -64, 0 ), Vector( 64, 64, 64 ) );
+	pev->solid = SOLID_SLIDEBOX;
+	pev->movetype = MOVETYPE_STEP;
 	SET_MODEL(ENT(pev), "models/w_sqknest.mdl");
 
 	FallInit();//get ready to fall down.
 
-	m_iDefaultAmmo = SNARK_DEFAULT_GIVE;
+	m_iDefaultAmmo = 1;
 		
 	pev->sequence = 1;
 	pev->animtime = gpGlobals->time;
@@ -433,9 +437,9 @@ void CSqueak::Precache( void )
 	PRECACHE_MODEL("models/w_sqknest.mdl");
 	PRECACHE_MODEL("models/v_squeak.mdl");
 	PRECACHE_MODEL("models/p_squeak.mdl");
-	PRECACHE_SOUND("squeek/sqk_hunt2.wav");
-	PRECACHE_SOUND("squeek/sqk_hunt3.wav");
-	UTIL_PrecacheOther("monster_snark");
+	PRECACHE_SOUND("headcrab/hc_alert1.wav");
+	PRECACHE_SOUND("headcrab/hc_alert1.wav");
+	UTIL_PrecacheOther("monster_headcrab");
 
 	m_usSnarkFire = PRECACHE_EVENT ( 1, "events/snarkfire.sc" );
 }
@@ -445,9 +449,7 @@ int CSqueak::GetItemInfo(ItemInfo *p)
 {
 	p->pszName = STRING(pev->classname);
 	p->pszAmmo1 = "Snarks";
-	p->iMaxAmmo1 = SNARK_MAX_CARRY;
-	p->pszAmmo2 = NULL;
-	p->iMaxAmmo2 = -1;
+	p->iMaxAmmo1 = 10;
 	p->iMaxClip = WEAPON_NOCLIP;
 	p->iSlot = 4;
 	p->iPosition = 3;
@@ -462,23 +464,23 @@ int CSqueak::GetItemInfo(ItemInfo *p)
 
 BOOL CSqueak::Deploy( )
 {
-	// play hunt sound
+	// Zombie Edition: the headcrab is heard, whatever the roll
 	float flRndSound = RANDOM_FLOAT ( 0 , 1 );
 
 	if ( flRndSound <= 0.5 )
-		EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "squeek/sqk_hunt2.wav", 1, ATTN_NORM, 0, 100);
+		EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "headcrab/hc_alert1.wav", 1, ATTN_NORM, 0, 100);
 	else 
-		EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "squeek/sqk_hunt3.wav", 1, ATTN_NORM, 0, 100);
+		EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "headcrab/hc_alert1.wav", 1, ATTN_NORM, 0, 100);
 
 	m_pPlayer->m_iWeaponVolume = QUIET_GUN_VOLUME;
 
-	return DefaultDeploy( "models/v_squeak.mdl", "models/p_squeak.mdl", SQUEAK_UP, "squeak" );
+	return DefaultDeploy( "models/v_squeak.mdl", "models/p_squeak.mdl", 4, "squeak", 0.5 );
 }
 
 
 void CSqueak::Holster( int skiplocal /* = 0 */ )
 {
-	m_pPlayer->m_flNextAttack = UTIL_WeaponTimeBase() + 0.5;
+	m_pPlayer->m_flNextAttack = UTIL_WeaponTimeBase() + 1.3;
 	
 	if ( !m_pPlayer->m_rgAmmo[ m_iPrimaryAmmoType ] )
 	{
@@ -495,6 +497,14 @@ void CSqueak::Holster( int skiplocal /* = 0 */ )
 
 void CSqueak::PrimaryAttack()
 {
+	// Zombie Edition: the squeak nest throws headcrabs
+	if ( m_pPlayer->pev->waterlevel == 3 )
+	{
+		m_flNextPrimaryAttack = 0.3;
+		m_flNextSecondaryAttack = 0.3;
+		return;
+	}
+
 	if ( m_pPlayer->m_rgAmmo[ m_iPrimaryAmmoType ] )
 	{
 		UTIL_MakeVectors( m_pPlayer->pev->v_angle );
@@ -510,7 +520,7 @@ void CSqueak::PrimaryAttack()
 		}
 
 		// find place to toss monster
-		UTIL_TraceLine( trace_origin + gpGlobals->v_forward * 20, trace_origin + gpGlobals->v_forward * 64, dont_ignore_monsters, NULL, &tr );
+		UTIL_TraceLine( trace_origin + gpGlobals->v_forward * 1, trace_origin + gpGlobals->v_forward * 2, dont_ignore_monsters, NULL, &tr );
 
 	int flags;
 #ifdef CLIENT_WEAPONS
@@ -521,32 +531,29 @@ void CSqueak::PrimaryAttack()
 
 	    PLAYBACK_EVENT_FULL( flags, m_pPlayer->edict(), m_usSnarkFire, 0.0, (float *)&g_vecZero, (float *)&g_vecZero, 0.0, 0.0, 0, 0, 0, 0 );
 
-		if ( tr.fAllSolid == 0 && tr.fStartSolid == 0 && tr.flFraction > 0.25 )
+		if ( tr.fAllSolid == 1 && tr.fStartSolid == 1 && tr.flFraction > 0.25 )
 		{
 			// player "shoot" animation
 			m_pPlayer->SetAnimation( PLAYER_ATTACK1 );
+			pev->nextthink = gpGlobals->time + 0.5;
 
 #ifndef CLIENT_DLL
-			CBaseEntity *pSqueak = CBaseEntity::Create( "monster_snark", tr.vecEndPos, m_pPlayer->pev->v_angle, m_pPlayer->edict() );
+			Vector vecAngles;
+			vecAngles.y = m_pPlayer->pev->angles.y;
+			vecAngles.z = m_pPlayer->pev->angles.z;
+			vecAngles.x = 0;
+			CBaseEntity *pSqueak = CBaseEntity::Create( "monster_headcrab", tr.vecEndPos, vecAngles, m_pPlayer->edict() );
 			pSqueak->pev->velocity = gpGlobals->v_forward * 200 + m_pPlayer->pev->velocity;
 #endif
-
-			// play hunt sound
-			float flRndSound = RANDOM_FLOAT ( 0 , 1 );
-
-			if ( flRndSound <= 0.5 )
-				EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "squeek/sqk_hunt2.wav", 1, ATTN_NORM, 0, 105);
-			else 
-				EMIT_SOUND_DYN(ENT(pev), CHAN_VOICE, "squeek/sqk_hunt3.wav", 1, ATTN_NORM, 0, 105);
-
-			m_pPlayer->m_iWeaponVolume = QUIET_GUN_VOLUME;
-
 			m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType]--;
 
 			m_fJustThrown = 1;
 
-			m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 0.3;
+			m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 0.5;
+			m_flNextSecondaryAttack = UTIL_WeaponTimeBase() + 0.5;
 			m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 1.0;
+
+			SendWeaponAnim( 5 );
 		}
 	}
 }
@@ -599,3 +606,15 @@ void CSqueak::WeaponIdle( void )
 }
 
 #endif
+
+
+int CSqueak::AddToPlayer( CBasePlayer *pPlayer )
+{
+	// Zombie Edition: retail tests the weapon's own flag here, not the player's
+	if ( pPlayer && !IsHeadCrabNow )
+	{
+		CBasePlayerWeapon::AddToPlayer( pPlayer );
+		return TRUE;
+	}
+	return FALSE;
+}

@@ -841,9 +841,6 @@ void EV_FireGauss( event_args_t *args )
 		return;
 	}
 
-	// Make sure we don't have a gauss spin event in the queue for this guy
-	gEngfuncs.pEventAPI->EV_KillEvents( idx, "events/gaussspin.sc" );
-
 //	Con_Printf( "Firing gauss with %f\n", flDamage );
 	EV_GetGunPosition( args, vecSrc, origin );
 
@@ -1130,4 +1127,12 @@ void EV_TrainPitchAdjust( event_args_t *args )
 int EV_TFC_IsAllyTeam( int iTeam1, int iTeam2 )
 {
 	return 0;
+}
+// Zombie Edition: the crowbar and snark events are hooked but do nothing.
+extern "C" void EV_Crowbar( struct event_args_s *args )
+{
+}
+
+extern "C" void EV_SnarkFire( struct event_args_s *args )
+{
 }

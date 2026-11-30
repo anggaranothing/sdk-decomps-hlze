@@ -354,6 +354,25 @@ void CTripmineGrenade::DelayDeathThink( void )
 
 LINK_ENTITY_TO_CLASS( weapon_tripmine, CTripmine );
 
+int CTripmine::AddToPlayer( CBasePlayer *pPlayer )
+{
+	// Zombie Edition: no weapons while wearing the crabsuit bit
+	if ( !(pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess)) )
+	{
+		int bResult = CBasePlayerItem::AddToPlayer( pPlayer );
+
+		pPlayer->pev->weapons |= (1<<m_iId);
+		m_chargeReady = 0;
+
+		if ( bResult )
+		{
+			return AddWeapon( );
+		}
+	}
+	return FALSE;
+}
+
+
 void CTripmine::Spawn( )
 {
 	Precache( );
@@ -407,8 +426,8 @@ int CTripmine::GetItemInfo(ItemInfo *p)
 
 BOOL CTripmine::Deploy( )
 {
-	//pev->body = 0;
-	return DefaultDeploy( "models/v_tripmine.mdl", "models/p_tripmine.mdl", TRIPMINE_DRAW, "trip" );
+	pev->body = 0;
+	return DefaultDeploy( "models/v_tripmine.mdl", "models/p_tripmine.mdl", TRIPMINE_DRAW, "trip", 0.5 );
 }
 
 

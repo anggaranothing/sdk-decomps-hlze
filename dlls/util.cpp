@@ -207,6 +207,9 @@ UTIL_GroupTrace::~UTIL_GroupTrace( void )
 
 TYPEDESCRIPTION	gEntvarsDescription[] = 
 {
+	DEFINE_ENTITY_FIELD( iuser4, FIELD_INTEGER ),
+	DEFINE_ENTITY_FIELD( flags, FIELD_INTEGER ),
+	DEFINE_ENTITY_FIELD( view_ofs, FIELD_VECTOR ),
 	DEFINE_ENTITY_FIELD( classname, FIELD_STRING ),
 	DEFINE_ENTITY_GLOBAL_FIELD( globalname, FIELD_STRING ),
 	
@@ -1694,6 +1697,11 @@ int	CSaveRestoreBuffer :: EntityIndex( CBaseEntity *pEntity )
 {
 	if ( pEntity == NULL )
 		return -1;
+	if ( pEntity == (CBaseEntity *)1 )
+	{
+		ALERT( at_console, "ERROR! 0x0000001\n" );
+		return -1;
+	}
 	return EntityIndex( pEntity->pev );
 }
 

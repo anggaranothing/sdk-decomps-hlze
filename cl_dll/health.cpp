@@ -91,6 +91,7 @@ int CHudHealth::VidInit(void)
 
 	m_HUD_dmg_bio = gHUD.GetSpriteIndex( "dmg_bio" ) + 1;
 	m_HUD_cross = gHUD.GetSpriteIndex( "cross" );
+	m_HUD_crabcross_guess = gHUD.GetSpriteIndex( "cross" );
 
 	giDmgHeight = gHUD.GetSpriteRect(m_HUD_dmg_bio).right - gHUD.GetSpriteRect(m_HUD_dmg_bio).left;
 	giDmgWidth = gHUD.GetSpriteRect(m_HUD_dmg_bio).bottom - gHUD.GetSpriteRect(m_HUD_dmg_bio).top;
@@ -154,15 +155,29 @@ void CHudHealth::GetPainColor( int &r, int &g, int &b )
 	r = 255 - g;
 	b = 0;
 #else
-	if (m_iHealth > 25)
+	if ( gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess)) )
 	{
-		UnpackRGB(r,g,b, RGB_YELLOWISH);
+		if (m_iHealth > 25)
+		{
+			UnpackRGB(r,g,b, RGB_CRABSUIT_guess);
+		}
+		else
+		{
+			UnpackRGB(r,g,b, 0x00FFFFFF);
+		}
 	}
 	else
 	{
-		r = 250;
-		g = 0;
-		b = 0;
+		if (m_iHealth > 25)
+		{
+			UnpackRGB(r,g,b, RGB_YELLOWISH);
+		}
+		else
+		{
+			r = 250;
+			g = 0;
+			b = 0;
+		}
 	}
 #endif 
 }
@@ -228,6 +243,28 @@ int CHudHealth::Draw(float flTime)
 		int iHeight = gHUD.m_iFontHeight;
 		int iWidth = HealthWidth/10;
 		FillRGBA(x, y, iWidth, iHeight, 255, 160, 0, a);
+	}
+
+	if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess)))
+	{
+		HealthWidth = gHUD.GetSpriteRect(gHUD.m_HUD_number_0).right - gHUD.GetSpriteRect(gHUD.m_HUD_number_0).left;
+		int CrossWidth = gHUD.GetSpriteRect(m_HUD_crabcross_guess).right - gHUD.GetSpriteRect(m_HUD_crabcross_guess).left;
+
+		y = ScreenHeight - gHUD.m_iFontHeight - gHUD.m_iFontHeight / 2;
+		x = CrossWidth /2;
+
+		SPR_Set(gHUD.GetSprite(m_HUD_crabcross_guess), r, g, b);
+		SPR_DrawAdditive(0, x, y, &gHUD.GetSpriteRect(m_HUD_crabcross_guess));
+
+		x = CrossWidth + HealthWidth / 2;
+
+		x = gHUD.DrawHudNumber(x, y, DHN_3DIGITS | DHN_DRAWZERO, m_iHealth, r, g, b);
+
+		x += HealthWidth/2;
+
+		int iHeight = gHUD.m_iFontHeight;
+		int iWidth = HealthWidth/10;
+		FillRGBA(x, y, iWidth, iHeight, r, g, b, a);
 	}
 
 	DrawDamage(flTime);
@@ -375,7 +412,7 @@ int CHudHealth::DrawDamage(float flTime)
 	if (!m_bitsDamage)
 		return 1;
 
-	UnpackRGB(r,g,b, RGB_YELLOWISH);
+	UnpackRGB(r,g,b, RGB_CRABSUIT_guess);
 	
 	a = (int)( fabs(sin(flTime*2)) * 256.0);
 

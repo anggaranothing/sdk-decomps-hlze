@@ -30,6 +30,8 @@
 #include "weapons.h"
 #include "func_break.h"
 
+extern int gmsgItemPickup;
+
 extern DLL_GLOBAL Vector		g_vecAttackDir;
 extern DLL_GLOBAL int			g_iSkillLevel;
 
@@ -180,6 +182,50 @@ void CGib :: SpawnHeadGib( entvars_t *pevVictim )
 	pGib->LimitVelocity();
 }
 
+// Zombie Edition: a security guard loses the helmet. "human" is not used.
+void SpawnHelmetGibs_guess( entvars_t *pevVictim, int cGibs, int human )
+{
+	int cSplat;
+
+	for ( cSplat = 0 ; cSplat < cGibs ; cSplat++ )
+	{
+		CGib *pGib = GetClassPtr( (CGib *)NULL );
+
+		pGib->Spawn( "models/barney_helmet.mdl" );
+
+		if ( pevVictim )
+		{
+			// spawn the gib somewhere in the monster's bounding volume
+			pGib->pev->origin.x = pevVictim->absmin.x + pevVictim->size.x * (RANDOM_FLOAT ( 0 , 1 ) );
+			pGib->pev->origin.y = pevVictim->absmin.y + pevVictim->size.y * (RANDOM_FLOAT ( 0 , 1 ) );
+			pGib->pev->origin.z = pevVictim->absmin.z + pevVictim->size.z * (RANDOM_FLOAT ( 0 , 1 ) ) + 1;	// absmin.z is in the floor because the engine subtracts 1 to enlarge the box
+
+			// make the gib fly away from the attack vector
+			pGib->pev->velocity = g_vecAttackDir * -1;
+
+			// mix in some noise
+			pGib->pev->velocity.x += RANDOM_FLOAT ( -0.25, 0.25 );
+			pGib->pev->velocity.y += RANDOM_FLOAT ( -0.25, 0.25 );
+			pGib->pev->velocity.z += RANDOM_FLOAT ( -0.25, 0.25 );
+
+			pGib->pev->velocity = pGib->pev->velocity * RANDOM_FLOAT ( 300, 400 );
+
+			pGib->pev->avelocity.x = RANDOM_FLOAT ( 100, 200 );
+			pGib->pev->avelocity.y = RANDOM_FLOAT ( 100, 300 );
+
+			// copy owner's blood color
+			pGib->m_bloodColor = (CBaseEntity::Instance(pevVictim))->BloodColor();
+
+			pGib->pev->velocity = pGib->pev->velocity * 0.7;
+
+			pGib->pev->solid = SOLID_BBOX;
+			UTIL_SetSize ( pGib->pev, Vector( 0 , 0 , 0 ), Vector ( 0, 0, 0 ) );
+		}
+		pGib->LimitVelocity();
+	}
+}
+
+
 void CGib :: SpawnRandomGibs( entvars_t *pevVictim, int cGibs, int human )
 {
 	int cSplat;
@@ -250,6 +296,34 @@ void CGib :: SpawnRandomGibs( entvars_t *pevVictim, int cGibs, int human )
 		}
 		pGib->LimitVelocity();
 	}
+}
+
+
+// Zombie Edition: heal whoever takes the gib. No caller is left.
+class CHealthGib_guess : public CGib
+{
+public:
+	BOOL GiveHealth_guess( CBaseEntity *pOther );
+};
+
+BOOL CHealthGib_guess :: GiveHealth_guess( CBaseEntity *pOther )
+{
+	if ( pOther->pev->deadflag != DEAD_NO )
+		return FALSE;
+
+	if ( pOther->TakeHealth( 15, DMG_GENERIC ) )
+	{
+		MESSAGE_BEGIN( MSG_ONE, gmsgItemPickup, NULL, pOther->pev );
+			WRITE_STRING( STRING(pev->classname) );
+		MESSAGE_END();
+
+		EMIT_SOUND( ENT(pOther->pev), CHAN_ITEM, "items/smallmedkit1.wav", 1, ATTN_NORM );
+
+		UTIL_Remove( this );
+		return TRUE;
+	}
+
+	return FALSE;
 }
 
 
@@ -1225,6 +1299,9 @@ BOOL CBaseEntity :: FVisible ( CBaseEntity *pEntity )
 	Vector		vecTargetOrigin;
 	
 	if (FBitSet( pEntity->pev->flags, FL_NOTARGET ))
+		return FALSE;
+
+	if (FBitSet( pEntity->pev->flags, FL_STEALTH_guess ))
 		return FALSE;
 
 	// don't look through water

@@ -48,6 +48,8 @@ public:
 	void EXPORT DetonateUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	void EXPORT TumbleThink( void );
 
+	// Zombie Edition: a virtual before BounceSound
+	virtual int GetItemInfo_guess( void *p ) { return 0; }
 	virtual void BounceSound( void );
 	virtual int	BloodColor( void ) { return DONT_BLEED; }
 	virtual void Killed( entvars_t *pevAttacker, int iGib );
@@ -78,10 +80,15 @@ public:
 #define WEAPON_TRIPMINE			13
 #define	WEAPON_SATCHEL			14
 #define	WEAPON_SNARK			15
+#define WEAPON_BARNACLEGUN_guess	16	// Zombie Edition: weapon_barnaclegun
+#define WEAPON_CLAWS_guess		17	// Zombie Edition: weapon_claws
+#define WEAPON_HCLAWS			18	// Zombie Edition: weapon_hclaws (name from its class)
+#define WEAPON_BABYCRAB_guess	19	// Zombie Edition: gates the BabyCrabs ammo recharge
 
 #define WEAPON_ALLWEAPONS		(~(1<<WEAPON_SUIT))
 
 #define WEAPON_SUIT				31	// ?????
+#define WEAPON_CRABSUIT_guess	30	// Zombie Edition: item_crabsuit sets this bit in pev->weapons
 
 #define MAX_WEAPONS			32
 
@@ -296,6 +303,8 @@ public:
 	virtual int AddToPlayer( CBasePlayer *pPlayer );
 	virtual int AddDuplicate( CBasePlayerItem *pItem );
 
+	virtual void InitWeaponBody_guess( void );	// Zombie Edition
+
 	virtual int ExtractAmmo( CBasePlayerWeapon *pWeapon ); //{ return TRUE; };			// Return TRUE if you can add ammo to yourself when picked up
 	virtual int ExtractClipAmmo( CBasePlayerWeapon *pWeapon );// { return TRUE; };			// Return TRUE if you can add ammo to yourself when picked up
 
@@ -307,6 +316,12 @@ public:
 
 	virtual void UpdateItemInfo( void ) {};	// updates HUD state
 
+	// Zombie Edition: m_flTimeUpdate is named by the save table
+	float m_flTimeUpdate;
+	int m_iUnknown08c_guess;	// DefaultDeploy sets -1
+	int m_iUnknown090_guess;
+	int m_iUnknown094_guess;	// DefaultDeploy sets 1
+
 	int m_iPlayEmptySound;
 	int m_fFireOnEmpty;		// True when the gun is empty and the player is still holding down the
 							// attack key(s)
@@ -317,7 +332,7 @@ public:
 
 	virtual BOOL CanDeploy( void );
 	virtual BOOL IsUseable( void );
-	BOOL DefaultDeploy( char *szViewModel, char *szWeaponModel, int iAnim, char *szAnimExt, int skiplocal = 0 );
+	BOOL DefaultDeploy( char *szViewModel, char *szWeaponModel, int iAnim, char *szAnimExt, float fDelay_guess = 0.5 );
 	int DefaultReload( int iClipSize, int iAnim, float fDelay, int body = 0 );
 
 	virtual void ItemPostFrame( void );	// called each frame by the player PostThink
@@ -339,6 +354,7 @@ public:
 
 	virtual CBasePlayerItem *GetWeaponPtr( void ) { return (CBasePlayerItem *)this; };
 
+	int m_iUnknown0a0_guess;	// Zombie Edition
 	float m_flPumpTime;
 	int		m_fInSpecialReload;									// Are we in the middle of a reload for the shotguns
 	float	m_flNextPrimaryAttack;								// soonest time ItemPostFrame will call PrimaryAttack
@@ -469,6 +485,7 @@ public:
 	void Precache( void );
 	int iItemSlot( void ) { return 2; }
 	int GetItemInfo(ItemInfo *p);
+	int AddToPlayer( CBasePlayer *pPlayer );
 
 	void PrimaryAttack( void );
 	void SecondaryAttack( void );
@@ -504,8 +521,40 @@ public:
 	void EXPORT SwingAgain( void );
 	void EXPORT Smack( void );
 	int GetItemInfo(ItemInfo *p);
+	int AddToPlayer( CBasePlayer *pPlayer );
 
 	void PrimaryAttack( void );
+	int Swing( int fFirst );
+	BOOL Deploy( void );
+	void Holster( int skiplocal = 0 );
+	int m_iSwing;
+	TraceResult m_trHit;
+
+	virtual BOOL UseDecrement( void )
+	{ 
+#if defined( CLIENT_WEAPONS )
+		return TRUE;
+#else
+		return FALSE;
+#endif
+	}
+private:
+	unsigned short m_usCrowbar;
+};
+
+// Zombie Edition: the headcrab's leap attack, a copy of CCrowbar
+class CHClaws : public CBasePlayerWeapon
+{
+public:
+	void Spawn( void );
+	void Precache( void );
+	int iItemSlot( void ) { return 1; }
+	void EXPORT SwingAgain( void );
+	void EXPORT Smack( void );
+	int GetItemInfo(ItemInfo *p);
+
+	void PrimaryAttack( void );
+	void SecondaryAttack( void ) { }
 	int Swing( int fFirst );
 	BOOL Deploy( void );
 	void Holster( int skiplocal = 0 );
@@ -858,7 +907,7 @@ class CHgun : public CBasePlayerWeapon
 public:
 	void Spawn( void );
 	void Precache( void );
-	int iItemSlot( void ) { return 4; }
+	int iItemSlot( void ) { return 1; }
 	int GetItemInfo(ItemInfo *p);
 	int AddToPlayer( CBasePlayer *pPlayer );
 
@@ -894,7 +943,8 @@ class CHandGrenade : public CBasePlayerWeapon
 public:
 	void Spawn( void );
 	void Precache( void );
-	int iItemSlot( void ) { return 5; }
+	int iItemSlot( void ) { return 1; }
+	int AddToPlayer( CBasePlayer *pPlayer );
 	int GetItemInfo(ItemInfo *p);
 
 	void PrimaryAttack( void );
@@ -956,6 +1006,7 @@ public:
 	void Spawn( void );
 	void Precache( void );
 	int iItemSlot( void ) { return 5; }
+	int AddToPlayer( CBasePlayer *pPlayer );
 	int GetItemInfo(ItemInfo *p);
 	void SetObjectCollisionBox( void )
 	{
@@ -988,7 +1039,8 @@ class CSqueak : public CBasePlayerWeapon
 public:
 	void Spawn( void );
 	void Precache( void );
-	int iItemSlot( void ) { return 5; }
+	int iItemSlot( void ) { return 2; }
+	int AddToPlayer( CBasePlayer *pPlayer );
 	int GetItemInfo(ItemInfo *p);
 
 	void PrimaryAttack( void );

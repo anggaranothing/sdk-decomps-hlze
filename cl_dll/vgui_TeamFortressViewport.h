@@ -251,6 +251,11 @@ public:
 };
 
 //==============================================================================
+// Zombie Edition: a mod panel owned by the viewport, see hlze_vgui_zepanel.h
+class CZEButton_guess;
+class CZEPanel_guess;
+extern CZEPanel_guess *g_pZEPanel_guess;
+
 class TeamFortressViewport : public Panel
 {
 private:
@@ -394,6 +399,7 @@ public:
 	CTeamMenuPanel	*m_pTeamMenu;
 	CClassMenuPanel	*m_pClassMenu;
 	ScorePanel		*m_pScoreBoard;
+	CZEPanel_guess	*m_pZEPanel_guess;
 	char			m_szServerName[ MAX_SERVERNAME_LENGTH ];
 };
 

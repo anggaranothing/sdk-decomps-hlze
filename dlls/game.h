@@ -19,6 +19,7 @@
 extern void GameDLLInit( void );
 
 
+extern cvar_t	dev_light;
 extern cvar_t	displaysoundlist;
 
 // multiplayer server rules

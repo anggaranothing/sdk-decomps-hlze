@@ -38,9 +38,12 @@ public:
 	
 		// these fields have been added in the process of reworking the state machine. (sjb)
 		EHANDLE				m_hEnemy;		 // the entity that the monster is fighting.
+		EHANDLE				m_hWeapon_guess;	// Zombie Edition: weapon a monster is fetching
+		int					m_iUnknown110_guess; // Zombie Edition: unknown, puts m_hTargetEnt where retail has it
 		EHANDLE				m_hTargetEnt;	 // the entity that the monster is trying to reach
 		EHANDLE				m_hOldEnemy[ MAX_OLD_ENEMIES ];
 		Vector				m_vecOldEnemy[ MAX_OLD_ENEMIES ];
+		EHANDLE				m_hUnknown16c_guess; // Zombie Edition: TASK_UNKNOWN010 target
 
 		float				m_flFieldOfView;// width of monster's field of view ( dot product )
 		float				m_flWaitFinished;// if we're told to wait, this is the time that the wait will be over.
@@ -78,6 +81,7 @@ public:
 		int					m_iMaxHealth;// keeps track of monster's maximum health value (for re-healing, etc)
 
 	Vector				m_vecEnemyLKP;// last known position of enemy. (enemy's origin)
+	Vector				m_vecUnknown268_guess; // Zombie Edition: unknown, puts m_cAmmoLoaded where retail has it
 
 	int					m_cAmmoLoaded;		// how much ammo is in the weapon (used to trigger reload anim sequences)
 
@@ -107,6 +111,10 @@ public:
 // Scripted sequence Info
 	SCRIPTSTATE			m_scriptState;		// internal cinematic state
 	CCineMonster		*m_pCine;
+
+	// Zombie Edition: m_flZombify is named by the save table (a TIME field)
+	int					m_iUnknown2c0_guess;
+	float				m_flZombify;
 
 	virtual int		Save( CSave &save ); 
 	virtual int		Restore( CRestore &restore );
@@ -238,6 +246,7 @@ public:
 
 		virtual BOOL FCanCheckAttacks ( void );
 		virtual void CheckAmmo( void ) { return; };
+		virtual void DropGun_guess( void ) { return; };	// Zombie Edition: zombie barney/grunt/scientist drop misc_*_empty
 		virtual int IgnoreConditions ( void );
 		
 		inline void	SetConditions( int iConditions ) { m_afConditions |= iConditions; }

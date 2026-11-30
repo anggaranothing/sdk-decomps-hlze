@@ -70,7 +70,7 @@ BOOL CHealthKit::MyTouch( CBasePlayer *pPlayer )
 {
 	if ( pPlayer->pev->deadflag != DEAD_NO )
 	{
-		return FALSE;
+		return TRUE;
 	}
 
 	if ( pPlayer->TakeHealth( gSkillData.healthkitCapacity, DMG_GENERIC ) )
@@ -186,7 +186,6 @@ void CWallHealth::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE u
 		return;
 	// if it's not a player, ignore
 	if ( !pActivator->IsPlayer() )
-		return;
 
 	// if there is no juice left, turn it off
 	if (m_iJuice <= 0)

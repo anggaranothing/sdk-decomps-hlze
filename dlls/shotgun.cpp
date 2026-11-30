@@ -81,7 +81,8 @@ void CShotgun::Precache( void )
 
 int CShotgun::AddToPlayer( CBasePlayer *pPlayer )
 {
-	if ( CBasePlayerWeapon::AddToPlayer( pPlayer ) )
+	// Zombie Edition: no weapons while wearing the crabsuit bit
+	if ( !(pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess)) && CBasePlayerWeapon::AddToPlayer( pPlayer ) )
 	{
 		MESSAGE_BEGIN( MSG_ONE, gmsgWeapPickup, NULL, pPlayer->pev );
 			WRITE_BYTE( m_iId );
@@ -96,7 +97,7 @@ int CShotgun::GetItemInfo(ItemInfo *p)
 {
 	p->pszName = STRING(pev->classname);
 	p->pszAmmo1 = "buckshot";
-	p->iMaxAmmo1 = BUCKSHOT_MAX_CARRY;
+	p->iMaxAmmo1 = 0;
 	p->pszAmmo2 = NULL;
 	p->iMaxAmmo2 = -1;
 	p->iMaxClip = SHOTGUN_MAX_CLIP;
@@ -388,7 +389,7 @@ class CShotgunAmmo : public CBasePlayerAmmo
 	}
 	BOOL AddAmmo( CBaseEntity *pOther ) 
 	{ 
-		if (pOther->GiveAmmo( AMMO_BUCKSHOTBOX_GIVE, "buckshot", BUCKSHOT_MAX_CARRY ) != -1)
+		if (pOther->GiveAmmo( AMMO_BUCKSHOTBOX_GIVE, "buckshot", BUCKSHOT_MAX_CARRY ) != -1 && !(pOther->pev->weapons & (1<<WEAPON_CRABSUIT_guess)))
 		{
 			EMIT_SOUND(ENT(pev), CHAN_ITEM, "items/9mmclip1.wav", 1, ATTN_NORM);
 			return TRUE;
@@ -399,3 +400,32 @@ class CShotgunAmmo : public CBasePlayerAmmo
 LINK_ENTITY_TO_CLASS( ammo_buckshot, CShotgunAmmo );
 
 
+// Zombie Edition: an unloaded shotgun
+class CShotgunEmpty : public CShotgun
+{
+public:
+	void Spawn( void );
+	void Precache( void );
+};
+
+LINK_ENTITY_TO_CLASS( misc_shotgun_empty, CShotgunEmpty );
+
+
+void CShotgunEmpty::Spawn( )
+{
+	Precache( );
+	m_iId = WEAPON_SHOTGUN;
+	SET_MODEL(ENT(pev), "models/w_shotgun.mdl");
+
+	m_iDefaultAmmo = 0;
+
+	FallInit();// get ready to fall down.
+}
+
+
+void CShotgunEmpty::Precache( void )
+{
+	PRECACHE_MODEL("models/v_shotgun.mdl");
+	PRECACHE_MODEL("models/w_shotgun.mdl");
+	PRECACHE_MODEL("models/p_shotgun.mdl");
+}

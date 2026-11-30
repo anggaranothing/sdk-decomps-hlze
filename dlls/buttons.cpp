@@ -97,6 +97,9 @@ void CEnvGlobal::Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE us
 	GLOBALESTATE oldState = gGlobalState.EntityGetState( m_globalstate );
 	GLOBALESTATE newState;
 
+	if ( pActivator->IsHeadCrabNow )
+		return;
+
 	switch( m_triggermode )
 	{
 	case 0:
@@ -468,10 +471,10 @@ void CBaseButton::Spawn( )
 	if (pev->speed == 0)
 		pev->speed = 40;
 
-	if (pev->health > 0)
-	{
-		pev->takedamage = DAMAGE_YES;
-	}
+	// Zombie Edition: every button can be damaged
+	pev->takedamage = DAMAGE_YES;
+	if (pev->health <= 0)
+		pev->health = 1;
 
 	if (m_flWait == 0)
 		m_flWait = 1;

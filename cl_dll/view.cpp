@@ -366,8 +366,6 @@ void V_AddIdle ( struct ref_params_s *pparams )
 }
 
 
-extern cvar_t *cl_rollspeed;
-extern cvar_t *cl_rollangle;
 /*
 ==============
 V_CalcViewRoll
@@ -375,6 +373,9 @@ V_CalcViewRoll
 Roll is induced by movement and damage
 ==============
 */
+extern cvar_t *cl_rollspeed;
+extern cvar_t *cl_rollangle;
+
 void V_CalcViewRoll ( struct ref_params_s *pparams )
 {
 	cl_entity_t *viewentity;
@@ -383,8 +384,8 @@ void V_CalcViewRoll ( struct ref_params_s *pparams )
 	if ( !viewentity )
 		return;
 
-	//Roll the angles when strafing Quake style!
-	pparams->viewangles[ROLL] = V_CalcRoll (pparams->viewangles, pparams->simvel, cl_rollangle->value, cl_rollspeed->value ) * 4;
+	// Zombie Edition: roll the angles when strafing, Quake style
+	pparams->viewangles[ROLL] = V_CalcRoll ( pparams->viewangles, pparams->simvel, cl_rollangle->value, cl_rollspeed->value ) * 6;
 
 	if ( pparams->health <= 0 && ( pparams->viewheight[2] != 0 ) )
 	{
@@ -694,7 +695,8 @@ void V_CalcNormalRefdef ( struct ref_params_s *pparams )
 
 	for ( i = 0; i < 3; i++ )
 	{
-		view->origin[ i ] += bob * 0.4 * pparams->forward[ i ];
+		view->origin[ i ] += bob * 0.4 * pparams->right[ i ];
+		view->origin[ i ] += bob * 0.2 * pparams->forward[ i ];
 	}
 	view->origin[2] += bob;
 

@@ -2042,11 +2042,14 @@ void PM_Duck( void )
 		return;
 	}
 
+	if ( pmove->iuser4 == 2 )
+		return;
+
 	if ( pmove->flags & FL_DUCKING )
 	{
-		pmove->cmd.forwardmove *= 0.333;
-		pmove->cmd.sidemove    *= 0.333;
-		pmove->cmd.upmove      *= 0.333;
+		pmove->cmd.forwardmove *= 0.8;
+		pmove->cmd.sidemove    *= 0.8;
+		pmove->cmd.upmove      *= 0.8;
 	}
 
 	if ( ( pmove->cmd.buttons & IN_DUCK ) || ( pmove->bInDuck ) || ( pmove->flags & FL_DUCKING ) )
@@ -2097,7 +2100,7 @@ void PM_Duck( void )
 				}
 			}
 		}
-		else
+		else if ( pmove->iuser4 != 1 )
 		{
 			// Try to unduck
 			PM_UnDuck();
@@ -2114,6 +2117,9 @@ void PM_LadderMove( physent_t *pLadder )
 	vec3_t		modelmins, modelmaxs;
 
 	if ( pmove->movetype == MOVETYPE_NOCLIP )
+		return;
+
+	if ( pmove->iuser4 == 1 )
 		return;
 
 	pmove->PM_GetModelBounds( pLadder->model, modelmins, modelmaxs );
@@ -2561,12 +2567,25 @@ void PM_Jump (void)
 	// If we are ducking...
 	if ( ( pmove->bInDuck ) || ( pmove->flags & FL_DUCKING ) )
 	{
+		if ( pmove->iuser4 == 1 )
+		{
+			pmove->punchangle[0] = -5;
+
+			for (i =0; i < 2; i++)
+			{
+				pmove->velocity[i] = pmove->forward[i] * PLAYER_LONGJUMP_SPEED * 1.6;
+			}
+
+			pmove->velocity[2] = sqrt(2 * 800 * 56.0);
+		}
+
 		// Adjust for super long jump module
 		// UNDONE -- note this should be based on forward angles, not current velocity.
 		if ( cansuperjump &&
 			( pmove->cmd.buttons & IN_DUCK ) &&
 			( pmove->flDuckTime > 0 ) &&
-			Length( pmove->velocity ) > 50 )
+			Length( pmove->velocity ) > 50 &&
+			( pmove->iuser4 == 4 || pmove->iuser4 == 6 ) )
 		{
 			pmove->punchangle[0] = -5;
 

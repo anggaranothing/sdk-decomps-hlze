@@ -103,3 +103,11 @@ int CHud :: MsgFunc_Concuss( const char *pszName, int iSize, void *pbuf )
 	return 1;
 }
 
+int CHud :: MsgFunc_Galluc( const char *pszName, int iSize, void *pbuf )
+{
+	BEGIN_READ( pbuf, iSize );
+	m_iGalluc_guess = READ_BYTE();
+	m_flGallucAmount_guess = READ_BYTE();
+	return 1;
+}
+

@@ -73,6 +73,8 @@ typedef enum
 		SCHED_BARNACLE_VICTIM_CHOMP,
 		SCHED_AISCRIPT,
 		SCHED_FAIL,
+		SCHED_ZOMBIFY_guess,	// Zombie Edition
+		SCHED_UNKNOWN_B_guess,	// Zombie Edition
 
 		LAST_COMMON_SCHEDULE			// Leave this at the bottom
 } SCHEDULE_TYPE;
@@ -92,6 +94,7 @@ typedef enum
 		TASK_MOVE_TO_TARGET_RANGE,
 		TASK_GET_PATH_TO_ENEMY,
 		TASK_GET_PATH_TO_ENEMY_LKP,
+		TASK_UNKNOWN010_guess,	// Zombie Edition
 		TASK_GET_PATH_TO_ENEMY_CORPSE,
 		TASK_GET_PATH_TO_LEADER,
 		TASK_GET_PATH_TO_SPOT,
@@ -113,6 +116,7 @@ typedef enum
 		TASK_FACE_IDEAL,
 		TASK_FACE_ROUTE,
 		TASK_FACE_ENEMY,
+		TASK_UNKNOWN032_guess,	// Zombie Edition: used by GruntGetWeapon
 		TASK_FACE_HINTNODE,
 		TASK_FACE_TARGET,
 		TASK_FACE_LASTPOSITION,
@@ -172,6 +176,7 @@ typedef enum
 		TASK_REMEMBER,
 		TASK_FORGET,
 		TASK_WAIT_FOR_MOVEMENT,			// wait until MovementIsComplete()
+		TASK_ZOMBIFY_guess,			// Zombie Edition: used by the Zombify schedule
 		LAST_COMMON_TASK, // LEAVE THIS AT THE BOTTOM!! (sjb)
 } SHARED_TASKS;
 

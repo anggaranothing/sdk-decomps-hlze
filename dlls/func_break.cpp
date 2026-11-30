@@ -26,6 +26,9 @@
 #include "func_break.h"
 #include "decals.h"
 #include "explode.h"
+#include "player.h"
+
+#define SF_BREAK_CRASHER_ONLY_guess		8
 
 extern DLL_GLOBAL Vector		g_vecAttackDir;
 
@@ -540,6 +543,29 @@ int CBreakable :: TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker, f
 		if ( FBitSet ( pevAttacker->flags, FL_CLIENT ) &&
 				 FBitSet ( pev->spawnflags, SF_BREAK_CROWBAR ) && (bitsDamageType & DMG_CLUB))
 			flDamage = pev->health;
+
+		// Zombie Edition: some breakables only give way to a crasher's claws
+		if ( pev->spawnflags & SF_BREAK_CRASHER_ONLY_guess )
+		{
+			ALERT( at_console, "only crasher\n" );
+			if ( (pevAttacker->flags & FL_CLIENT) &&
+					((CBasePlayer *)CBaseEntity::Instance( pevAttacker ))->GetZombieClass_guess() == 1 &&
+					(bitsDamageType & DMG_CLUB) )
+			{
+				flDamage = pev->health;
+				ALERT( at_console, "You are crasher\n" );
+			}
+			else
+				flDamage = 0;
+		}
+
+		// and a headcrab cannot finish one off
+		if ( (pevAttacker->flags & FL_CLIENT) &&
+				CBaseEntity::Instance( pevAttacker )->IsHeadCrabNow && flDamage < pev->health )
+		{
+			ALERT( at_console, "you are headcrab\n" );
+			flDamage = 0;
+		}
 	}
 	else
 	// an actual missile was involved.

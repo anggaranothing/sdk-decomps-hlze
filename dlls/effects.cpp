@@ -2262,3 +2262,78 @@ void CItemSoda::CanTouch ( CBaseEntity *pOther )
 	SetThink ( SUB_Remove );
 	pev->nextthink = gpGlobals->time;
 }
+
+
+//=========================================================
+// env_warpball - Xen teleport effect
+//=========================================================
+class CEnvWarpBall : public CBaseEntity
+{
+public:
+	void	Spawn( void ) { Precache(); }
+	void	Precache( void );
+	int		ObjectCaps( void ) { return 0; }
+	void	Think( void );
+	void	Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
+};
+
+LINK_ENTITY_TO_CLASS( env_warpball, CEnvWarpBall );
+
+void CEnvWarpBall :: Precache( void )
+{
+	PRECACHE_MODEL( "sprites/lgtning.spr" );
+	PRECACHE_MODEL( "sprites/Fexplo1.spr" );
+	PRECACHE_MODEL( "sprites/XFlare1.spr" );
+	PRECACHE_SOUND( "debris/beamstart2.wav" );
+	PRECACHE_SOUND( "debris/beamstart7.wav" );
+}
+
+void CEnvWarpBall :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
+{
+	int iTimes = 0;
+	int iDrawn = 0;
+	TraceResult tr;
+	Vector vecDest;
+	CBeam *pBeam;
+
+	// frags = number of beams, health = beam radius
+	while ( iDrawn < pev->frags && iTimes < pev->frags * 3 )
+	{
+		vecDest = pev->health * ( Vector( RANDOM_FLOAT( -1, 1 ), RANDOM_FLOAT( -1, 1 ), RANDOM_FLOAT( -1, 1 ) ).Normalize() );
+		UTIL_TraceLine( pev->origin, pev->origin + vecDest, ignore_monsters, NULL, &tr );
+
+		if ( tr.flFraction != 1.0 )
+		{
+			// we hit something.
+			iDrawn++;
+			pBeam = CBeam::BeamCreate( "sprites/lgtning.spr", 200 );
+			pBeam->PointsInit( pev->origin, tr.vecEndPos );
+			pBeam->SetColor( 197, 243, 169 );
+			pBeam->SetNoise( 65 );
+			pBeam->SetBrightness( 150 );
+			pBeam->SetWidth( 18 );
+			pBeam->SetScrollRate( 35 );
+			pBeam->SetThink( &CBeam::SUB_Remove );
+			pBeam->pev->nextthink = 1;
+		}
+		iTimes++;
+	}
+
+	EMIT_SOUND( edict(), CHAN_BODY, "debris/beamstart2.wav", 1, ATTN_NORM );
+
+	CSprite *pSpr = CSprite::SpriteCreate( "sprites/Fexplo1.spr", pev->origin, TRUE );
+	pSpr->AnimateAndDie( 10 );
+	pSpr->SetTransparency( kRenderGlow, 77, 210, 130, 255, kRenderFxNoDissipation );
+
+	pSpr = CSprite::SpriteCreate( "sprites/XFlare1.spr", pev->origin, TRUE );
+	pSpr->AnimateAndDie( 10 );
+	pSpr->SetTransparency( kRenderGlow, 184, 250, 214, 255, kRenderFxNoDissipation );
+
+	pBeam->pev->nextthink = 0.5;
+}
+
+void CEnvWarpBall :: Think( void )
+{
+	EMIT_SOUND( edict(), CHAN_ITEM, "debris/beamstart7.wav", 1, ATTN_NORM );
+	SUB_UseTargets( this, USE_TOGGLE, 0 );
+}

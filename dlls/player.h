@@ -117,6 +117,10 @@ public:
 	unsigned int		m_afPhysicsFlags;	// physics flags - set when 'normal' physics should be revisited or overriden
 	float				m_fNextSuicideTime; // the time after which the player can next use the suicide command
 
+	// Zombie Edition: these two sit here, as in retail's save table
+	CBasePlayerItem *m_pLastItem;
+	CBasePlayerItem *m_pNextItem;
+
 
 // these are time-sensitive things that we keep track of
 	float				m_flTimeStepSound;	// when the last stepping sound was made
@@ -164,11 +168,11 @@ public:
 	int			m_iClientHideHUD;
 	int			m_iFOV;			// field of view
 	int			m_iClientFOV;	// client's known FOV
+	int			m_iClientExp_guess;	// Zombie Edition: client's known Experience
 	// usable player items 
 	CBasePlayerItem	*m_rgpPlayerItems[MAX_ITEM_TYPES];
 	CBasePlayerItem *m_pActiveItem;
 	CBasePlayerItem *m_pClientActiveItem;  // client version of the active item
-	CBasePlayerItem *m_pLastItem;
 	// shared ammo slots
 	int	m_rgAmmo[MAX_AMMO_SLOTS];
 	int	m_rgAmmoLast[MAX_AMMO_SLOTS];
@@ -236,6 +240,7 @@ public:
 	int Classify ( void );
 	void SetAnimation( PLAYER_ANIM playerAnim );
 	void SetWeaponAnimType( const char *szExtention );
+	BOOL HCCheatCheck;	// Zombie Edition
 	char m_szAnimExtention[32];
 
 	// custom player functions
@@ -267,7 +272,23 @@ public:
 
 	void WaterMove( void );
 	void EXPORT PlayerDeathThink( void );
+	void EXPORT HClawsTouch( CBaseEntity *pOther );	// Zombie Edition: weapon_hclaws leap
+	void StartHClawsTouch_guess( void );
 	void PlayerUse( void );
+
+	// Zombie Edition: upgrades and abilities
+	int GetUpgrade_guess( int iUpgrade );
+	void SetUpgrade_guess( int iUpgrade );
+	void SetExperience_guess( int iExperience );
+	int GetExperience_guess( void );
+	void UpdateStealth_guess( int iSpeed );
+	int GetFrenzy_guess( void );
+	void ToggleFrenzy_guess( void );
+	void CommandBrood_guess( void );
+	void ClawsLeap_guess( void );
+	void SetClaws_guess( BOOL fClaws );
+	BOOL GetClaws_guess( void );
+	void ZombifySound_guess( void );
 
 	void CheckSuitUpdate();
 	void SetSuitUpdate(char *name, int fgroup, int iNoRepeat);
@@ -311,7 +332,58 @@ public:
 	char m_SbarString1[ SBAR_STRING_SIZE ];
 	
 	float m_flNextChatTime;
-	
+
+	// Zombie Edition: names, types and order from retail's save table
+	void SetZombieClass_guess( int iClass );
+	int GetZombieClass_guess( void );
+	void BecomeHeadCrab_guess( void );
+	void SpawnAsHeadCrab_guess( void );
+	void SetActiveItem_guess( CBasePlayerItem *pItem );
+	void MoveNearLocation_guess( Vector vecGoal );
+	void FinishZombify_guess( void );
+	void StartResurrect_guess( void );
+	void ResurrectNearby_guess( void );
+	int GetMaxSpeed_guess( void );			// in client.cpp
+	int zombieclass;
+	BOOL CrHealthUp;
+	BOOL CrArmorUp;
+	BOOL CrAcidThrow;
+	BOOL RuLongJump;
+	BOOL RuSilentWalk;
+	BOOL RuIgnoreArmor;
+	BOOL BrAmmoUp;
+	BOOL BrBarnacle;
+	BOOL BrZomFollow;
+	BOOL CrRegeneration;
+	BOOL Cr30Percent;
+	BOOL CrRockets;
+	BOOL RuFrenzy;
+	BOOL RuStealth;
+	BOOL RuCriticalStrike;
+	BOOL BrBabyCrab;
+	BOOL BrRessurect;
+	BOOL BrDummy;
+	float m_flScreamTime_guess;		// next long jump scream
+	float HPRegenTime;
+	float APDecreaseTime;
+	float APFrDecreaseTime;
+	float m_flUnknown7e0_guess;
+	float m_flZombifyTime_guess;
+	float m_flResurrectNext_guess;
+	float m_flResurrectTime_guess;
+	float BCRechargeTime;
+	BOOL Frenzy;
+	BOOL Claws;
+	BOOL CrabViewOn;
+	BOOL IsZombifying;
+	int m_iUnknown804_guess;
+	BOOL m_bResurrectPending_guess;
+	int Experience;
+	int m_iUnknown810_guess;
+	float m_flUnknown814_guess;
+	float feromonetime;
+	BOOL feromonetimenow;
+	BOOL SpawnedAsHeadcrab;
 };
 
 #define AUTOAIM_2DEGREES  0.0348994967025

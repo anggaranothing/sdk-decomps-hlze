@@ -21,6 +21,9 @@
 #include	"cbase.h"
 #include	"monsters.h"
 #include	"schedule.h"
+#include	"animation.h"
+#include	"weapons.h"
+#include	"player.h"
 #include	"game.h"
 
 //=========================================================
@@ -92,6 +95,21 @@ public:
 	BOOL CheckRangeAttack2 ( float flDot, float flDist );
 	int TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType );
 
+	// Zombie Edition: a headcrab can be picked up as snark ammo, and
+	// zombifies what its leap hits
+	void EXPORT Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
+	int IsScientist_guess( void ) { return 1; }
+	int IsBarney_guess( void ) { return 1; }
+	int IsHGrunt_guess( void ) { return 1; }
+	int Unknown0b0_guess( void ) { return 1; }
+	virtual int GetItemInfo( ItemInfo *p ) { p->iId = m_iId_guess = WEAPON_SNARK; return 1; }
+	int ObjectCaps( void ) { return FCAP_IMPULSE_USE; }
+
+	int m_iUnknown2c8_guess;
+	int m_iId_guess;
+	int m_iUnknown2d0_guess;
+	int m_iUnknown2d4_guess;
+
 	virtual float GetDamageAmount( void ) { return gSkillData.headcrabDmgBite; }
 	virtual int GetVoicePitch( void ) { return 100; }
 	virtual float GetSoundVolue( void ) { return 1.0; }
@@ -115,6 +133,60 @@ DEFINE_CUSTOM_SCHEDULES( CHeadCrab )
 };
 
 IMPLEMENT_CUSTOM_SCHEDULES( CHeadCrab, CBaseMonster );
+
+//=========================================================
+// Use - Zombie Edition: a crabsuited player collects the
+// headcrab as snark ammo
+//=========================================================
+void CHeadCrab :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
+{
+	ALERT( at_console, "*Using..." );
+
+	if ( !IsAlive() )
+	{
+		ALERT( at_console, "*ERROR. Headcrab is dead" );
+		return;
+	}
+
+	if ( !pActivator )
+	{
+		ALERT( at_console, "*ERROR. You are not activator" );
+		return;
+	}
+
+	if ( !pActivator->IsPlayer() )
+	{
+		ALERT( at_console, "*ERROR. NOT PLAYER ACTIVATED HEADCRAB" );
+		return;
+	}
+
+	CBasePlayer *pPlayer = (CBasePlayer *)pActivator;
+
+	if ( !pPlayer->IsHeadCrabNow )
+	{
+		int iMaxAmmo;
+		int iIndex = pPlayer->GetAmmoIndex( "Snarks" );
+		int iAmmo = pPlayer->m_rgAmmo[ iIndex ];
+
+		if ( !pPlayer->GetUpgrade_guess( 6 ) )
+		{
+			iMaxAmmo = 3;
+			ALERT( at_console, "no AmmoUp\n" );
+		}
+		else
+			iMaxAmmo = 10;
+
+		ALERT( at_console, "Ammo = %d", iAmmo );
+		ALERT( at_console, " and maxammo = %d\n", iMaxAmmo );
+
+		if ( iAmmo < iMaxAmmo && ( pPlayer->pev->weapons & (1<<30) ) )
+		{
+			ALERT( at_console, "*Headcrab gained." );
+			CBaseEntity::Create( "weapon_snark", pPlayer->pev->origin, pev->angles, ENT(pev) );
+			UTIL_Remove( this );
+		}
+	}
+}
 
 const char *CHeadCrab::pIdleSounds[] = 
 {
@@ -291,8 +363,10 @@ void CHeadCrab :: Spawn()
 	pev->yaw_speed		= 5;//!!! should we put this in the monster's changeanim function since turn rates may vary with state/anim?
 	m_flFieldOfView		= 0.5;// indicates the width of this monster's forward view cone ( as a dotproduct result )
 	m_MonsterState		= MONSTERSTATE_NONE;
+	m_iUnknown2d4_guess	= 0;
 
 	MonsterInit();
+	UTIL_PrecacheOther( "monster_fast_zombie" );
 }
 
 //=========================================================
@@ -308,7 +382,43 @@ void CHeadCrab :: Precache()
 	PRECACHE_SOUND_ARRAY(pBiteSounds);
 
 	PRECACHE_MODEL("models/headcrab.mdl");
-}	
+
+	// Zombie Edition: what a leap can turn its victim into
+	PRECACHE_MODEL("models/barney_helmet.mdl");
+	PRECACHE_MODEL("models/zombie.mdl");
+	PRECACHE_SOUND("zombie/claw_strike1.wav");
+	PRECACHE_SOUND("zombie/claw_strike2.wav");
+	PRECACHE_SOUND("zombie/claw_strike3.wav");
+	PRECACHE_SOUND("zombie/claw_miss1.wav");
+	PRECACHE_SOUND("zombie/zo_attack1.wav");
+	PRECACHE_SOUND("zombie/claw_miss2.wav");
+	PRECACHE_SOUND("zombie/zo_attack2.wav");
+	PRECACHE_SOUND("zombie/zo_idle1.wav");
+	PRECACHE_SOUND("zombie/zo_idle2.wav");
+	PRECACHE_SOUND("zombie/zo_idle3.wav");
+	PRECACHE_SOUND("zombie/zo_idle4.wav");
+	PRECACHE_SOUND("zombie/zo_alert10.wav");
+	PRECACHE_SOUND("zombie/zo_alert20.wav");
+	PRECACHE_SOUND("zombie/zo_alert30.wav");
+	PRECACHE_SOUND("zombie/zo_pain1.wav");
+	PRECACHE_SOUND("zombie/zo_pain2.wav");
+	PRECACHE_SOUND("zombie/zo_nade_attack1.wav");
+	PRECACHE_SOUND("zombie/zo_nade_attack2.wav");
+	PRECACHE_SOUND("zombie/zo_nade_idle1.wav");
+	PRECACHE_SOUND("zombie/zo_nade_idle2.wav");
+	PRECACHE_SOUND("zombie/zo_nade_idle3.wav");
+	PRECACHE_SOUND("zombie/zo_nade_idle4.wav");
+	PRECACHE_SOUND("zombie/zo_nade_alert10.wav");
+	PRECACHE_SOUND("zombie/zo_nade_alert20.wav");
+	PRECACHE_SOUND("zombie/zo_nade_alert30.wav");
+	PRECACHE_SOUND("zombie/zo_nade_pain1.wav");
+	PRECACHE_SOUND("zombie/zo_nade_pain2.wav");
+	PRECACHE_SOUND("zombie/zombie_nade_arm1.wav");
+	PRECACHE_SOUND("zombie/zombie_nade_arm2.wav");
+	PRECACHE_SOUND("zombie/zombie_nade_arm3.wav");
+	PRECACHE_MODEL("models/fastzombie.mdl");
+	PRECACHE_SOUND("debris/beamstart1.wav");
+}
 
 
 //=========================================================
@@ -342,7 +452,9 @@ void CHeadCrab :: RunTask ( Task_t *pTask )
 //=========================================================
 void CHeadCrab :: LeapTouch ( CBaseEntity *pOther )
 {
-	if ( !pOther->pev->takedamage )
+	UTIL_MakeVectors( pev->angles );
+
+	if ( !pOther || !pOther->pev->takedamage )
 	{
 		return;
 	}
@@ -352,12 +464,84 @@ void CHeadCrab :: LeapTouch ( CBaseEntity *pOther )
 		return;
 	}
 
+	if ( pOther->Classify() == CLASS_PLAYER )
+	{
+		return;
+	}
+
 	// Don't hit if back on ground
 	if ( !FBitSet( pev->flags, FL_ONGROUND ) )
 	{
+		if ( pOther->Classify() == CLASS_HUMAN_PASSIVE || pOther->Classify() == CLASS_HUMAN_MILITARY || pOther->Classify() == CLASS_PLAYER_ALLY )
+		{
+			TraceResult tr;
+
+			SpawnBlood( pev->origin, BLOOD_COLOR_RED, 50 );
+
+			Vector vecForward = RANDOM_FLOAT( -1, 1 ) * 0.6 * gpGlobals->v_forward;
+			Vector vecRight = gpGlobals->v_right * ( RANDOM_FLOAT( -1, 1 ) * 0.6 );
+			UTIL_TraceLine( pOther->pev->origin + Vector( 0, 0, 64 ), pOther->pev->origin + ( vecForward + ( vecRight - Vector( 0, 0, 1 ) ) ) * 256, ignore_monsters, ENT(pev), &tr );
+
+			if ( tr.flFraction != 1.0 )
+				UTIL_BloodDecalTrace( &tr, BLOOD_COLOR_RED );
+		}
+
 		EMIT_SOUND_DYN( edict(), CHAN_WEAPON, RANDOM_SOUND_ARRAY(pBiteSounds), GetSoundVolue(), ATTN_IDLE, 0, GetVoicePitch() );
-		
-		pOther->TakeDamage( pev, pev, GetDamageAmount(), DMG_SLASH );
+
+		if ( pOther->IsScientist_guess() )
+		{
+			CBaseEntity::Create( "monster_zombie_scientist", pOther->pev->origin, pOther->pev->angles, ENT(pOther->pev) );
+			ALERT( at_console, "SciZom created" );
+			UTIL_Remove( pOther );
+			UTIL_Remove( this );
+		}
+		else if ( pOther->IsPlayer() )
+		{
+			if ( !((CBasePlayer *)pOther)->HCCheatCheck )
+			{
+				UTIL_ScreenFadeAll( Vector( 128, 0, 0 ), 6, 15, 255, 0 );
+				ALERT( at_console, "YOU WERE ZOMBIFIED!!!" );
+				CBaseEntity::Create( "item_crabsuit", pOther->pev->origin, pOther->pev->angles, ENT(pev) );
+				UTIL_Remove( this );
+			}
+		}
+		else if ( pOther->IsBarney_guess() )
+		{
+			CBaseEntity::Create( "monster_zombie_barney", pOther->pev->origin, pOther->pev->angles, ENT(pOther->pev) );
+			ALERT( at_console, "BarneyZom created" );
+			UTIL_Remove( pOther );
+			UTIL_Remove( this );
+		}
+		else if ( pOther->IsHGrunt_guess() )
+		{
+			void *pmodel = GET_MODEL_PTR( ENT(pOther->pev) );
+
+			if ( pmodel && !::GetBodygroup( pmodel, pOther->pev, 1 ) )
+			{
+				CBaseEntity::Create( "monster_zombie_grunt2", pOther->pev->origin, pOther->pev->angles, ENT(pOther->pev) );
+				ALERT( at_console, "Grunt2Zombyfing created\n" );
+			}
+			else
+			{
+				CBaseEntity::Create( "monster_zombie_grunt1", pOther->pev->origin, pOther->pev->angles, ENT(pOther->pev) );
+				ALERT( at_console, "GruntZombyfing created\n" );
+			}
+
+			((CBaseMonster *)pOther)->SetState( MONSTERSTATE_DEAD );
+			UTIL_Remove( pOther );
+			UTIL_Remove( this );
+		}
+		else if ( pOther->Unknown0b0_guess() )
+		{
+			CBaseEntity::Create( "monster_fast_zombie", pOther->pev->origin, pOther->pev->angles, ENT(pOther->pev) );
+			ALERT( at_console, "Fast Zombie created" );
+			UTIL_Remove( pOther );
+			UTIL_Remove( this );
+		}
+		else
+		{
+			pOther->TakeDamage( pev, pev, GetDamageAmount(), DMG_SLASH );
+		}
 	}
 
 	SetTouch( NULL );
@@ -484,9 +668,12 @@ Schedule_t* CHeadCrab :: GetScheduleOfType ( int Type )
 class CBabyCrab : public CHeadCrab
 {
 public:
+	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value ) { }
 	void Spawn( void );
 	void Precache( void );
 	void SetYawSpeed ( void );
+	void StartTask( Task_t *pTask );
+	void EXPORT BabyLeapTouch( CBaseEntity *pOther );
 	float GetDamageAmount( void ) { return gSkillData.headcrabDmgBite * 0.3; }
 	BOOL CheckRangeAttack1 ( float flDot, float flDist );
 	Schedule_t* GetScheduleOfType ( int Type );
@@ -499,11 +686,9 @@ void CBabyCrab :: Spawn( void )
 {
 	CHeadCrab::Spawn();
 	SET_MODEL(ENT(pev), "models/baby_headcrab.mdl");
-	pev->rendermode = kRenderTransTexture;
-	pev->renderamt = 192;
 	UTIL_SetSize(pev, Vector(-12, -12, 0), Vector(12, 12, 24));
 	
-	pev->health	= gSkillData.headcrabHealth * 0.25;	// less health than full grown
+	pev->health	= gSkillData.headcrabHealth * 0.1;	// less health than full grown
 }
 
 void CBabyCrab :: Precache( void )
@@ -516,6 +701,57 @@ void CBabyCrab :: Precache( void )
 void CBabyCrab :: SetYawSpeed ( void )
 {
 	pev->yaw_speed = 120;
+}
+
+//=========================================================
+// Zombie Edition: the baby crab keeps the plain biting leap
+//=========================================================
+void CBabyCrab :: StartTask ( Task_t *pTask )
+{
+	m_iTaskStatus = TASKSTATUS_RUNNING;
+
+	switch ( pTask->iTask )
+	{
+	case TASK_RANGE_ATTACK1:
+		{
+			EMIT_SOUND_DYN( edict(), CHAN_WEAPON, pAttackSounds[0], GetSoundVolue(), ATTN_IDLE, 0, GetVoicePitch() );
+			m_IdealActivity = ACT_RANGE_ATTACK1;
+			SetTouch ( &CBabyCrab::BabyLeapTouch );
+			break;
+		}
+	default:
+		{
+			CBaseMonster :: StartTask( pTask );
+		}
+	}
+}
+
+void CBabyCrab :: BabyLeapTouch ( CBaseEntity *pOther )
+{
+	if ( !pOther->pev->takedamage )
+	{
+		return;
+	}
+
+	if ( pOther->Classify() == Classify() )
+	{
+		return;
+	}
+
+	if ( pOther->Classify() == CLASS_PLAYER )
+	{
+		return;
+	}
+
+	// Don't hit if back on ground
+	if ( !FBitSet( pev->flags, FL_ONGROUND ) )
+	{
+		EMIT_SOUND_DYN( edict(), CHAN_WEAPON, RANDOM_SOUND_ARRAY(pBiteSounds), GetSoundVolue(), ATTN_IDLE, 0, GetVoicePitch() );
+
+		pOther->TakeDamage( pev, pev, GetDamageAmount(), DMG_SLASH );
+	}
+
+	SetTouch( NULL );
 }
 
 

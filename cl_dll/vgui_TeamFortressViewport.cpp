@@ -50,6 +50,7 @@
 
 #include "vgui_int.h"
 #include "vgui_TeamFortressViewport.h"
+#include "hlze_vgui_zepanel.h"
 #include "vgui_ServerBrowser.h"
 #include "vgui_ScorePanel.h"
 
@@ -459,6 +460,8 @@ public:
 
 
 //================================================================
+CZEPanel_guess *g_pZEPanel_guess;
+
 TeamFortressViewport::TeamFortressViewport(int x,int y,int wide,int tall) : Panel(x,y,wide,tall), m_SchemeManager(wide,tall)
 {
 	gViewPort = this;
@@ -532,6 +535,13 @@ TeamFortressViewport::TeamFortressViewport(int x,int y,int wide,int tall) : Pane
 	CreateCommandMenu();
 	CreateServerBrowser();
 	CreateSpectatorMenu();
+
+	m_pZEPanel_guess = new CZEPanel_guess;
+	m_pZEPanel_guess->setParent(this);
+	m_pZEPanel_guess->setVisible(false);
+	g_pZEPanel_guess = m_pZEPanel_guess;
+
+	UpdateCursorState();
 }
 
 //-----------------------------------------------------------------------------
@@ -1686,7 +1696,7 @@ void TeamFortressViewport::UpdateOnPlayerInfo()
 void TeamFortressViewport::UpdateCursorState()
 {
 	// Need cursor if any VGUI window is up
-	if ( m_pCurrentMenu || m_pTeamMenu->isVisible() || m_pServerBrowser->isVisible() )
+	if ( m_pZEPanel_guess->isVisible() || m_pCurrentMenu || m_pTeamMenu->isVisible() || m_pServerBrowser->isVisible() )
 	{
 		g_iVisibleMouse = true;
 		App::getInstance()->setCursorOveride( App::getInstance()->getScheme()->getCursor(Scheme::SchemeCursor::scu_arrow) );

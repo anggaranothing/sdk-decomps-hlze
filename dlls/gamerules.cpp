@@ -71,6 +71,8 @@ edict_t *CGameRules :: GetPlayerSpawnSpot( CBasePlayer *pPlayer )
 	pPlayer->pev->angles = VARS(pentSpawnSpot)->angles;
 	pPlayer->pev->punchangle = g_vecZero;
 	pPlayer->pev->fixangle = TRUE;
+	// Zombie Edition: the player takes the spawn spot's spawnflags
+	pPlayer->pev->spawnflags = pentSpawnSpot->v.spawnflags;
 	
 	return pentSpawnSpot;
 }

@@ -434,6 +434,7 @@ void CStudioModelRenderer::StudioSetUpTransform (int trivial_accept)
 	//Con_DPrintf("movetype %d %d\n", m_pCurrentEntity->movetype, m_pCurrentEntity->aiment );
 	if (m_pCurrentEntity->curstate.movetype == MOVETYPE_STEP) 
 	{
+		mstudioseqdesc_t *pseqdesc = (mstudioseqdesc_t *)((byte *)m_pStudioHeader + m_pStudioHeader->seqindex) + m_pCurrentEntity->curstate.sequence;
 		float			f = 0;
 		float			d;
 
@@ -459,9 +460,13 @@ void CStudioModelRenderer::StudioSetUpTransform (int trivial_accept)
 			f = 0;
 		}
 
-		for (i = 0; i < 3; i++)
+
+		if ( ( pseqdesc->motiontype & STUDIO_LX ) || ( m_pCurrentEntity->curstate.eflags & EFLAG_SLERP ) )
 		{
-			modelpos[i] += (m_pCurrentEntity->origin[i] - m_pCurrentEntity->latched.prevorigin[i]) * f;
+			for (i = 0; i < 3; i++)
+			{
+				modelpos[i] += (m_pCurrentEntity->origin[i] - m_pCurrentEntity->latched.prevorigin[i]) * f;
+			}
 		}
 
 		// NOTE:  Because multiplayer lag can be relatively large, we don't want to cap
@@ -1044,6 +1049,7 @@ int CStudioModelRenderer::StudioDrawModel( int flags )
 {
 	alight_t lighting;
 	vec3_t dir;
+	char szCmd[64];
 
 	m_pCurrentEntity = IEngineStudio.GetCurrentEntity();
 	IEngineStudio.GetTimes( &m_nFrameCount, &m_clTime, &m_clOldTime );
@@ -1134,6 +1140,15 @@ int CStudioModelRenderer::StudioDrawModel( int flags )
 
 		// model and frame independant
 		IEngineStudio.StudioSetupLighting (&lighting);
+		
+		// Zombie Edition: tell the server how brightly the local player is lit.
+		int iLight = lighting.ambientlight + lighting.shadelight;
+		
+		if ( m_pCurrentEntity == gEngfuncs.GetLocalPlayer() )
+		{		
+			sprintf( szCmd, "lum %d\n", iLight );
+			gEngfuncs.pfnClientCmd( szCmd );
+		}
 
 		// get remap colors
 		m_nTopColor = m_pCurrentEntity->curstate.colormap & 0xFF;

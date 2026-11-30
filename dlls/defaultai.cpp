@@ -978,7 +978,29 @@ Schedule_t	slTakeCoverFromEnemy[] =
 	},
 };
 
-Schedule_t *CBaseMonster::m_scheduleList[] = 
+//=========================================================
+// Zombify - Zombie Edition
+//=========================================================
+Task_t	tlZombify_guess[] =
+{
+	{ TASK_STOP_MOVING,				(float)0					},
+	{ TASK_PLAY_SEQUENCE,			(float)ACT_ZOMBIFY_guess	},
+	{ TASK_WAIT,					(float)33					},
+	{ TASK_ZOMBIFY_guess,			(float)0					},
+};
+
+Schedule_t	slZombify_guess[] =
+{
+	{
+		tlZombify_guess,
+		ARRAYSIZE ( tlZombify_guess ),
+		0,
+		0,
+		"Zombify"
+	},
+};
+
+Schedule_t *CBaseMonster::m_scheduleList[] =
 {
 	slIdleStand,
 	slIdleTrigger,
@@ -1017,7 +1039,8 @@ Schedule_t *CBaseMonster::m_scheduleList[] =
 	slTakeCoverFromOrigin,
 	slTakeCoverFromBestSound,
 	slTakeCoverFromEnemy,
-	slFail
+	slFail,
+	slZombify_guess,
 };
 
 Schedule_t *CBaseMonster::ScheduleFromName( const char *pName )
@@ -1218,6 +1241,10 @@ Schedule_t* CBaseMonster :: GetScheduleOfType ( int Type )
 	case SCHED_FAIL:
 		{
 			return slFail;
+		}
+	case SCHED_ZOMBIFY_guess:
+		{
+			return &slZombify_guess[ 0 ];
 		}
 	default:
 		{

@@ -70,6 +70,9 @@ void CWorldItem::Spawn( void )
 	case 45: // ITEM_SUIT:
 		pEntity = CBaseEntity::Create( "item_suit", pev->origin, pev->angles );
 		break;
+	case 46: // Zombie Edition
+		pEntity = CBaseEntity::Create( "item_crabsuit", pev->origin, pev->angles );
+		break;
 	}
 
 	if (!pEntity)
@@ -142,6 +145,15 @@ void CItem::ItemTouch( CBaseEntity *pOther )
 	{
 		UTIL_Remove( this );
 	}
+
+	if (MyTouch2_guess( pPlayer ))
+	{
+		SUB_UseTargets( pOther, USE_TOGGLE, 0 );
+		SetTouch( NULL );
+
+		g_pGameRules->PlayerGotItem( pPlayer, this );
+		UTIL_Remove( this );
+	}
 }
 
 CBaseEntity* CItem::Respawn( void )
@@ -200,6 +212,67 @@ class CItemSuit : public CItem
 
 LINK_ENTITY_TO_CLASS(item_suit, CItemSuit);
 
+
+
+// Zombie Edition: turns the player into a headcrab-capable "crabsuit" wearer
+class CItemCrabSuit : public CItem
+{
+	void Spawn( void )
+	{
+		Precache( );
+		SET_MODEL(ENT(pev), "models/headcrab.mdl");
+		CItem::Spawn( );
+	}
+	void Precache( void )
+	{
+		PRECACHE_MODEL ("models/headcrab.mdl");
+	}
+	BOOL MyTouch( CBasePlayer *pPlayer )
+	{
+		if ( pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess) )
+			return FALSE;
+
+		pPlayer->RemoveAllItems( TRUE );
+
+		if ( pPlayer->IsHeadCrabNow )
+			CBaseEntity::Create( "weapon_hclaws", pev->origin, pev->angles, edict() );
+		else
+			CBaseEntity::Create( "weapon_claws", pev->origin, pev->angles, edict() );
+
+		pPlayer->m_fLongJump = TRUE;
+		g_engfuncs.pfnSetPhysicsKeyValue( pPlayer->edict(), "slj", "1" );
+
+		int iClass = pPlayer->GetZombieClass_guess();
+		if ( iClass == 1 )
+		{
+			pPlayer->pev->health = 40;
+			pPlayer->pev->max_health = 40;
+			pPlayer->pev->armorvalue = 100;
+			pPlayer->pev->view_ofs[2] = 28;
+		}
+		else if ( iClass == 2 )
+		{
+			pPlayer->pev->health = 25;
+			pPlayer->pev->max_health = 25;
+			pPlayer->pev->armorvalue = 60;
+			pPlayer->pev->view_ofs[2] = 14;
+		}
+		else
+		{
+			pPlayer->pev->health = 30;
+			pPlayer->pev->max_health = 30;
+			pPlayer->pev->armorvalue = 80;
+			pPlayer->pev->view_ofs[2] = 28;
+		}
+
+		pPlayer->m_bloodColor = BLOOD_COLOR_YELLOW;
+		pPlayer->FlashlightTurnOff();
+		pPlayer->pev->weapons |= (1<<WEAPON_CRABSUIT_guess);
+		return TRUE;
+	}
+};
+
+LINK_ENTITY_TO_CLASS(item_crabsuit, CItemCrabSuit);
 
 
 class CItemBattery : public CItem
@@ -322,20 +395,16 @@ class CItemLongJump : public CItem
 			return FALSE;
 		}
 
-		if ( ( pPlayer->pev->weapons & (1<<WEAPON_SUIT) ) )
-		{
-			pPlayer->m_fLongJump = TRUE;// player now has longjump module
+		pPlayer->m_fLongJump = TRUE;// player now has longjump module
 
-			g_engfuncs.pfnSetPhysicsKeyValue( pPlayer->edict(), "slj", "1" );
+		g_engfuncs.pfnSetPhysicsKeyValue( pPlayer->edict(), "slj", "1" );
 
-			MESSAGE_BEGIN( MSG_ONE, gmsgItemPickup, NULL, pPlayer->pev );
-				WRITE_STRING( STRING(pev->classname) );
-			MESSAGE_END();
+		MESSAGE_BEGIN( MSG_ONE, gmsgItemPickup, NULL, pPlayer->pev );
+			WRITE_STRING( STRING(pev->classname) );
+		MESSAGE_END();
 
-			EMIT_SOUND_SUIT( pPlayer->edict(), "!HEV_A1" );	// Play the longjump sound UNDONE: Kelly? correct sound?
-			return TRUE;		
-		}
-		return FALSE;
+		EMIT_SOUND_SUIT( pPlayer->edict(), "!HEV_A1" );	// Play the longjump sound UNDONE: Kelly? correct sound?
+		return TRUE;
 	}
 };
 

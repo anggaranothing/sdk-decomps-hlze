@@ -117,6 +117,10 @@ SOURCE=.\ev_hldm.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\hlze_hud_exp.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\hl\hl_baseentity.cpp
 # End Source File
 # Begin Source File
@@ -290,6 +294,10 @@ SOURCE=.\tri.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\hlze_galluc.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\util.cpp
 # End Source File
 # Begin Source File
@@ -334,11 +342,19 @@ SOURCE=.\vgui_TeamFortressViewport.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\hlze_vgui_zepanel.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\vgui_teammenu.cpp
 # End Source File
 # Begin Source File
 
 SOURCE=.\view.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\hlze_hud_zemenu.cpp
 # End Source File
 # End Group
 # Begin Group "Header Files"
@@ -471,6 +487,10 @@ SOURCE=.\vgui_ScorePanel.h
 # Begin Source File
 
 SOURCE=.\vgui_ServerBrowser.h
+# End Source File
+# Begin Source File
+
+SOURCE=.\hlze_vgui_zepanel.h
 # End Source File
 # Begin Source File
 

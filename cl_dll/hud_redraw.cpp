@@ -20,6 +20,13 @@
 #include "cl_util.h"
 
 #include "vgui_TeamFortressViewport.h"
+#include "const.h"
+#include "com_model.h"
+#include "studio.h"
+#include "r_studioint.h"
+
+extern engine_studio_api_t IEngineStudio;
+void HUD_DrawGalluc_guess( int iUnused, float flStart, float flAmount, int iMode, int iFrame );
 
 #define MAX_LOGO_FRAMES 56
 
@@ -187,6 +194,51 @@ int CHud :: Redraw( float flTime, int intermission )
 		SPR_DrawAdditive( 0, mx, my, NULL );
 	}
 	*/
+
+	// Zombie Edition: hallucinations
+	int iMax = 1;
+
+	if ( m_iGalluc_guess )
+	{
+		if ( m_iGallucReset_guess )
+		{
+			m_flGallucStart_guess = gEngfuncs.GetClientTime() - 0.1;
+			m_iGallucReset_guess = 0;
+		}
+
+		if ( gEngfuncs.GetClientTime() >= m_flGallucNext_guess || m_iGallucReset_guess )
+		{
+			m_iGallucMode_guess = gEngfuncs.pfnRandomLong( 0, 2 );
+
+			switch ( m_iGallucMode_guess )
+			{
+			case 0:
+				iMax = 5;
+				break;
+			case 1:
+				iMax = 5;
+				break;
+			case 2:
+				iMax = 7;
+				break;
+			}
+
+			m_iGallucFrame_guess = gEngfuncs.pfnRandomLong( 1, iMax );
+			m_flGallucNext_guess = gEngfuncs.GetClientTime() + 0.1;
+		}
+
+		if ( IEngineStudio.IsHardware() )
+			HUD_DrawGalluc_guess( 0, m_flGallucStart_guess, m_flGallucAmount_guess, m_iGallucMode_guess, m_iGallucFrame_guess );
+		else
+			DrawHudString( XRES(10), YRES(350), XRES(600), "Swtich to OpenGL mode", 180, 180, 180 ); // sic
+
+		return 1;
+	}
+	else
+	{
+		m_flGallucNext_guess = gEngfuncs.GetClientTime();
+		m_iGallucReset_guess = 1;
+	}
 
 	return 1;
 }

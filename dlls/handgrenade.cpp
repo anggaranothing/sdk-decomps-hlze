@@ -20,6 +20,8 @@
 #include "nodes.h"
 #include "player.h"
 
+extern int gmsgWeapPickup;
+
 
 #define	HANDGRENADE_PRIMARY_VOLUME		450
 
@@ -69,8 +71,8 @@ int CHandGrenade::GetItemInfo(ItemInfo *p)
 	p->pszAmmo2 = NULL;
 	p->iMaxAmmo2 = -1;
 	p->iMaxClip = WEAPON_NOCLIP;
-	p->iSlot = 4;
-	p->iPosition = 0;
+	p->iSlot = 0;
+	p->iPosition = 4;
 	p->iId = m_iId = WEAPON_HANDGRENADE;
 	p->iWeight = HANDGRENADE_WEIGHT;
 	p->iFlags = ITEM_FLAG_LIMITINWORLD | ITEM_FLAG_EXHAUSTIBLE;
@@ -229,5 +231,15 @@ void CHandGrenade::WeaponIdle( void )
 }
 
 
-
-
+int CHandGrenade::AddToPlayer( CBasePlayer *pPlayer )
+{
+	// Zombie Edition: no weapons while wearing the crabsuit bit
+	if ( !(pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess)) && CBasePlayerWeapon::AddToPlayer( pPlayer ) )
+	{
+		MESSAGE_BEGIN( MSG_ONE, gmsgWeapPickup, NULL, pPlayer->pev );
+			WRITE_BYTE( m_iId );
+		MESSAGE_END();
+		return TRUE;
+	}
+	return FALSE;
+}

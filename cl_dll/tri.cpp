@@ -9,6 +9,7 @@
 #include "entity_state.h"
 #include "cl_entity.h"
 #include "triangleapi.h"
+#include <stdio.h>
 
 #define DLLEXPORT __declspec( dllexport )
 

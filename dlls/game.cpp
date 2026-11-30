@@ -17,6 +17,7 @@
 #include "util.h"
 #include "game.h"
 
+cvar_t	dev_light = {"dev_light","0"};
 cvar_t	displaysoundlist = {"displaysoundlist","0"};
 
 // multiplayer server rules
@@ -453,6 +454,7 @@ cvar_t	sk_player_leg3	= { "sk_player_leg3","1" };
 void GameDLLInit( void )
 {
 	// Register cvars here:
+	CVAR_REGISTER (&dev_light);
 
 	g_psv_gravity = CVAR_GET_POINTER( "sv_gravity" );
 	g_psv_aim = CVAR_GET_POINTER( "sv_aim" );

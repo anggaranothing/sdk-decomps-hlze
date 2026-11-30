@@ -27,6 +27,7 @@
 #include	"weapons.h"
 #include	"soundent.h"
 #include	"game.h"
+#include	"player.h"
 
 extern DLL_GLOBAL int  g_iSkillLevel;
 
@@ -81,6 +82,8 @@ public:
 	void RunAI( void );
 	void RunTask ( Task_t *pTask );
 	void DeathSound ( void );
+	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
+	int Unknown0b0_guess( void ) { return 1; }
 	void IdleSound ( void );
 	CUSTOM_SCHEDULES;
 
@@ -103,6 +106,11 @@ public:
 	int		m_iFrustration;
 
 	int		m_iShell;
+
+	int		m_iFood;
+	float	m_flNextCharge;
+	float	m_flSoundTime;
+	float	m_flAnimTime;
 };
 LINK_ENTITY_TO_CLASS( monster_human_assassin, CHAssassin );
 
@@ -121,6 +129,11 @@ TYPEDESCRIPTION	CHAssassin::m_SaveData[] =
 
 	DEFINE_FIELD( CHAssassin, m_iTargetRanderamt, FIELD_INTEGER ),
 	DEFINE_FIELD( CHAssassin, m_iFrustration, FIELD_INTEGER ),
+
+	DEFINE_FIELD( CHAssassin, m_flNextCharge, FIELD_TIME ),
+	DEFINE_FIELD( CHAssassin, m_iFood, FIELD_INTEGER ),
+	DEFINE_FIELD( CHAssassin, m_flSoundTime, FIELD_TIME ),
+	DEFINE_FIELD( CHAssassin, m_flAnimTime, FIELD_TIME ),
 };
 
 IMPLEMENT_SAVERESTORE( CHAssassin, CBaseMonster );
@@ -160,6 +173,84 @@ int CHAssassin :: ISoundMask ( void)
 int	CHAssassin :: Classify ( void )
 {
 	return	CLASS_HUMAN_MILITARY;
+}
+
+//=========================================================
+// Use - Zombie Edition: a player with claws feeds on the body
+//=========================================================
+void CHAssassin :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
+{
+	if ( !pActivator )
+	{
+		ALERT( at_console, "*ERROR. You are not activator" );
+		return;
+	}
+
+	if ( !pActivator->IsPlayer() )
+	{
+		ALERT( at_console, "*ERROR. You are not player" );
+		return;
+	}
+
+	if ( m_MonsterState != MONSTERSTATE_DEAD )
+	{
+		ALERT( at_console, "*ERROR. Monster is not dead" );
+		return;
+	}
+
+	CBasePlayer *pPlayer = (CBasePlayer *)pActivator;
+
+	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws_guess() )
+	{
+		if ( m_iFood <= 0 )
+		{
+			CGib::SpawnRandomGibs( pev, RANDOM_LONG( 1, 5 ), 1 );
+			UTIL_Remove( this );
+			return;
+		}
+
+		if ( m_flAnimTime <= gpGlobals->time )
+		{
+			MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, pActivator->pev );
+				WRITE_BYTE( 11 );
+				WRITE_BYTE( pPlayer->GetZombieClass_guess() );
+			MESSAGE_END();
+
+			m_flAnimTime = gpGlobals->time + 2;
+			m_flNextCharge = gpGlobals->time + 0.54;
+			m_flSoundTime = gpGlobals->time + 0.54;
+		}
+
+		if ( m_flSoundTime <= gpGlobals->time )
+		{
+			int iSound = RANDOM_LONG( 0, 2 );
+
+			if ( iSound == 0 )
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite1.wav", 1, ATTN_NORM );
+			else if ( iSound == 1 )
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite2.wav", 1, ATTN_NORM );
+			else
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite3.wav", 1, ATTN_NORM );
+
+
+			m_flSoundTime = gpGlobals->time + 1;
+		}
+
+		if ( m_flNextCharge < gpGlobals->time )
+		{
+			if ( pPlayer->GetUpgrade_guess( 1 ) )
+				pActivator->pev->armorvalue += 1;
+
+			pActivator->pev->armorvalue += 2;
+			pActivator->TakeHealth( 2, DMG_GENERIC );
+
+			if ( RANDOM_LONG( 0, 1 ) == 1 )
+				pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() + 1 );
+
+			m_iFood -= 2;
+			m_flNextCharge = gpGlobals->time + 0.333;
+		}
+	}
 }
 
 //=========================================================
@@ -297,8 +388,9 @@ void CHAssassin :: Spawn()
 	m_HackedGunPos		= Vector( 0, 24, 48 );
 
 	m_iTargetRanderamt	= 20;
-	pev->renderamt		= 20;
-	pev->rendermode		= kRenderTransTexture;
+
+	m_flNextCharge		= gpGlobals->time;
+	m_iFood				= 38;
 
 	MonsterInit();
 }
@@ -309,6 +401,10 @@ void CHAssassin :: Spawn()
 void CHAssassin :: Precache()
 {
 	PRECACHE_MODEL("models/hassassin.mdl");
+
+	PRECACHE_SOUND("bullchicken/bc_bite1.wav");
+	PRECACHE_SOUND("bullchicken/bc_bite2.wav");
+	PRECACHE_SOUND("bullchicken/bc_bite3.wav");
 
 	PRECACHE_SOUND("weapons/pl_gun1.wav");
 	PRECACHE_SOUND("weapons/pl_gun2.wav");
@@ -638,7 +734,7 @@ BOOL CHAssassin :: CheckMeleeAttack1 ( float flDot, float flDist )
 			return FALSE;
 		}
 
-		float flGravity = g_psv_gravity->value;
+		float flGravity = CVAR_GET_FLOAT( "sv_gravity" );
 
 		float time = sqrt( 160 / (0.5 * flGravity));
 		float speed = flGravity * time / 160;

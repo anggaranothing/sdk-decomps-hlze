@@ -809,6 +809,7 @@ void CTriggerHurt :: Spawn( void )
 {
 	InitTrigger();
 	SetTouch ( HurtTouch );
+	gpGlobals->force_retouch++;
 
 	if ( !FStringNull ( pev->targetname ) )
 	{
@@ -1113,6 +1114,9 @@ void CTriggerOnce::Spawn( void )
 
 
 
+#define SF_TRIGGER_HEADCRABONLY_guess	8
+#define SF_TRIGGER_NOHEADCRAB_guess		16
+
 void CBaseTrigger :: MultiTouch( CBaseEntity *pOther )
 {
 	entvars_t	*pevToucher;
@@ -1135,6 +1139,21 @@ void CBaseTrigger :: MultiTouch( CBaseEntity *pOther )
 		}
 #endif
 		
+		// Zombie Edition: headcrab-only and no-headcrab spawnflags
+		if ( pevToucher->flags & FL_CLIENT )
+		{
+			if ( pev->spawnflags & SF_TRIGGER_HEADCRABONLY_guess )
+			{
+				if ( !CBaseEntity::Instance( pevToucher )->IsHeadCrabNow )
+					return;
+			}
+			else if ( pev->spawnflags & SF_TRIGGER_NOHEADCRAB_guess )
+			{
+				if ( CBaseEntity::Instance( pevToucher )->IsHeadCrabNow )
+					return;
+			}
+		}
+
 		ActivateMultiTrigger( pOther );
 	}
 }

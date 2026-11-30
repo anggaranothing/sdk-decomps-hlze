@@ -54,7 +54,10 @@ int CHudTrain::Draw(float fTime)
 	{
 		int r, g, b, x, y;
 
-		UnpackRGB(r,g,b, RGB_YELLOWISH);
+		if ( !(gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT_guess))) )
+			UnpackRGB(r,g,b, RGB_YELLOWISH);
+		else
+			UnpackRGB(r,g,b, RGB_CRABSUIT_guess);
 		SPR_Set(m_hSprite, r, g, b );
 
 		// This should show up to the right and part way up the armor number

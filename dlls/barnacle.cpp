@@ -75,7 +75,7 @@ IMPLEMENT_SAVERESTORE( CBarnacle, CBaseMonster );
 //=========================================================
 int	CBarnacle :: Classify ( void )
 {
-	return	CLASS_ALIEN_MONSTER;
+	return	CLASS_BARNACLE;
 }
 
 //=========================================================
@@ -334,6 +334,9 @@ void CBarnacle :: Killed( entvars_t *pevAttacker, int iGib )
 			pVictim->BarnacleVictimReleased();
 		}
 	}
+
+	// Zombie Edition: a dead barnacle drops the barnacle gun
+	CBaseEntity::Create( "weapon_barnaclegun", pev->origin, pev->angles, ENT(pev) );
 
 //	CGib::SpawnRandomGibs( pev, 4, 1 );
 

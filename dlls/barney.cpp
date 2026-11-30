@@ -21,12 +21,14 @@
 #include	"util.h"
 #include	"cbase.h"
 #include	"monsters.h"
+#include	"animation.h"
 #include	"talkmonster.h"
 #include	"schedule.h"
 #include	"defaultai.h"
 #include	"scripted.h"
 #include	"weapons.h"
 #include	"soundent.h"
+#include	"player.h"
 
 //=========================================================
 // Monster's Anim Events Go Here
@@ -35,10 +37,23 @@
 #define		BARNEY_AE_DRAW		( 2 )
 #define		BARNEY_AE_SHOOT		( 3 )
 #define		BARNEY_AE_HOLSTER	( 4 )
+#define		BARNEY_AE_RELOAD	( 5 )	// Zombie Edition
+#define		BARNEY_AE_KICK		( 6 )	// Zombie Edition
 
 #define	BARNEY_BODY_GUNHOLSTERED	0
 #define	BARNEY_BODY_GUNDRAWN		1
 #define BARNEY_BODY_GUNGONE			2
+
+// Zombie Edition: schedules
+enum
+{
+	SCHED_BARNEY_COVER_AND_RELOAD = LAST_COMMON_SCHEDULE + 1,
+};
+
+// Zombie Edition: pev->weapons
+#define	BARNEY_WEAPON_BERETTA		1
+#define	BARNEY_WEAPON_M16			2
+#define	BARNEY_WEAPON_SPAS12		3
 
 class CBarney : public CTalkMonster
 {
@@ -48,13 +63,29 @@ public:
 	void SetYawSpeed( void );
 	int  ISoundMask( void );
 	void BarneyFirePistol( void );
+	// Zombie Edition: weapons picked up from the ground
+	void SetActivity ( Activity NewActivity );
+	void CheckAmmo ( void );
+	void DropGun_guess( void );
+	BOOL CheckMeleeAttack1 ( float flDot, float flDist );
+	void Reload_guess( void );
+	CBaseEntity *Kick( void );
+	void FindWeapon_guess( void );
+	void MoveToWeapon_guess( Vector vecWeapon );
+	void PickupWeapon_guess( void );
+	void PickupAmmo_guess( void );
+	BOOL CheckShot_guess( void );
+	void Shoot( void );
+	void Shotgun( void );
 	void AlertSound( void );
 	int  Classify ( void );
 	void HandleAnimEvent( MonsterEvent_t *pEvent );
 	
 	void RunTask( Task_t *pTask );
 	void StartTask( Task_t *pTask );
-	virtual int	ObjectCaps( void ) { return CTalkMonster :: ObjectCaps() | FCAP_IMPULSE_USE; }
+	virtual int	ObjectCaps( void ) { return CTalkMonster :: ObjectCaps() | FCAP_CONTINUOUS_USE; }
+	virtual int	IsBarney_guess( void ) { return 1; }
+	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	int TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker, float flDamage, int bitsDamageType);
 	BOOL CheckRangeAttack1 ( float flDot, float flDist );
 	
@@ -83,7 +114,18 @@ public:
 	BOOL	m_lastAttackCheck;
 
 	// UNDONE: What is this for?  It isn't used?
+	// Zombie Edition: feeding on the body
+	int		m_iFood;
+	float	m_flNextCharge;
+	float	m_flSoundTime;
+	float	m_flAnimTime;
 	float	m_flPlayerDamage;// how much pain has the player inflicted on me?
+	int		m_cClipSize;
+	int		ClipNum;
+	int		m_iUnknown364_guess;	// set while walking to a weapon
+	int		m_iBrassShell;
+	int		m_iShotgunShell;
+	int		m_iUnknown370_guess;	// Zombie Edition: unknown, gives retail's class size
 
 	CUSTOM_SCHEDULES;
 };
@@ -97,9 +139,93 @@ TYPEDESCRIPTION	CBarney::m_SaveData[] =
 	DEFINE_FIELD( CBarney, m_checkAttackTime, FIELD_TIME ),
 	DEFINE_FIELD( CBarney, m_lastAttackCheck, FIELD_BOOLEAN ),
 	DEFINE_FIELD( CBarney, m_flPlayerDamage, FIELD_FLOAT ),
+	DEFINE_FIELD( CBarney, m_flNextCharge, FIELD_TIME ),
+	DEFINE_FIELD( CBarney, m_iFood, FIELD_INTEGER ),
+	DEFINE_FIELD( CBarney, m_flSoundTime, FIELD_TIME ),
+	DEFINE_FIELD( CBarney, m_flAnimTime, FIELD_TIME ),
+	DEFINE_FIELD( CBarney, m_cClipSize, FIELD_INTEGER ),
+	DEFINE_FIELD( CBarney, ClipNum, FIELD_INTEGER ),
 };
 
 IMPLEMENT_SAVERESTORE( CBarney, CTalkMonster );
+
+//=========================================================
+// Use - Zombie Edition: a player with claws feeds on the body
+//=========================================================
+void CBarney :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
+{
+	if ( !pActivator )
+	{
+		ALERT( at_console, "*ERROR. You are not activator" );
+		return;
+	}
+
+	if ( !pActivator->IsPlayer() )
+	{
+		ALERT( at_console, "*ERROR. You are not player" );
+		return;
+	}
+
+	if ( m_MonsterState != MONSTERSTATE_DEAD )
+	{
+		ALERT( at_console, "*ERROR. Monster is not dead" );
+		return;
+	}
+
+	CBasePlayer *pPlayer = (CBasePlayer *)pActivator;
+
+	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws_guess() )
+	{
+		if ( m_iFood <= 0 )
+		{
+			CGib::SpawnRandomGibs( pev, RANDOM_LONG( 1, 5 ), 1 );
+			UTIL_Remove( this );
+			return;
+		}
+
+		if ( m_flAnimTime <= gpGlobals->time )
+		{
+			MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, pActivator->pev );
+				WRITE_BYTE( 11 );
+				WRITE_BYTE( pPlayer->GetZombieClass_guess() );
+			MESSAGE_END();
+
+			m_flAnimTime = gpGlobals->time + 2;
+			m_flNextCharge = gpGlobals->time + 0.54;
+			m_flSoundTime = gpGlobals->time + 0.54;
+		}
+
+		if ( m_flSoundTime <= gpGlobals->time )
+		{
+			int iSound = RANDOM_LONG( 0, 2 );
+
+			if ( iSound == 0 )
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite1.wav", 1, ATTN_NORM );
+			else if ( iSound == 1 )
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite2.wav", 1, ATTN_NORM );
+			else
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite3.wav", 1, ATTN_NORM );
+
+
+			m_flSoundTime = gpGlobals->time + 1;
+		}
+
+		if ( m_flNextCharge < gpGlobals->time )
+		{
+			if ( pPlayer->GetUpgrade_guess( 1 ) )
+				pActivator->pev->armorvalue += 1;
+
+			pActivator->pev->armorvalue += 2;
+			pActivator->TakeHealth( 2, DMG_GENERIC );
+
+			if ( RANDOM_LONG( 0, 1 ) == 1 )
+				pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() + 1 );
+
+			m_iFood -= 2;
+			m_flNextCharge = gpGlobals->time + 0.333;
+		}
+	}
+}
 
 //=========================================================
 // AI Schedules Specific to this monster
@@ -204,16 +330,473 @@ Schedule_t	slIdleBaStand[] =
 	},
 };
 
+//=========================================================
+// Zombie Edition: take cover and reload
+//=========================================================
+Task_t	tlBarneyHideReload[] =
+{
+	{ TASK_STOP_MOVING,				(float)0					},
+	{ TASK_SET_FAIL_SCHEDULE,		(float)SCHED_RELOAD			},
+	{ TASK_FIND_COVER_FROM_ENEMY,	(float)0					},
+	{ TASK_RUN_PATH,				(float)0					},
+	{ TASK_WAIT_FOR_MOVEMENT,		(float)0					},
+	{ TASK_REMEMBER,				(float)bits_MEMORY_INCOVER	},
+	{ TASK_FACE_ENEMY,				(float)0					},
+	{ TASK_PLAY_SEQUENCE,			(float)ACT_RELOAD			},
+};
+
+Schedule_t slBarneyHideReload[] =
+{
+	{
+		tlBarneyHideReload,
+		ARRAYSIZE ( tlBarneyHideReload ),
+		bits_COND_HEAVY_DAMAGE	|
+		bits_COND_HEAR_SOUND,
+
+		bits_SOUND_DANGER,
+		"BarneyHideReload"
+	}
+};
+
 DEFINE_CUSTOM_SCHEDULES( CBarney )
 {
 	slBaFollow,
 	slBarneyEnemyDraw,
 	slBaFaceTarget,
 	slIdleBaStand,
+	slBarneyHideReload,
 };
 
 
 IMPLEMENT_CUSTOM_SCHEDULES( CBarney, CTalkMonster );
+
+//=========================================================
+// Zombie Edition: SetActivity - picks the sequence for the
+// weapon in hand
+//=========================================================
+void CBarney :: SetActivity ( Activity NewActivity )
+{
+	int	iSequence = ACTIVITY_NOT_AVAILABLE;
+	void *pmodel = GET_MODEL_PTR( ENT(pev) );
+
+	switch ( NewActivity)
+	{
+	case ACT_RANGE_ATTACK1:
+		if ( pev->weapons == BARNEY_WEAPON_M16 )
+		{
+			iSequence = LookupSequence( "m16_shoot" );
+		}
+		else if ( pev->weapons == BARNEY_WEAPON_SPAS12 )
+		{
+			iSequence = LookupSequence( "spas12_shoot" );
+		}
+		else
+		{
+			iSequence = LookupActivity( NewActivity );
+		}
+		break;
+	case ACT_MELEE_ATTACK1:
+		if ( (m_hEnemy != NULL && m_hEnemy->IsPlayer() && m_hEnemy->pev->view_ofs[2] == 1) ||
+			(!m_hEnemy->IsPlayer() && m_hEnemy->pev->view_ofs[2] <= 40) )
+		{
+			iSequence = LookupSequence( "headcrab_facepunch" );
+		}
+		else if ( GetBodygroup( 1 ) == BARNEY_BODY_GUNGONE )
+		{
+			iSequence = LookupSequence( "fist_melee" );
+		}
+		else if ( pev->weapons != BARNEY_WEAPON_M16 && pev->weapons != BARNEY_WEAPON_SPAS12 )
+		{
+			if ( pev->weapons == BARNEY_WEAPON_BERETTA )
+				iSequence = LookupSequence( "beretta_melee" );
+		}
+		else
+		{
+			iSequence = LookupSequence( "m16_shotgun_melee" );
+		}
+		break;
+	case ACT_IDLE:
+		if ( pev->weapons == BARNEY_WEAPON_M16 )
+		{
+			iSequence = LookupSequence( "m16_idle" );
+		}
+		else if ( pev->weapons == BARNEY_WEAPON_SPAS12 )
+		{
+			iSequence = LookupSequence( "spas12_idle" );
+		}
+		else if ( m_MonsterState == MONSTERSTATE_COMBAT && pev->weapons == BARNEY_WEAPON_BERETTA )
+		{
+			iSequence = LookupSequence( "beretta_idle" );
+		}
+		else
+		{
+			iSequence = LookupActivity( ACT_IDLE );
+		}
+
+		if ( m_iUnknown364_guess )
+		{
+			// arrived at the weapon
+			m_iUnknown364_guess = 0;
+			PickupWeapon_guess();
+		}
+		break;
+	case ACT_RELOAD:
+		if ( ClipNum == 0 )
+		{
+			Reload_guess();
+		}
+		else if ( pev->weapons == BARNEY_WEAPON_BERETTA )
+		{
+			iSequence = LookupActivity( NewActivity );
+		}
+		else if ( pev->weapons == BARNEY_WEAPON_M16 )
+		{
+			iSequence = LookupSequence( "m16_reload" );
+		}
+		else
+		{
+			iSequence = LookupSequence( "spas12_reload" );
+		}
+		break;
+	case ACT_SIGNAL3:
+		iSequence = LookupActivity( ACT_IDLE );
+		break;
+	case ACT_WALK:
+		if ( pev->weapons == BARNEY_WEAPON_M16 )
+		{
+			iSequence = LookupSequence( "m16_walk" );
+		}
+		else if ( pev->weapons == BARNEY_WEAPON_SPAS12 )
+		{
+			iSequence = LookupSequence( "spas12_walk" );
+		}
+		else if ( m_MonsterState == MONSTERSTATE_COMBAT && pev->weapons == BARNEY_WEAPON_BERETTA )
+		{
+			iSequence = LookupSequence( "beretta_walk" );
+		}
+		else
+		{
+			iSequence = LookupActivity( ACT_IDLE );
+		}
+		// no break in the retail code
+	case ACT_RUN:
+		if ( pev->weapons == BARNEY_WEAPON_M16 )
+		{
+			iSequence = LookupSequence( "m16_run" );
+		}
+		else if ( pev->weapons == BARNEY_WEAPON_SPAS12 )
+		{
+			iSequence = LookupSequence( "spas12_run" );
+		}
+		else if ( m_MonsterState == MONSTERSTATE_COMBAT && pev->weapons == BARNEY_WEAPON_BERETTA )
+		{
+			iSequence = LookupSequence( "beretta_run" );
+		}
+		else
+		{
+			iSequence = LookupActivity( ACT_IDLE );
+		}
+		// no break in the retail code
+	default:
+		iSequence = LookupActivity( NewActivity );
+		break;
+	}
+
+	m_Activity = NewActivity; // Go ahead and set this so it doesn't keep trying when the anim is not present
+
+	// Set to the desired anim, or default anim if the desired is not present
+	if ( iSequence > ACTIVITY_NOT_AVAILABLE )
+	{
+		if ( pev->sequence != iSequence || !m_fSequenceLoops )
+		{
+			pev->frame = 0;
+		}
+
+		pev->sequence		= iSequence;	// Set to the reset anim (if it's there)
+		ResetSequenceInfo( );
+		SetYawSpeed();
+	}
+	else
+	{
+		// Not available try to get default anim
+		ALERT ( at_console, "%s has no sequence for act:%d\n", STRING(pev->classname), NewActivity );
+		pev->sequence		= 0;	// Set to the reset anim (if it's there)
+	}
+}
+
+//=========================================================
+// Zombie Edition: weapon handling
+//=========================================================
+void CBarney :: Reload_guess( void )
+{
+	m_cAmmoLoaded = m_cClipSize;
+	ClipNum--;
+	ClearConditions( bits_COND_NO_AMMO_LOADED );
+}
+
+CBaseEntity *CBarney :: Kick( void )
+{
+	TraceResult tr;
+
+	UTIL_MakeVectors( pev->angles );
+	Vector vecStart = pev->origin;
+	vecStart.z += pev->size.z * 0.5;
+	Vector vecEnd = vecStart + (gpGlobals->v_forward * 64);
+
+	UTIL_TraceHull( vecStart, vecEnd, dont_ignore_monsters, head_hull, ENT(pev), &tr );
+
+	if ( tr.pHit )
+	{
+		CBaseEntity *pEntity = CBaseEntity::Instance( tr.pHit );
+
+		if ( pEntity->IsPlayer() || pEntity->Unknown0b4_guess() )
+		{
+			if ( pEntity->IsPlayer() && !pEntity->IsHeadCrabNow )
+				return pEntity;
+
+			UTIL_MakeVectors( pev->angles );
+			pEntity->pev->punchangle.x = 15;
+			pEntity->pev->velocity = pEntity->pev->velocity + gpGlobals->v_forward * 400 + gpGlobals->v_up * 200;
+		}
+		return pEntity;
+	}
+
+	return NULL;
+}
+
+void CBarney :: CheckAmmo ( void )
+{
+	if ( m_cAmmoLoaded <= 0 )
+	{
+		SetConditions(bits_COND_NO_AMMO_LOADED);
+	}
+}
+
+void CBarney :: DropGun_guess( void )
+{
+	if ( ClipNum == -1 )
+	{
+		Vector	vecGunPos;
+		Vector	vecGunAngles;
+
+		GetAttachment( 0, vecGunPos, vecGunAngles );
+		SetBodygroup( 1, BARNEY_BODY_GUNGONE );
+
+		if ( pev->weapons == BARNEY_WEAPON_SPAS12 )
+		{
+			DropItem( "misc_shotgun_empty", vecGunPos, vecGunAngles );
+		}
+		else if ( pev->weapons == BARNEY_WEAPON_M16 )
+		{
+			DropItem( "misc_mp5_empty", vecGunPos, vecGunAngles );
+		}
+		else
+		{
+			DropItem( "misc_9mmhandgun_empty", vecGunPos, vecGunAngles );
+		}
+
+		pev->weapons = 0;
+		GetAttachment( 0, vecGunPos, vecGunAngles );
+		FindWeapon_guess();
+		ClipNum = -2;
+	}
+}
+
+void CBarney :: FindWeapon_guess( void )
+{
+	CBaseEntity *pList[100];
+	Vector delta( 1024, 1024, 1024 );
+
+	int count = UTIL_EntitiesInBox( pList, 100, pev->origin - delta, pev->origin + delta, FL_ONGROUND );
+
+	for ( int i = 0; i < count; i++ )
+	{
+		CBaseEntity *pEntity = pList[i];
+
+		if ( pEntity )
+		{
+			if ( FClassnameIs( pEntity->pev, "weapon_9mmAR" ) || FClassnameIs( pEntity->pev, "weapon_shotgun" ) || FClassnameIs( pEntity->pev, "weapon_9mmhandgun" ) )
+			{
+				Vector vecDir = pEntity->pev->origin - pev->origin;
+				vecDir = vecDir.Normalize();
+				Vector vecDest = pEntity->pev->origin - vecDir * 72;
+
+				if ( pev->origin.z - vecDest.z < pev->size.z - 10 )
+				{
+					vecDest.z = pev->origin.z;
+
+					if ( BuildRoute( vecDest, bits_MF_TO_LOCATION, NULL ) )
+					{
+						Vector vecWeapon;
+						vecWeapon = vecDest;
+						m_hWeapon_guess = pEntity;
+						MoveToWeapon_guess( vecWeapon );
+						return;
+					}
+				}
+				else
+				{
+					ALERT( at_console, "%s is too high or too low\n", STRING(pEntity->pev->classname) );
+					return;
+				}
+			}
+		}
+	}
+
+	GetScheduleOfType( 21 );
+}
+
+void CBarney :: MoveToWeapon_guess( Vector vecWeapon )
+{
+	ALERT( at_console, "Moving to weapon...\n" );
+
+	if ( vecWeapon )
+	{
+		MoveToLocation( ACT_RUN, 0, vecWeapon );
+		m_iUnknown364_guess = 1;
+	}
+	else
+	{
+		ALERT( at_console, "Barney says - there is no avaible weapons.\n" );
+	}
+}
+
+void CBarney :: PickupWeapon_guess( void )
+{
+	if ( m_hWeapon_guess != NULL )
+	{
+		Vector vecTarget = m_hWeapon_guess->pev->origin;
+		Vector vecSrc = pev->origin;
+
+		if ( (vecTarget - vecSrc).Length() <= 6 )
+		{
+			CBaseEntity *pWeapon = m_hWeapon_guess;
+
+			if ( FClassnameIs( pWeapon->pev, "weapon_9mmAR" ) )
+			{
+				pev->weapons = BARNEY_WEAPON_M16;
+				SetBodygroup( 1, 3 );
+				m_cClipSize = 30;
+			}
+			else if ( FClassnameIs( pWeapon->pev, "weapon_9mmhandgun" ) )
+			{
+				pev->weapons = BARNEY_WEAPON_BERETTA;
+				SetBodygroup( 1, BARNEY_BODY_GUNDRAWN );
+				m_cClipSize = 17;
+			}
+			else if ( FClassnameIs( pWeapon->pev, "weapon_shotgun" ) )
+			{
+				pev->weapons = BARNEY_WEAPON_SPAS12;
+				SetBodygroup( 1, 4 );
+				m_cClipSize = 8;
+			}
+
+			m_cAmmoLoaded = m_cClipSize;
+			ClipNum = 0;
+			UTIL_Remove( pWeapon );
+			PickupAmmo_guess();
+			GetScheduleOfType( 15 );
+		}
+	}
+}
+
+void CBarney :: PickupAmmo_guess( void )
+{
+	CBaseEntity *pList[100];
+	Vector delta( 64, 64, 64 );
+
+	int count = UTIL_EntitiesInBox( pList, 100, pev->origin - delta, pev->origin + delta, FL_ONGROUND );
+
+	for ( int i = 0; i < count; i++ )
+	{
+		CBaseEntity *pEntity = pList[i];
+
+		if ( pEntity )
+		{
+			if ( pev->weapons == BARNEY_WEAPON_SPAS12 )
+			{
+				if ( !FClassnameIs( pEntity->pev, "ammo_buckshot" ) )
+					continue;
+			}
+			else if ( pev->weapons == BARNEY_WEAPON_M16 )
+			{
+				if ( !FClassnameIs( pEntity->pev, "ammo_9mmbox" ) || !FClassnameIs( pEntity->pev, "ammo_mp5clip" ) )
+					continue;
+			}
+			else if ( pev->weapons == BARNEY_WEAPON_BERETTA )
+			{
+				if ( !FClassnameIs( pEntity->pev, "ammo_9mmbox" ) || !FClassnameIs( pEntity->pev, "ammo_9mmclip" ) )
+					continue;
+			}
+
+			ClipNum++;
+			UTIL_Remove( pEntity );
+		}
+	}
+}
+
+BOOL CBarney :: CheckMeleeAttack1 ( float flDot, float flDist )
+{
+	CBaseMonster *pEnemy;
+
+	if ( m_hEnemy != NULL )
+	{
+		pEnemy = m_hEnemy->MyMonsterPointer();
+
+		if ( !pEnemy )
+		{
+			return FALSE;
+		}
+	}
+
+	if ( flDist <= 64 && flDot >= 0.7	&&
+		 pEnemy->Classify() != CLASS_ALIEN_BIOWEAPON &&
+		 pEnemy->Classify() != CLASS_PLAYER_BIOWEAPON )
+	{
+		return TRUE;
+	}
+	return FALSE;
+}
+
+// not called anywhere in the retail DLL
+BOOL CBarney :: CheckShot_guess( void )
+{
+	TraceResult tr;
+
+	Vector shootOrigin = pev->origin + Vector( 0, 0, 55 );
+	CBaseEntity *pEnemy = m_hEnemy;
+	Vector shootTarget = ( (pEnemy->BodyTarget( shootOrigin ) - pEnemy->pev->origin) + m_vecEnemyLKP );
+	UTIL_TraceLine( shootOrigin, shootTarget, dont_ignore_monsters, ENT(pev), &tr );
+	m_checkAttackTime = gpGlobals->time + 1;
+	if ( tr.flFraction != 1.0 && (tr.pHit == NULL || CBaseEntity::Instance(tr.pHit) == m_hEnemy) )
+		return TRUE;
+	return FALSE;
+}
+
+void CBarney :: Shoot ( void )
+{
+	if (m_hEnemy == NULL)
+	{
+		return;
+	}
+
+	Vector vecShootOrigin, vecShootAngles;
+	GetAttachment( 2, vecShootOrigin, vecShootAngles );
+	Vector vecShootDir = ShootAtEnemy( vecShootOrigin );
+
+	UTIL_MakeVectors ( pev->angles );
+
+	Vector	vecShellVelocity = gpGlobals->v_right * RANDOM_FLOAT(40,90) + gpGlobals->v_up * RANDOM_FLOAT(75,200) + gpGlobals->v_forward * RANDOM_FLOAT(-40, 40);
+	EjectBrass ( vecShootOrigin - vecShootDir * 24, vecShellVelocity, pev->angles.y, m_iBrassShell, TE_BOUNCE_SHELL);
+	FireBullets(1, vecShootOrigin, vecShootDir, VECTOR_CONE_15DEGREES, 2048, BULLET_MONSTER_MP5 );
+
+	pev->effects |= EF_MUZZLEFLASH;
+
+	m_cAmmoLoaded--;// take away a bullet!
+
+	Vector angDir = UTIL_VecToAngles( ShootAtEnemy( vecShootOrigin ) );
+	SetBlending( 0, -angDir.x );
+}
 
 void CBarney :: StartTask( Task_t *pTask )
 {
@@ -313,7 +896,7 @@ void CBarney :: SetYawSpeed ( void )
 //=========================================================
 BOOL CBarney :: CheckRangeAttack1 ( float flDot, float flDist )
 {
-	if ( flDist <= 1024 && flDot >= 0.5 )
+	if ( ClipNum >= 0 && flDist <= 1024 && flDot >= 0.5 && flDist >= 64 )
 	{
 		if ( gpGlobals->time > m_checkAttackTime )
 		{
@@ -352,7 +935,7 @@ void CBarney :: BarneyFirePistol ( void )
 	SetBlending( 0, angDir.x );
 	pev->effects = EF_MUZZLEFLASH;
 
-	FireBullets(1, vecShootOrigin, vecShootDir, VECTOR_CONE_2DEGREES, 1024, BULLET_MONSTER_9MM );
+	FireBullets(1, vecShootOrigin, vecShootDir, VECTOR_CONE_9DEGREES, 1024, BULLET_MONSTER_9MM );
 	
 	int pitchShift = RANDOM_LONG( 0, 20 );
 	
@@ -369,6 +952,30 @@ void CBarney :: BarneyFirePistol ( void )
 	m_cAmmoLoaded--;// take away a bullet!
 }
 		
+void CBarney :: Shotgun ( void )
+{
+	if (m_hEnemy == NULL)
+	{
+		return;
+	}
+
+	Vector vecShootOrigin = pev->origin + Vector( 0, 0, 55 );
+	Vector vecShootDir = ShootAtEnemy( vecShootOrigin );
+
+	UTIL_MakeVectors ( pev->angles );
+
+	Vector	vecShellVelocity = gpGlobals->v_right * RANDOM_FLOAT(40,90) + gpGlobals->v_up * RANDOM_FLOAT(75,200) + gpGlobals->v_forward * RANDOM_FLOAT(-40, 40);
+	EjectBrass ( vecShootOrigin - vecShootDir * 24, vecShellVelocity, pev->angles.y, m_iShotgunShell, TE_BOUNCE_SHOTSHELL);
+	FireBullets(gSkillData.hgruntShotgunPellets, vecShootOrigin, vecShootDir, VECTOR_CONE_15DEGREES, 2048, BULLET_PLAYER_BUCKSHOT, 0 );
+
+	pev->effects |= EF_MUZZLEFLASH;
+
+	m_cAmmoLoaded--;// take away a bullet!
+
+	Vector angDir = UTIL_VecToAngles( vecShootDir );
+	SetBlending( 0, -angDir.x );
+}
+
 //=========================================================
 // HandleAnimEvent - catches the monster-specific messages
 // that occur when tagged animation frames are played.
@@ -380,20 +987,63 @@ void CBarney :: HandleAnimEvent( MonsterEvent_t *pEvent )
 	switch( pEvent->event )
 	{
 	case BARNEY_AE_SHOOT:
-		BarneyFirePistol();
+		if ( pev->weapons == BARNEY_WEAPON_BERETTA )
+		{
+			BarneyFirePistol();
+		}
+		else if ( pev->weapons == BARNEY_WEAPON_M16 )
+		{
+			Shoot();
+
+			if ( RANDOM_LONG(0,1) )
+			{
+				EMIT_SOUND( ENT(pev), CHAN_WEAPON, "hgrunt/gr_mgun1.wav", 1, ATTN_NORM );
+			}
+			else
+			{
+				EMIT_SOUND( ENT(pev), CHAN_WEAPON, "hgrunt/gr_mgun2.wav", 1, ATTN_NORM );
+			}
+		}
+		else if ( pev->weapons == BARNEY_WEAPON_SPAS12 )
+		{
+			Shotgun();
+			EMIT_SOUND( ENT(pev), CHAN_WEAPON, "weapons/sbarrel1.wav", 1, ATTN_NORM );
+		}
+		else
+		{
+			ALERT( at_console, "...wtf? No weapon and firing!\n" );
+		}
 		break;
 
 	case BARNEY_AE_DRAW:
 		// barney's bodygroup switches here so he can pull gun from holster
-		pev->body = BARNEY_BODY_GUNDRAWN;
+		ALERT( at_console, "Draw gun\n" );
+		SetBodygroup( 1, BARNEY_BODY_GUNDRAWN );
 		m_fGunDrawn = TRUE;
 		break;
 
 	case BARNEY_AE_HOLSTER:
 		// change bodygroup to replace gun in holster
-		pev->body = BARNEY_BODY_GUNHOLSTERED;
+		ALERT( at_console, "Holster gun\n" );
+		SetBodygroup( 1, BARNEY_BODY_GUNHOLSTERED );
 		m_fGunDrawn = FALSE;
 		break;
+
+	case BARNEY_AE_RELOAD:
+		EMIT_SOUND( ENT(pev), CHAN_WEAPON, "hgrunt/gr_reload1.wav", 1, ATTN_NORM );
+		Reload_guess();
+		break;
+
+	case BARNEY_AE_KICK:
+	{
+		CBaseEntity *pHurt = Kick();
+
+		if ( pHurt )
+		{
+			pHurt->TakeDamage( pev, pev, gSkillData.hgruntDmgKick - 1, DMG_CLUB );
+		}
+	}
+	break;
 
 	default:
 		CTalkMonster::HandleAnimEvent( pEvent );
@@ -415,6 +1065,7 @@ void CBarney :: Spawn()
 	m_bloodColor		= BLOOD_COLOR_RED;
 	pev->health			= gSkillData.barneyHealth;
 	pev->view_ofs		= Vector ( 0, 0, 50 );// position of the eyes relative to monster's origin.
+	// Zombie Edition
 	m_flFieldOfView		= VIEW_FIELD_WIDE; // NOTE: we need a wide field of view so npc will notice player and say hello
 	m_MonsterState		= MONSTERSTATE_NONE;
 
@@ -423,8 +1074,47 @@ void CBarney :: Spawn()
 
 	m_afCapability		= bits_CAP_HEAR | bits_CAP_TURN_HEAD | bits_CAP_DOORS_GROUP;
 
+	m_flNextCharge = gpGlobals->time;
+	m_iFood = 24;
+
+	// helmet
+	if ( pev->skin == -1 )
+	{
+		SetBodygroup( 2, 0 );
+
+		if ( RANDOM_LONG( 0, 2 ) == 2 )
+			SetBodygroup( 2, 1 );
+	}
+	else if ( pev->skin == 1 )
+	{
+		SetBodygroup( 2, 1 );
+	}
+	else
+	{
+		SetBodygroup( 2, 0 );
+	}
+
+	if ( pev->weapons == -1 )
+	{
+		pev->weapons = BARNEY_WEAPON_BERETTA;
+		m_cClipSize = 17;
+	}
+	else if ( pev->weapons == BARNEY_WEAPON_M16 )
+	{
+		SetBodygroup( 1, 3 );
+		m_cClipSize = 30;
+	}
+	else if ( pev->weapons == BARNEY_WEAPON_SPAS12 )
+	{
+		SetBodygroup( 1, 4 );
+		m_cClipSize = 8;
+	}
+
+	ClipNum = RANDOM_LONG( 1, 3 );
+	m_cAmmoLoaded = m_cClipSize;
+	m_iUnknown370_guess = 1;
+
 	MonsterInit();
-	SetUse( FollowerUse );
 }
 
 //=========================================================
@@ -432,7 +1122,12 @@ void CBarney :: Spawn()
 //=========================================================
 void CBarney :: Precache()
 {
+	PRECACHE_SOUND( "bullchicken/bc_bite1.wav" );
+	PRECACHE_SOUND( "bullchicken/bc_bite2.wav" );
+	PRECACHE_SOUND( "bullchicken/bc_bite3.wav" );
+
 	PRECACHE_MODEL("models/barney.mdl");
+	PRECACHE_MODEL("models/barney_helmet.mdl");
 
 	PRECACHE_SOUND("barney/ba_attack1.wav" );
 	PRECACHE_SOUND("barney/ba_attack2.wav" );
@@ -444,6 +1139,14 @@ void CBarney :: Precache()
 	PRECACHE_SOUND("barney/ba_die1.wav");
 	PRECACHE_SOUND("barney/ba_die2.wav");
 	PRECACHE_SOUND("barney/ba_die3.wav");
+
+	PRECACHE_SOUND("hgrunt/gr_reload1.wav");
+	PRECACHE_SOUND("hgrunt/gr_mgun1.wav");
+	PRECACHE_SOUND("hgrunt/gr_mgun2.wav");
+	PRECACHE_SOUND("weapons/sbarrel1.wav");
+
+	m_iBrassShell = PRECACHE_MODEL("models/shell.mdl");
+	m_iShotgunShell = PRECACHE_MODEL("models/shotgunshell.mdl");
 	
 	// every new barney must call this, otherwise
 	// when a level is loaded, nobody will talk (time is reset to 0)
@@ -583,25 +1286,29 @@ void CBarney::TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecDir
 {
 	switch( ptr->iHitgroup)
 	{
-	case HITGROUP_CHEST:
-	case HITGROUP_STOMACH:
-		if (bitsDamageType & (DMG_BULLET | DMG_SLASH | DMG_BLAST))
-		{
-			flDamage = flDamage / 2;
-		}
-		break;
 	case 10:
 		if (bitsDamageType & (DMG_BULLET | DMG_SLASH | DMG_CLUB))
 		{
-			flDamage -= 20;
-			if (flDamage <= 0)
-			{
-				UTIL_Ricochet( ptr->vecEndPos, 1.0 );
-				flDamage = 0.01;
-			}
+			// Zombie Edition: upgrade 5 gets through the armor
+			if ( !(pevAttacker->flags & FL_CLIENT) || !((CBasePlayer *)CBaseEntity::Instance( pevAttacker ))->GetUpgrade_guess( 5 ) )
+				flDamage -= 20;
+		}
+		if (flDamage <= 0)
+		{
+			UTIL_Ricochet( ptr->vecEndPos, 1.0 );
+			flDamage = 0.01;
 		}
 		// always a head shot
 		ptr->iHitgroup = HITGROUP_HEAD;
+		break;
+	case HITGROUP_CHEST:
+	case HITGROUP_STOMACH:
+		if (bitsDamageType & (DMG_BULLET | DMG_SLASH | DMG_CLUB | DMG_BLAST))
+		{
+			if ( !(pevAttacker->flags & FL_CLIENT) || !((CBasePlayer *)CBaseEntity::Instance( pevAttacker ))->GetUpgrade_guess( 5 ) )
+				flDamage = flDamage / 2;
+		}
+		ptr->iHitgroup = HITGROUP_CHEST;
 		break;
 	}
 
@@ -611,19 +1318,29 @@ void CBarney::TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecDir
 
 void CBarney::Killed( entvars_t *pevAttacker, int iGib )
 {
-	if ( pev->body < BARNEY_BODY_GUNGONE )
+	if ( GetBodygroup( 1 ) != BARNEY_BODY_GUNGONE )
 	{// drop the gun!
 		Vector vecGunPos;
 		Vector vecGunAngles;
 
-		pev->body = BARNEY_BODY_GUNGONE;
+		SetBodygroup( 1, BARNEY_BODY_GUNGONE );
 
 		GetAttachment( 0, vecGunPos, vecGunAngles );
-		
-		CBaseEntity *pGun = DropItem( "weapon_9mmhandgun", vecGunPos, vecGunAngles );
+
+		if ( pev->weapons == BARNEY_WEAPON_BERETTA )
+		{
+			DropItem( "weapon_9mmhandgun", vecGunPos, vecGunAngles );
+		}
+		else if ( pev->weapons == BARNEY_WEAPON_M16 )
+		{
+			DropItem( "weapon_9mmAR", vecGunPos, vecGunAngles );
+		}
+		else if ( pev->weapons == BARNEY_WEAPON_SPAS12 )
+		{
+			DropItem( "weapon_shotgun", vecGunPos, vecGunAngles );
+		}
 	}
 
-	SetUse( NULL );	
 	CTalkMonster::Killed( pevAttacker, iGib );
 }
 
@@ -658,6 +1375,9 @@ Schedule_t* CBarney :: GetScheduleOfType ( int Type )
 
 	case SCHED_TARGET_CHASE:
 		return slBaFollow;
+
+	case SCHED_BARNEY_COVER_AND_RELOAD:
+		return slBarneyHideReload;
 
 	case SCHED_IDLE_STAND:
 		// call base class default so that scientist will talk
@@ -702,6 +1422,10 @@ Schedule_t *CBarney :: GetSchedule ( void )
 	{
 	case MONSTERSTATE_COMBAT:
 		{
+			// Zombie Edition
+			if ( ClipNum == -2 )
+				FindWeapon_guess();
+
 // dead enemy
 			if ( HasConditions( bits_COND_ENEMY_DEAD ) )
 			{
@@ -709,12 +1433,15 @@ Schedule_t *CBarney :: GetSchedule ( void )
 				return CBaseMonster :: GetSchedule();
 			}
 
+			if ( HasConditions( bits_COND_NO_AMMO_LOADED ) && pev->weapons )
+				return GetScheduleOfType( SCHED_BARNEY_COVER_AND_RELOAD );
+
 			// always act surprized with a new enemy
 			if ( HasConditions( bits_COND_NEW_ENEMY ) && HasConditions( bits_COND_LIGHT_DAMAGE) )
 				return GetScheduleOfType( SCHED_SMALL_FLINCH );
 				
 			// wait for one schedule to draw gun
-			if (!m_fGunDrawn )
+			if (!m_fGunDrawn && pev->weapons == BARNEY_WEAPON_BERETTA )
 				return GetScheduleOfType( SCHED_ARM_WEAPON );
 
 			if ( HasConditions( bits_COND_HEAVY_DAMAGE ) )
@@ -753,6 +1480,13 @@ Schedule_t *CBarney :: GetSchedule ( void )
 			return GetScheduleOfType( SCHED_MOVE_AWAY );
 		}
 
+		// Zombie Edition: first think after spawning
+		if ( m_iUnknown370_guess )
+		{
+			m_iUnknown370_guess = 0;
+			SetActivity( ACT_IDLE );
+		}
+
 		// try to say something about smells
 		TrySmellTalk();
 		break;
@@ -787,19 +1521,48 @@ void CBarney::DeclineFollowing( void )
 // the m_iFirstPose properly!
 //
 //=========================================================
-class CDeadBarney : public CBaseMonster
+class CDeadBarney : public CBarney
 {
 public:
 	void Spawn( void );
+	void Precache( void );
+	int	ObjectCaps( void ) { return FCAP_CONTINUOUS_USE; }
+	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
+	int	Save( CSave &save );
+	int	Restore( CRestore &restore );
+	static TYPEDESCRIPTION m_SaveData[];
 	int	Classify ( void ) { return	CLASS_PLAYER_ALLY; }
 
 	void KeyValue( KeyValueData *pkvd );
+
+	// Zombie Edition: feeding on the body
+	int		m_iFood;
+	float	m_flNextCharge;
+	float	m_flSoundTime;
+	float	m_flAnimTime;
 
 	int	m_iPose;// which sequence to display	-- temporary, don't need to save
 	static char *m_szPoses[3];
 };
 
 char *CDeadBarney::m_szPoses[] = { "lying_on_back", "lying_on_side", "lying_on_stomach" };
+
+TYPEDESCRIPTION	CDeadBarney::m_SaveData[] = 
+{
+	DEFINE_FIELD( CDeadBarney, m_flNextCharge, FIELD_TIME ),
+	DEFINE_FIELD( CDeadBarney, m_iFood, FIELD_INTEGER ),
+	DEFINE_FIELD( CDeadBarney, m_flSoundTime, FIELD_TIME ),
+	DEFINE_FIELD( CDeadBarney, m_flAnimTime, FIELD_TIME ),
+};
+
+IMPLEMENT_SAVERESTORE( CDeadBarney, CBaseEntity );
+
+void CDeadBarney :: Precache( void )
+{
+	PRECACHE_SOUND( "bullchicken/bc_bite1.wav" );
+	PRECACHE_SOUND( "bullchicken/bc_bite2.wav" );
+	PRECACHE_SOUND( "bullchicken/bc_bite3.wav" );
+}
 
 void CDeadBarney::KeyValue( KeyValueData *pkvd )
 {
@@ -819,6 +1582,7 @@ LINK_ENTITY_TO_CLASS( monster_barney_dead, CDeadBarney );
 //=========================================================
 void CDeadBarney :: Spawn( )
 {
+	Precache();
 	PRECACHE_MODEL("models/barney.mdl");
 	SET_MODEL(ENT(pev), "models/barney.mdl");
 
@@ -835,7 +1599,153 @@ void CDeadBarney :: Spawn( )
 	// Corpses have less health
 	pev->health			= 8;//gSkillData.barneyHealth;
 
+	m_flNextCharge = gpGlobals->time;
+	m_iFood = 18;
 	MonsterInitDead();
 }
 
+//=========================================================
+// Use - Zombie Edition: feeding on a placed corpse
+//=========================================================
+void CDeadBarney :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
+{
+	if ( !pActivator )
+	{
+		ALERT( at_console, "*ERROR. You are not activator" );
+		return;
+	}
 
+	if ( !pActivator->IsPlayer() )
+	{
+		ALERT( at_console, "*ERROR. You are not player" );
+		return;
+	}
+
+	CBasePlayer *pPlayer = (CBasePlayer *)pActivator;
+
+	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws_guess() )
+	{
+		if ( m_iFood <= 0 )
+		{
+			CGib::SpawnRandomGibs( pev, RANDOM_LONG( 1, 5 ), 1 );
+			UTIL_Remove( this );
+			return;
+		}
+
+		if ( m_flAnimTime <= gpGlobals->time )
+		{
+			MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, pActivator->pev );
+				WRITE_BYTE( 11 );
+				WRITE_BYTE( pPlayer->GetZombieClass_guess() );
+			MESSAGE_END();
+
+			m_flAnimTime = gpGlobals->time + 2;
+			m_flNextCharge = gpGlobals->time + 0.54;
+			m_flSoundTime = gpGlobals->time + 0.54;
+		}
+
+		if ( m_flSoundTime <= gpGlobals->time )
+		{
+			int iSound = RANDOM_LONG( 0, 2 );
+
+			if ( iSound == 0 )
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite1.wav", 1, ATTN_NORM );
+			else if ( iSound == 1 )
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite2.wav", 1, ATTN_NORM );
+			else
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite3.wav", 1, ATTN_NORM );
+
+
+			m_flSoundTime = gpGlobals->time + 1;
+		}
+
+		if ( m_flNextCharge < gpGlobals->time )
+		{
+			if ( pPlayer->GetUpgrade_guess( 1 ) )
+				pActivator->pev->armorvalue += 1;
+
+			pActivator->pev->armorvalue += 2;
+			pActivator->TakeHealth( 2, DMG_GENERIC );
+
+			if ( RANDOM_LONG( 0, 1 ) == 1 )
+			{
+				int iExp = pPlayer->GetExperience_guess();
+				pPlayer->SetExperience_guess( iExp + 1 );
+			}
+
+			m_iFood -= 2;
+			m_flNextCharge = gpGlobals->time + 0.333;
+		}
+	}
+}
+
+//=========================================================
+// Zombie Edition: a dead barney which rises as a zombie
+//=========================================================
+class CZombieBarney : public CBaseMonster
+{
+public:
+	void Spawn( void );
+	int	Classify( void ) { return CLASS_HUMAN_PASSIVE; }
+	void EXPORT Mutate( void );
+	void EXPORT CreateBZombie( void );
+};
+
+LINK_ENTITY_TO_CLASS( monster_zombie_barney, CZombieBarney );
+
+extern void SpawnHelmetGibs_guess( entvars_t *pevVictim, int cGibs, int human );	// combat.cpp
+
+void CZombieBarney :: Spawn( void )
+{
+	PRECACHE_MODEL("models/barney.mdl");
+	PRECACHE_MODEL("models/barney_helmet.mdl");
+
+	SET_MODEL(ENT(pev), "models/barney.mdl");
+	UTIL_SetSize(pev, VEC_HUMAN_HULL_MIN, VEC_HUMAN_HULL_MAX);
+
+	pev->solid			= SOLID_SLIDEBOX;
+	pev->movetype		= MOVETYPE_STEP;
+	m_MonsterState		= MONSTERSTATE_NONE;
+	pev->effects		= 0;
+	pev->sequence		= 0;
+	pev->health			= 8;
+	m_bloodColor		= BLOOD_COLOR_RED;
+	pev->max_health		= pev->health;
+	pev->deadflag		= DEAD_DYING;
+
+	SetBodygroup( 2, 2 );
+	pev->skin = 1;
+	SpawnHelmetGibs_guess( pev, 1, 1 );
+
+	ALERT( at_console, "Setting Sequence..." );
+	SetSequenceByName( "zombify_begin" );
+
+	pev->nextthink = gpGlobals->time + 5;
+	SetThink( &CZombieBarney::Mutate );
+}
+
+void CZombieBarney :: Mutate( void )
+{
+	UTIL_SetSize( pev, Vector(-16, -16, 0), Vector(16, 16, 36) );
+	SetSequenceByName( "zombify_continues" );
+
+	pev->deadflag		= DEAD_DEAD;
+	pev->movetype		= MOVETYPE_NONE;
+	m_MonsterState		= MONSTERSTATE_DEAD;
+
+	pev->nextthink = gpGlobals->time + 30;
+	SetThink( &CZombieBarney::CreateBZombie );
+}
+
+void CZombieBarney :: CreateBZombie( void )
+{
+	CBaseEntity *pZombie = CBaseEntity::Create( "monster_zombie", pev->origin, pev->angles, edict() );
+	ALERT( at_console, "Zombie created" );
+
+	pZombie->pev->body = 1;
+	pZombie->m_iUnknown018_guess = 6;
+	pZombie->pev->sequence = 19;
+
+	UTIL_Remove( this );
+	ALERT( at_console, "BarneyZom removed" );
+}

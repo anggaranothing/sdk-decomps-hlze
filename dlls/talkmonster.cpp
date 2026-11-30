@@ -22,6 +22,7 @@
 #include	"scripted.h"
 #include	"soundent.h"
 #include	"animation.h"
+#include	"player.h"
 
 //=========================================================
 // Talking monster base class
@@ -54,7 +55,7 @@ char *CTalkMonster::m_szFriends[TLK_CFRIENDS] =
 {
 	"monster_barney",
 	"monster_scientist",
-	"monster_sitting_scientist",
+	"monster_zombie",
 };
 
 
@@ -1354,9 +1355,6 @@ void CTalkMonster :: TrySmellTalk( void )
 
 int CTalkMonster::IRelationship( CBaseEntity *pTarget )
 {
-	if ( pTarget->IsPlayer() )
-		if ( m_afMemory & bits_MEMORY_PROVOKED )
-			return R_HT;
 	return CBaseMonster::IRelationship( pTarget );
 }
 
@@ -1415,28 +1413,13 @@ BOOL CTalkMonster::CanFollow( void )
 
 void CTalkMonster :: FollowerUse( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
 {
-	// Don't allow use during a scripted_sentence
-	if ( m_useTime > gpGlobals->time )
-		return;
-
-	if ( pCaller != NULL && pCaller->IsPlayer() )
+	if ( m_useTime <= gpGlobals->time && ((CBasePlayer *)pActivator)->GetUpgrade_guess( 8 ) && !pActivator->IsHeadCrabNow )
 	{
-		// Pre-disaster followers can't be used
-		if ( pev->spawnflags & SF_MONSTER_PREDISASTER )
+		if ( CanFollow() )
 		{
-			DeclineFollowing();
-		}
-		else if ( CanFollow() )
-		{
-			LimitFollowers( pCaller , 1 );
-
-			if ( m_afMemory & bits_MEMORY_PROVOKED )
-				ALERT( at_console, "I'm not following you, you evil person!\n" );
-			else
-			{
-				StartFollowing( pCaller );
-				SetBits(m_bitsSaid, bit_saidHelloPlayer);	// Don't say hi after you've started following
-			}
+			LimitFollowers( pCaller , 10 );
+			StartFollowing( pCaller );
+			SetBits(m_bitsSaid, bit_saidHelloPlayer);	// Don't say hi after you've started following
 		}
 		else
 		{

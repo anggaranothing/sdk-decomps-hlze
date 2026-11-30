@@ -809,6 +809,7 @@ class CRotDoor : public CBaseDoor
 public:
 	void Spawn( void );
 	virtual void SetToggleState( int state );
+	void EXPORT RotDoorTouch_guess( CBaseEntity *pOther );
 };
 
 LINK_ENTITY_TO_CLASS( func_door_rotating, CRotDoor );
@@ -860,7 +861,44 @@ void CRotDoor::Spawn( void )
 		SetTouch ( NULL );
 	}
 	else // touchable button
-		SetTouch( DoorTouch );
+		SetTouch( RotDoorTouch_guess );
+}
+
+
+//
+// Zombie Edition: a rotating door which a headcrab can't open by touching it.
+//
+void CRotDoor::RotDoorTouch_guess( CBaseEntity *pOther )
+{
+	entvars_t*	pevToucher = pOther->pev;
+
+	// Ignore touches by anything but players
+	if (!FClassnameIs(pevToucher, "player"))
+		return;
+
+	if (CBaseEntity::Instance(pevToucher)->IsHeadCrabNow)
+		return;
+
+	// If door has master, and it's not ready to trigger,
+	// play 'locked' sound
+
+	if (m_sMaster && !UTIL_IsMasterTriggered(m_sMaster, pOther))
+		PlayLockSounds(pev, &m_ls, TRUE, FALSE);
+
+	// If door is somebody's target, then touching does nothing.
+	// You have to activate the owner (e.g. button).
+
+	if (!FStringNull(pev->targetname))
+	{
+		// play locked sound
+		PlayLockSounds(pev, &m_ls, TRUE, FALSE);
+		return;
+	}
+
+	m_hActivator = pOther;// remember who activated the door
+
+	if (DoorActivate( ))
+		SetTouch( NULL ); // Temporarily disable the touch function, until movement is finished.
 }
 
 

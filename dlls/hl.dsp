@@ -176,7 +176,15 @@ SOURCE=.\apache.cpp
 # End Source File
 # Begin Source File
 
+SOURCE=.\hlze_babycrab.cpp
+# End Source File
+# Begin Source File
+
 SOURCE=.\barnacle.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\hlze_barnaclegun.cpp
 # End Source File
 # Begin Source File
 
@@ -205,6 +213,10 @@ SOURCE=.\buttons.cpp
 # Begin Source File
 
 SOURCE=.\cbase.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\hlze_claws.cpp
 # End Source File
 # Begin Source File
 
@@ -245,6 +257,10 @@ SOURCE=.\egon.cpp
 # Begin Source File
 
 SOURCE=.\explode.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\hlze_fastzombie.cpp
 # End Source File
 # Begin Source File
 
@@ -317,6 +333,10 @@ SOURCE=.\handgrenade.cpp
 # Begin Source File
 
 SOURCE=.\hassassin.cpp
+# End Source File
+# Begin Source File
+
+SOURCE=.\hlze_hclaws.cpp
 # End Source File
 # Begin Source File
 
@@ -533,10 +553,6 @@ SOURCE=.\turret.cpp
 # Begin Source File
 
 SOURCE=.\util.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=..\game_shared\voice_gamemgr.cpp
 # End Source File
 # Begin Source File
 

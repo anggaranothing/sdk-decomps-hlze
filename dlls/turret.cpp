@@ -189,6 +189,8 @@ public:
 private:
 	int m_iStartSpin;
 
+public:
+	int Unknown0b8_guess( void ) { return 1; }
 };
 TYPEDESCRIPTION	CTurret::m_SaveData[] = 
 {
@@ -205,11 +207,37 @@ public:
 	void Precache(void);
 	// other functions
 	void Shoot(Vector &vecSrc, Vector &vecDirToEnemy);
+	int Unknown0bc_guess( void ) { return 1; }
+};
+
+
+// Zombie Edition: turrets taken over by headcrabs
+class CInfestedTurret_guess : public CBaseTurret
+{
+public:
+	void Spawn( );
+	void Precache(void);
+	int Classify(void);
+	// other functions
+	void Shoot(Vector &vecSrc, Vector &vecDirToEnemy);
+};
+
+
+class CInfestedMiniTurret_guess : public CBaseTurret
+{
+public:
+	void Spawn( );
+	void Precache(void);
+	int Classify(void);
+	// other functions
+	void Shoot(Vector &vecSrc, Vector &vecDirToEnemy);
 };
 
 
 LINK_ENTITY_TO_CLASS( monster_turret, CTurret );
 LINK_ENTITY_TO_CLASS( monster_miniturret, CMiniTurret );
+LINK_ENTITY_TO_CLASS( monster_infested_turret, CInfestedTurret_guess );
+LINK_ENTITY_TO_CLASS( monster_infested_miniturret, CInfestedMiniTurret_guess );
 
 void CBaseTurret::KeyValue( KeyValueData *pkvd )
 {
@@ -351,6 +379,89 @@ void CMiniTurret::Precache()
 	PRECACHE_SOUND("weapons/hks1.wav");
 	PRECACHE_SOUND("weapons/hks2.wav");
 	PRECACHE_SOUND("weapons/hks3.wav");
+}
+
+
+void CInfestedTurret_guess::Spawn()
+{
+	Precache( );
+	SET_MODEL(ENT(pev), "models/turret.mdl");
+	pev->health			= gSkillData.turretHealth;
+	m_HackedGunPos		= Vector( 0, 0, 12.75 );
+	m_flMaxSpin =		TURRET_MAXSPIN;
+	pev->view_ofs.z = 12.75;
+
+	CBaseTurret::Spawn( );
+
+	m_iRetractHeight = 16;
+	m_iDeployHeight = 32;
+	m_iMinPitch	= -15;
+	UTIL_SetSize(pev, Vector(-32, -32, -m_iRetractHeight), Vector(32, 32, m_iRetractHeight));
+
+	SetThink(Initialize);
+
+	m_pEyeGlow = CSprite::SpriteCreate( TURRET_GLOW_SPRITE, pev->origin, FALSE );
+	m_pEyeGlow->SetTransparency( kRenderGlow, 255, 255, 0, 0, kRenderFxNoDissipation );
+	m_pEyeGlow->SetAttachment( edict(), 2 );
+	m_eyeBrightness = 0;
+
+	pev->nextthink = gpGlobals->time + 0.3;
+}
+
+void CInfestedTurret_guess::Precache()
+{
+	CBaseTurret::Precache( );
+	PRECACHE_MODEL ("models/turret.mdl");
+	PRECACHE_MODEL (TURRET_GLOW_SPRITE);
+}
+
+void CInfestedMiniTurret_guess::Spawn()
+{
+	Precache( );
+	SET_MODEL(ENT(pev), "models/miniturret.mdl");
+	pev->health			= gSkillData.miniturretHealth;
+	m_HackedGunPos		= Vector( 0, 0, 12.75 );
+	m_flMaxSpin =		0;
+	pev->view_ofs.z = 12.75;
+
+	CBaseTurret::Spawn( );
+
+	m_iRetractHeight = 16;
+	m_iDeployHeight = 32;
+	m_iMinPitch	= -15;
+	UTIL_SetSize(pev, Vector(-16, -16, -m_iRetractHeight), Vector(16, 16, m_iRetractHeight));
+
+	SetThink(Initialize);
+
+	m_pEyeGlow = CSprite::SpriteCreate( TURRET_GLOW_SPRITE, pev->origin, FALSE );
+	m_pEyeGlow->SetTransparency( kRenderGlow, 255, 255, 0, 0, kRenderFxNoDissipation );
+	m_pEyeGlow->SetAttachment( edict(), 1 );
+
+	pev->nextthink = gpGlobals->time + 0.3;
+}
+
+void CInfestedMiniTurret_guess::Precache()
+{
+	CBaseTurret::Precache( );
+	PRECACHE_MODEL (TURRET_GLOW_SPRITE);
+	PRECACHE_MODEL ("models/miniturret.mdl");
+	PRECACHE_SOUND("weapons/hks1.wav");
+	PRECACHE_SOUND("weapons/hks2.wav");
+	PRECACHE_SOUND("weapons/hks3.wav");
+}
+
+int CInfestedTurret_guess::Classify( void )
+{
+	if (m_iOn || m_iAutoStart)
+		return CLASS_ALIEN_MONSTER;
+	return CLASS_NONE;
+}
+
+int CInfestedMiniTurret_guess::Classify( void )
+{
+	if (m_iOn || m_iAutoStart)
+		return CLASS_ALIEN_MONSTER;
+	return CLASS_NONE;
 }
 
 void CBaseTurret::Initialize(void)
@@ -638,6 +749,28 @@ void CMiniTurret::Shoot(Vector &vecSrc, Vector &vecDirToEnemy)
 }
 
 
+void CInfestedTurret_guess::Shoot(Vector &vecSrc, Vector &vecDirToEnemy)
+{
+	FireBullets( 1, vecSrc, vecDirToEnemy, TURRET_SPREAD, TURRET_RANGE, BULLET_MONSTER_12MM, 1 );
+	EMIT_SOUND(ENT(pev), CHAN_WEAPON, "turret/tu_fire1.wav", 1, 0.6);
+	pev->effects = pev->effects | EF_MUZZLEFLASH;
+}
+
+
+void CInfestedMiniTurret_guess::Shoot(Vector &vecSrc, Vector &vecDirToEnemy)
+{
+	FireBullets( 1, vecSrc, vecDirToEnemy, TURRET_SPREAD, TURRET_RANGE, BULLET_MONSTER_9MM, 1 );
+
+	switch(RANDOM_LONG(0,2))
+	{
+	case 0: EMIT_SOUND(ENT(pev), CHAN_WEAPON, "weapons/hks1.wav", 1, ATTN_NORM); break;
+	case 1: EMIT_SOUND(ENT(pev), CHAN_WEAPON, "weapons/hks2.wav", 1, ATTN_NORM); break;
+	case 2: EMIT_SOUND(ENT(pev), CHAN_WEAPON, "weapons/hks3.wav", 1, ATTN_NORM); break;
+	}
+	pev->effects = pev->effects | EF_MUZZLEFLASH;
+}
+
+
 void CBaseTurret::Deploy(void)
 {
 	pev->nextthink = gpGlobals->time + 0.1;
@@ -674,6 +807,7 @@ void CBaseTurret::Deploy(void)
 	}
 
 	m_flLastSight = gpGlobals->time + m_flMaxWait;
+	EyeOn( );
 }
 
 void CBaseTurret::Retire(void)
@@ -1132,7 +1266,7 @@ int CBaseTurret::MoveTurret(void)
 int	CBaseTurret::Classify ( void )
 {
 	if (m_iOn || m_iAutoStart)
-		return	CLASS_MACHINE;
+		return (pev->spawnflags & 8) ? CLASS_PLAYER_ALLY : CLASS_MACHINE;
 	return CLASS_NONE;
 }
 
@@ -1152,6 +1286,7 @@ public:
 	int TakeDamage(entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType);
 	void EXPORT SentryTouch( CBaseEntity *pOther );
 	void EXPORT SentryDeath( void );
+	int Unknown0c0_guess( void ) { return 1; }
 
 };
 
@@ -1301,5 +1436,108 @@ void CSentry ::	SentryDeath( void )
 		pev->framerate = 0;
 		SetThink( NULL );
 	}
+}
+
+
+// Zombie Edition: a sentry gun taken over by a headcrab, already damaged
+class CInfestedSentry_guess : public CSentry
+{
+public:
+	void Spawn( );
+	void Precache(void);
+	int Classify(void);
+	// other functions
+	void Shoot(Vector &vecSrc, Vector &vecDirToEnemy);
+};
+
+LINK_ENTITY_TO_CLASS( monster_infested_sentry, CInfestedSentry_guess );
+
+void CInfestedSentry_guess::Precache()
+{
+	CBaseTurret::Precache( );
+	PRECACHE_MODEL ("models/sentry.mdl");
+	PRECACHE_MODEL (TURRET_GLOW_SPRITE);
+}
+
+void CInfestedSentry_guess::Spawn()
+{
+	Precache( );
+	pev->solid			= SOLID_BBOX;
+	SET_MODEL(ENT(pev), "models/sentry.mdl");
+	pev->health			= gSkillData.sentryHealth;
+	m_HackedGunPos		= Vector( 0, 0, 48 );
+	pev->view_ofs.z		= 48;
+	m_flMaxWait = 1E6;
+	m_flMaxSpin	= 1E6;
+	pev->movetype		= MOVETYPE_TOSS;
+
+	CBaseTurret::Spawn();
+	m_iRetractHeight = 64;
+	m_iDeployHeight = 64;
+	m_iMinPitch	= -60;
+	UTIL_SetSize(pev, Vector(-16, -16, -m_iRetractHeight), Vector(16, 16, m_iRetractHeight));
+
+	SetTouch(SentryTouch);
+	SetThink(Initialize);
+
+	m_pEyeGlow = CSprite::SpriteCreate( TURRET_GLOW_SPRITE, pev->origin, FALSE );
+	m_pEyeGlow->SetTransparency( kRenderGlow, 255, 255, 0, 128, kRenderFxNoDissipation );
+	m_pEyeGlow->SetAttachment( edict(), 1 );
+	m_eyeBrightness = 128;
+
+	pev->nextthink = gpGlobals->time + 0.3;
+
+	Vector vecSrc, vecAng;
+	GetAttachment( 0, vecSrc, vecAng );
+
+	// lots of smoke
+	MESSAGE_BEGIN( MSG_BROADCAST, SVC_TEMPENTITY );
+		WRITE_BYTE( TE_SMOKE );
+		WRITE_COORD( vecSrc.x + RANDOM_FLOAT( -16, 16 ) );
+		WRITE_COORD( vecSrc.y + RANDOM_FLOAT( -16, 16 ) );
+		WRITE_COORD( vecSrc.z - 32 );
+		WRITE_SHORT( g_sModelIndexSmoke );
+		WRITE_BYTE( 15 ); // scale * 10
+		WRITE_BYTE( 8 ); // framerate
+	MESSAGE_END();
+
+	UTIL_Sparks( vecSrc );
+
+	float flRndSound = RANDOM_FLOAT ( 0 , 1 );
+
+	if ( flRndSound <= 0.33 )
+		EMIT_SOUND(ENT(pev), CHAN_BODY, "turret/tu_die.wav", 1.0, ATTN_NORM);
+	else if ( flRndSound <= 0.66 )
+		EMIT_SOUND(ENT(pev), CHAN_BODY, "turret/tu_die2.wav", 1.0, ATTN_NORM);
+	else
+		EMIT_SOUND(ENT(pev), CHAN_BODY, "turret/tu_die3.wav", 1.0, ATTN_NORM);
+
+	EMIT_SOUND_DYN(ENT(pev), CHAN_STATIC, "turret/tu_active2.wav", 0, 0, SND_STOP, 100);
+
+	SetThink(Deploy);
+	pev->nextthink = gpGlobals->time + 0.1;
+
+	EyeOn( );
+	MonsterInit( );
+}
+
+void CInfestedSentry_guess::Shoot(Vector &vecSrc, Vector &vecDirToEnemy)
+{
+	FireBullets( 1, vecSrc, vecDirToEnemy, TURRET_SPREAD, TURRET_RANGE, BULLET_MONSTER_MP5, 1 );
+	
+	switch(RANDOM_LONG(0,2))
+	{
+	case 0: EMIT_SOUND(ENT(pev), CHAN_WEAPON, "weapons/hks1.wav", 1, ATTN_NORM); break;
+	case 1: EMIT_SOUND(ENT(pev), CHAN_WEAPON, "weapons/hks2.wav", 1, ATTN_NORM); break;
+	case 2: EMIT_SOUND(ENT(pev), CHAN_WEAPON, "weapons/hks3.wav", 1, ATTN_NORM); break;
+	}
+	pev->effects = pev->effects | EF_MUZZLEFLASH;
+}
+
+int CInfestedSentry_guess::Classify( void )
+{
+	if (m_iOn || m_iAutoStart)
+		return CLASS_ALIEN_MONSTER;
+	return CLASS_NONE;
 }
 

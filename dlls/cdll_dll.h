@@ -42,5 +42,6 @@
 
 
 #define WEAPON_SUIT			31
+#define WEAPON_CRABSUIT_guess	30
 
 #endif

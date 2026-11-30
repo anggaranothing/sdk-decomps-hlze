@@ -26,6 +26,9 @@ CBaseEntity
 				CBaseGroup
 */
 
+// Zombie Edition: the unused flag bit 20 marks an unseen player
+#define FL_STEALTH_guess	(1<<20)
+
 #define		MAX_PATH_SIZE	10 // max number of nodes available for a path.
 
 // These are caps bits to indicate what an object's capabilities (currently used for save/restore and level transitions)
@@ -98,7 +101,7 @@ typedef void (CBaseEntity::*USEPTR)( CBaseEntity *pActivator, CBaseEntity *pCall
 #define CLASS_PLAYER_ALLY		11
 #define CLASS_PLAYER_BIOWEAPON	12 // hornets and snarks.launched by players
 #define CLASS_ALIEN_BIOWEAPON	13 // hornets and snarks.launched by the alien menace
-#define	CLASS_BARNACLE			99 // special because no one pays attention to it, and it eats a wide cross-section of creatures.
+#define	CLASS_BARNACLE			14 // special because no one pays attention to it, and it eats a wide cross-section of creatures.
 
 class CBaseEntity;
 class CBaseMonster;
@@ -141,7 +144,12 @@ public:
 
 	// path corners
 	CBaseEntity			*m_pGoalEnt;// path corner we are heading towards
-	CBaseEntity			*m_pLink;// used for temporary link-list operations. 
+	CBaseEntity			*m_pLink;// used for temporary link-list operations.
+
+	// Zombie Edition: names from CBasePlayer's save table
+	BOOL				IsHeadCrabNow;
+	int					DeadZombieBodyNum;
+	int					m_iUnknown018_guess;
 
 	// initialization functions
 	virtual void	Spawn( void ) { return; }
@@ -194,6 +202,16 @@ public:
 	virtual BOOL	HasTarget( string_t targetname ) { return FStrEq(STRING(targetname), STRING(pev->targetname) ); }
 	virtual BOOL    IsInWorld( void );
 	virtual	BOOL	IsPlayer( void ) { return FALSE; }
+	// Zombie Edition: nine more virtuals; all return 0 here
+	virtual int		IsScientist_guess( void ) { return 0; }
+	virtual int		Unknown0a4_guess( void ) { return 0; }
+	virtual int		IsBarney_guess( void ) { return 0; }
+	virtual int		IsHGrunt_guess( void ) { return 0; }
+	virtual int		Unknown0b0_guess( void ) { return 0; }
+	virtual int		Unknown0b4_guess( void ) { return 0; }
+	virtual int		Unknown0b8_guess( void ) { return 0; }
+	virtual int		Unknown0bc_guess( void ) { return 0; }
+	virtual int		Unknown0c0_guess( void ) { return 0; }
 	virtual BOOL	IsNetClient( void ) { return FALSE; }
 	virtual const char *TeamID( void ) { return ""; }
 

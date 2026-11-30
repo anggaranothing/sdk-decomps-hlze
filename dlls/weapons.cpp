@@ -196,6 +196,28 @@ void DecalGunshot( TraceResult *pTrace, int iBulletType )
 
 
 //
+// Zombie Edition: spit decal on a wall. No caller is left.
+//
+void DecalSpit_guess( TraceResult *pTrace )
+{
+	// Is the entity valid
+	if ( !UTIL_IsValidEntity( pTrace->pHit ) )
+		return;
+
+	if ( VARS(pTrace->pHit)->solid == SOLID_BSP || VARS(pTrace->pHit)->movetype == MOVETYPE_PUSHSTEP )
+	{
+		CBaseEntity *pEntity = NULL;
+		// Decal the wall
+		if ( !FNullEnt(pTrace->pHit) )
+			pEntity = CBaseEntity::Instance(pTrace->pHit);
+
+		UTIL_DecalTrace( pTrace, DECAL_SPIT1 );
+	}
+}
+
+
+
+//
 // EjectBrass - tosses a brass shell from passed origin at passed velocity
 //
 void EjectBrass ( const Vector &vecOrigin, const Vector &vecVelocity, float rotation, int model, int soundtype )
@@ -313,10 +335,14 @@ void W_Precache(void)
 
 	// common world objects
 	UTIL_PrecacheOther( "item_suit" );
+	UTIL_PrecacheOther( "item_crabsuit" );
 	UTIL_PrecacheOther( "item_battery" );
 	UTIL_PrecacheOther( "item_antidote" );
 	UTIL_PrecacheOther( "item_security" );
 	UTIL_PrecacheOther( "item_longjump" );
+
+	// hand grenade
+	UTIL_PrecacheOtherWeapon("weapon_handgrenade");
 
 	// shotgun
 	UTIL_PrecacheOtherWeapon( "weapon_shotgun" );
@@ -324,6 +350,11 @@ void W_Precache(void)
 
 	// crowbar
 	UTIL_PrecacheOtherWeapon( "weapon_crowbar" );
+
+	// Zombie Edition's claws and barnacle gun
+	UTIL_PrecacheOtherWeapon( "weapon_claws" );
+	UTIL_PrecacheOtherWeapon( "weapon_hclaws" );
+	UTIL_PrecacheOtherWeapon( "weapon_barnaclegun" );
 
 	// glock
 	UTIL_PrecacheOtherWeapon( "weapon_9mmhandgun" );
@@ -371,12 +402,10 @@ void W_Precache(void)
 	UTIL_PrecacheOtherWeapon( "weapon_satchel" );
 #endif
 
-	// hand grenade
-	UTIL_PrecacheOtherWeapon("weapon_handgrenade");
-
 #if !defined( OEM_BUILD ) && !defined( HLDEMO_BUILD )
 	// squeak grenade
 	UTIL_PrecacheOtherWeapon( "weapon_snark" );
+	UTIL_PrecacheOtherWeapon( "weapon_babycrab" );
 #endif
 
 #if !defined( OEM_BUILD ) && !defined( HLDEMO_BUILD )
@@ -446,6 +475,7 @@ TYPEDESCRIPTION	CBasePlayerWeapon::m_SaveData[] =
 	DEFINE_FIELD( CBasePlayerWeapon, m_iSecondaryAmmoType, FIELD_INTEGER ),
 	DEFINE_FIELD( CBasePlayerWeapon, m_iClip, FIELD_INTEGER ),
 	DEFINE_FIELD( CBasePlayerWeapon, m_iDefaultAmmo, FIELD_INTEGER ),
+	DEFINE_FIELD( CBasePlayerWeapon, m_flTimeUpdate, FIELD_TIME ),
 //	DEFINE_FIELD( CBasePlayerWeapon, m_iClientClip, FIELD_INTEGER )	 , reset to zero on load so hud gets updated correctly
 //  DEFINE_FIELD( CBasePlayerWeapon, m_iClientWeaponState, FIELD_INTEGER ), reset to zero on load so hud gets updated correctly
 };
@@ -602,20 +632,17 @@ void CBasePlayerItem::DefaultTouch( CBaseEntity *pOther )
 	// can I have this?
 	if ( !g_pGameRules->CanHavePlayerItem( pPlayer, this ) )
 	{
-		if ( gEvilImpulse101 )
-		{
-			UTIL_Remove( this );
-		}
-		return;
+		if ( !gEvilImpulse101 )
+			return;
+
+		UTIL_Remove( this );
+		AttachToPlayer( pPlayer );
 	}
 
 	if (pOther->AddPlayerItem( this ))
 	{
 		AttachToPlayer( pPlayer );
-		EMIT_SOUND(ENT(pPlayer->pev), CHAN_ITEM, "items/gunpickup2.wav", 1, ATTN_NORM);
 	}
-
-	SUB_UseTargets( pOther, USE_TOGGLE, 0 ); // UNDONE: when should this happen?
 }
 
 BOOL CanAttack( float attack_time, float curtime, BOOL isPredicted )
@@ -636,6 +663,13 @@ BOOL CanAttack( float attack_time, float curtime, BOOL isPredicted )
 
 void CBasePlayerWeapon::ItemPostFrame( void )
 {
+	InitWeaponBody_guess();
+
+	if ( ShouldWeaponIdle() )
+	{
+		WeaponIdle();
+	}
+
 	if ((m_fInReload) && ( m_pPlayer->m_flNextAttack <= UTIL_WeaponTimeBase() ) )
 	{
 		// complete the reload. 
@@ -701,14 +735,9 @@ void CBasePlayerWeapon::ItemPostFrame( void )
 			}
 		}
 
+		ResetEmptySound();
 		WeaponIdle( );
 		return;
-	}
-	
-	// catch all
-	if ( ShouldWeaponIdle() )
-	{
-		WeaponIdle();
 	}
 }
 
@@ -761,6 +790,7 @@ void CBasePlayerItem::AttachToPlayer ( CBasePlayer *pPlayer )
 	pev->owner = pPlayer->edict();
 	pev->nextthink = gpGlobals->time + .1;
 	SetTouch( NULL );
+	SetThink( NULL );
 }
 
 // CALLED THROUGH the newly-touched weapon's instance. The existing player weapon is pOriginal
@@ -792,7 +822,13 @@ int CBasePlayerWeapon::AddToPlayer( CBasePlayer *pPlayer )
 
 
 	if (bResult)
+	{
+		// Zombie Edition sends the pickup message from the base class too
+		MESSAGE_BEGIN( MSG_ONE, gmsgWeapPickup, NULL, pPlayer->pev );
+			WRITE_BYTE( m_iId );
+		MESSAGE_END();
 		return AddWeapon( );
+	}
 	return FALSE;
 }
 
@@ -860,6 +896,10 @@ void CBasePlayerWeapon::SendWeaponAnim( int iAnim, int skiplocal, int body )
 		skiplocal = 0;
 
 	m_pPlayer->pev->weaponanim = iAnim;
+
+	// Zombie Edition: the view model's body follows the zombie class
+	if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess) )
+		pev->body = m_pPlayer->GetZombieClass_guess();
 
 #if defined( CLIENT_WEAPONS )
 	if ( skiplocal && ENGINE_CANSKIP( m_pPlayer->edict() ) )
@@ -976,21 +1016,39 @@ BOOL CBasePlayerWeapon :: CanDeploy( void )
 	return TRUE;
 }
 
-BOOL CBasePlayerWeapon :: DefaultDeploy( char *szViewModel, char *szWeaponModel, int iAnim, char *szAnimExt, int skiplocal /* = 0 */ )
+BOOL CBasePlayerWeapon :: DefaultDeploy( char *szViewModel, char *szWeaponModel, int iAnim, char *szAnimExt, float fDelay_guess /* = 0.5 */ )
 {
-	if (!CanDeploy( ))
+	if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess) )
+		pev->body = m_pPlayer->GetZombieClass_guess();
+
+	if ( g_pGameRules->IsMultiplayer() && !CanDeploy( ) )
 		return FALSE;
+
+	m_iUnknown08c_guess = -1;
+	m_iUnknown094_guess = 1;
 
 	m_pPlayer->TabulateAmmo();
 	m_pPlayer->pev->viewmodel = MAKE_STRING(szViewModel);
 	m_pPlayer->pev->weaponmodel = MAKE_STRING(szWeaponModel);
 	strcpy( m_pPlayer->m_szAnimExtention, szAnimExt );
-	SendWeaponAnim( iAnim, skiplocal );
+	SendWeaponAnim( iAnim );
 
-	m_pPlayer->m_flNextAttack = UTIL_WeaponTimeBase() + 0.5;
-	m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 1.0;
+	m_pPlayer->m_flNextAttack = UTIL_WeaponTimeBase() + fDelay_guess;
+	m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + fDelay_guess + 0.5;
 
 	return TRUE;
+}
+
+void CBasePlayerWeapon :: InitWeaponBody_guess( void )
+{
+	if ( !m_iUnknown094_guess )
+	{
+		if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess) )
+			pev->body = m_pPlayer->GetZombieClass_guess();
+
+		m_flTimeWeaponIdle = UTIL_WeaponTimeBase();
+		m_iUnknown094_guess = 1;
+	}
 }
 
 
@@ -1019,7 +1077,7 @@ BOOL CBasePlayerWeapon :: PlayEmptySound( void )
 {
 	if (m_iPlayEmptySound)
 	{
-		EMIT_SOUND(ENT(m_pPlayer->pev), CHAN_WEAPON, "weapons/357_cock1.wav", 0.8, ATTN_NORM);
+		EMIT_SOUND(ENT(m_pPlayer->pev), CHAN_WEAPON, "zombie/zo_alert20.wav", 0.8, ATTN_NORM);
 		m_iPlayEmptySound = 0;
 		return 0;
 	}
@@ -1091,6 +1149,11 @@ void CBasePlayerAmmo::Materialize( void )
 void CBasePlayerAmmo :: DefaultTouch( CBaseEntity *pOther )
 {
 	if ( !pOther->IsPlayer() )
+	{
+		return;
+	}
+
+	if ( pOther->pev->weapons & (1<<30) )
 	{
 		return;
 	}
@@ -1282,53 +1345,8 @@ void CWeaponBox::Touch( CBaseEntity *pOther )
 		return;
 	}
 
-	CBasePlayer *pPlayer = (CBasePlayer *)pOther;
-	int i;
-
-// dole out ammo
-	for ( i = 0 ; i < MAX_AMMO_SLOTS ; i++ )
-	{
-		if ( !FStringNull( m_rgiszAmmo[ i ] ) )
-		{
-			// there's some ammo of this type. 
-			pPlayer->GiveAmmo( m_rgAmmo[ i ], (char *)STRING( m_rgiszAmmo[ i ] ), MaxAmmoCarry( m_rgiszAmmo[ i ] ) );
-
-			//ALERT ( at_console, "Gave %d rounds of %s\n", m_rgAmmo[i], STRING(m_rgiszAmmo[i]) );
-
-			// now empty the ammo from the weaponbox since we just gave it to the player
-			m_rgiszAmmo[ i ] = iStringNull;
-			m_rgAmmo[ i ] = 0;
-		}
-	}
-
-// go through my weapons and try to give the usable ones to the player. 
-// it's important the the player be given ammo first, so the weapons code doesn't refuse 
-// to deploy a better weapon that the player may pick up because he has no ammo for it.
-	for ( i = 0 ; i < MAX_ITEM_TYPES ; i++ )
-	{
-		if ( m_rgpPlayerItems[ i ] )
-		{
-			CBasePlayerItem *pItem;
-
-			// have at least one weapon in this slot
-			while ( m_rgpPlayerItems[ i ] )
-			{
-				//ALERT ( at_console, "trying to give %s\n", STRING( m_rgpPlayerItems[ i ]->pev->classname ) );
-
-				pItem = m_rgpPlayerItems[ i ];
-				m_rgpPlayerItems[ i ] = m_rgpPlayerItems[ i ]->m_pNext;// unlink this weapon from the box
-
-				if ( pPlayer->AddPlayerItem( pItem ) )
-				{
-					pItem->AttachToPlayer( pPlayer );
-				}
-			}
-		}
-	}
-
-	EMIT_SOUND( pOther->edict(), CHAN_ITEM, "items/gunpickup2.wav", 1, ATTN_NORM );
-	SetTouch(NULL);
-	UTIL_Remove(this);
+	// Zombie Edition: the box is only cleared away, nothing is handed out
+	UTIL_Remove( this );
 }
 
 //=========================================================
@@ -1365,6 +1383,50 @@ BOOL CWeaponBox::PackWeapon( CBasePlayerItem *pWeapon )
 		m_rgpPlayerItems[ iWeaponSlot ] = pWeapon;
 		pWeapon->m_pNext = NULL;	
 	}
+
+	// Zombie Edition: the box takes the look of the weapon it holds
+	if ( FClassnameIs( pWeapon->pev, "weapon_crowbar" ) )
+		SET_MODEL( ENT(pev), "models/w_crowbar.mdl" );
+	else if ( FClassnameIs( pWeapon->pev, "weapon_9mmhandgun" ) )
+		SET_MODEL( ENT(pev), "models/w_9mmhandgun.mdl" );
+	else if ( FClassnameIs( pWeapon->pev, "weapon_357" ) )
+		SET_MODEL( ENT(pev), "models/w_357.mdl" );
+	else if ( FClassnameIs( pWeapon->pev, "weapon_shotgun" ) )
+		SET_MODEL( ENT(pev), "models/w_shotgun.mdl" );
+	else if ( FClassnameIs( pWeapon->pev, "weapon_9mmAR" ) )
+		SET_MODEL( ENT(pev), "models/w_9mmar.mdl" );
+	else if ( FClassnameIs( pWeapon->pev, "weapon_crossbow" ) )
+		SET_MODEL( ENT(pev), "models/w_crossbow.mdl" );
+	else if ( FClassnameIs( pWeapon->pev, "weapon_rpg" ) )
+		SET_MODEL( ENT(pev), "models/w_rpg.mdl" );
+	else if ( FClassnameIs( pWeapon->pev, "weapon_gauss" ) )
+		SET_MODEL( ENT(pev), "models/w_gauss.mdl" );
+	else if ( FClassnameIs( pWeapon->pev, "weapon_hornetgun" ) )
+		SET_MODEL( ENT(pev), "models/w_hgun.mdl" );
+	else if ( FClassnameIs( pWeapon->pev, "weapon_egon" ) )
+		SET_MODEL( ENT(pev), "models/w_egon.mdl" );
+	else if ( FClassnameIs( pWeapon->pev, "weapon_snark" ) )
+		SET_MODEL( ENT(pev), "models/w_squeak.mdl" );
+	else if ( FClassnameIs( pWeapon->pev, "weapon_babycrab" ) )
+		SET_MODEL( ENT(pev), "models/baby_headcrab.mdl" );
+	else if ( FClassnameIs( pWeapon->pev, "weapon_tripmine" ) )
+	{
+		pev->body = 3;
+		pev->sequence = 8;
+		pev->absmin = pev->origin + Vector( -16, -16, -5 );
+		pev->absmax = pev->origin + Vector( 16, 16, 28 );
+		SET_MODEL( ENT(pev), "models/v_tripmine.mdl" );
+	}
+	else if ( FClassnameIs( pWeapon->pev, "weapon_handgrenade" ) )
+		SET_MODEL( ENT(pev), "models/w_grenade.mdl" );
+	else if ( FClassnameIs( pWeapon->pev, "weapon_satchel" ) )
+		SET_MODEL( ENT(pev), "models/w_satchel.mdl" );
+	else if ( FClassnameIs( pWeapon->pev, "weapon_barnaclegun" ) )
+		SET_MODEL( ENT(pev), "models/w_barnaclegun.mdl" );
+	else if ( FClassnameIs( pWeapon->pev, "weapon_hclaws" ) )
+		SET_MODEL( ENT(pev), "models/w_crowbar.mdl" );
+	else if ( FClassnameIs( pWeapon->pev, "weapon_claws" ) )
+		SET_MODEL( ENT(pev), "models/w_crowbar.mdl" );
 
 	pWeapon->pev->spawnflags |= SF_NORESPAWN;// never respawn
 	pWeapon->pev->movetype = MOVETYPE_NONE;

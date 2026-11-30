@@ -987,6 +987,22 @@ void CBaseMonster :: StartTask ( Task_t *pTask )
 			}
 			break;
 		}
+	case TASK_UNKNOWN010_guess:
+		{
+			// Zombie Edition: walk to the dropped weapon
+			RouteClear();
+			if ( m_hUnknown16c_guess != NULL && MoveToTarget( m_movementActivity, 1 ) )
+			{
+				ALERT ( at_aiconsole, "GetPathToWeapon successful!!\n" );
+				TaskComplete();
+			}
+			else
+			{
+				ALERT ( at_aiconsole, "GetPathToWeapon failed!!\n" );
+				TaskFail();
+			}
+			break;
+		}
 	case TASK_GET_PATH_TO_ENEMY:
 		{
 			CBaseEntity *pEnemy = m_hEnemy;

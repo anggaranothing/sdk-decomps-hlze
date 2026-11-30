@@ -99,7 +99,7 @@ int CMP5::GetItemInfo(ItemInfo *p)
 	p->iMaxAmmo2 = M203_GRENADE_MAX_CARRY;
 	p->iMaxClip = MP5_MAX_CLIP;
 	p->iSlot = 2;
-	p->iPosition = 0;
+	p->iPosition = 3;
 	p->iFlags = 0;
 	p->iId = m_iId = WEAPON_MP5;
 	p->iWeight = MP5_WEIGHT;
@@ -109,7 +109,8 @@ int CMP5::GetItemInfo(ItemInfo *p)
 
 int CMP5::AddToPlayer( CBasePlayer *pPlayer )
 {
-	if ( CBasePlayerWeapon::AddToPlayer( pPlayer ) )
+	// Zombie Edition: no weapons while wearing the crabsuit bit
+	if ( !(pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess)) && CBasePlayerWeapon::AddToPlayer( pPlayer ) )
 	{
 		MESSAGE_BEGIN( MSG_ONE, gmsgWeapPickup, NULL, pPlayer->pev );
 			WRITE_BYTE( m_iId );
@@ -172,14 +173,8 @@ void CMP5::PrimaryAttack()
 		vecDir = m_pPlayer->FireBulletsPlayer( 1, vecSrc, vecAiming, VECTOR_CONE_3DEGREES, 8192, BULLET_PLAYER_MP5, 2, 0, m_pPlayer->pev, m_pPlayer->random_seed );
 	}
 
-  int flags;
-#if defined( CLIENT_WEAPONS )
-	flags = FEV_NOTHOST;
-#else
-	flags = 0;
-#endif
-
-	PLAYBACK_EVENT_FULL( flags, m_pPlayer->edict(), m_usMP5, 0.0, (float *)&g_vecZero, (float *)&g_vecZero, vecDir.x, vecDir.y, 0, 0, 0, 0 );
+	// Zombie Edition: a second bullet instead of the client event
+	vecDir = m_pPlayer->FireBulletsPlayer( 1, vecSrc, vecAiming, VECTOR_CONE_3DEGREES, 8192, BULLET_PLAYER_MP5, 2, 0, m_pPlayer->pev, m_pPlayer->random_seed );
 
 	if (!m_iClip && m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType] <= 0)
 		// HEV suit - indicate out of ammo condition
@@ -280,7 +275,7 @@ void CMP5::WeaponIdle( void )
 
 	SendWeaponAnim( iAnim );
 
-	m_flTimeWeaponIdle = UTIL_SharedRandomFloat( m_pPlayer->random_seed, 10, 15 ); // how long till we do this again.
+	m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + UTIL_SharedRandomFloat( m_pPlayer->random_seed, 10, 15 ); // how long till we do this again.
 }
 
 
@@ -303,6 +298,9 @@ class CMP5AmmoClip : public CBasePlayerAmmo
 		int bResult = (pOther->GiveAmmo( AMMO_MP5CLIP_GIVE, "9mm", _9MM_MAX_CARRY) != -1);
 		if (bResult)
 		{
+			if (pOther->pev->weapons & (1<<WEAPON_CRABSUIT_guess))
+				return FALSE;
+
 			EMIT_SOUND(ENT(pev), CHAN_ITEM, "items/9mmclip1.wav", 1, ATTN_NORM);
 		}
 		return bResult;
@@ -331,6 +329,9 @@ class CMP5Chainammo : public CBasePlayerAmmo
 		int bResult = (pOther->GiveAmmo( AMMO_CHAINBOX_GIVE, "9mm", _9MM_MAX_CARRY) != -1);
 		if (bResult)
 		{
+			if (pOther->pev->weapons & (1<<WEAPON_CRABSUIT_guess))
+				return FALSE;
+
 			EMIT_SOUND(ENT(pev), CHAN_ITEM, "items/9mmclip1.wav", 1, ATTN_NORM);
 		}
 		return bResult;
@@ -354,6 +355,9 @@ class CMP5AmmoGrenade : public CBasePlayerAmmo
 	}
 	BOOL AddAmmo( CBaseEntity *pOther ) 
 	{ 
+		if (pOther->pev->weapons & (1<<WEAPON_CRABSUIT_guess))
+			return FALSE;
+
 		int bResult = (pOther->GiveAmmo( AMMO_M203BOX_GIVE, "ARgrenades", M203_GRENADE_MAX_CARRY ) != -1);
 
 		if (bResult)
@@ -367,19 +371,32 @@ LINK_ENTITY_TO_CLASS( ammo_mp5grenades, CMP5AmmoGrenade );
 LINK_ENTITY_TO_CLASS( ammo_ARgrenades, CMP5AmmoGrenade );
 
 
+// Zombie Edition: an unloaded MP5
+class CMP5Empty : public CMP5
+{
+public:
+	void Spawn( void );
+	void Precache( void );
+};
+
+LINK_ENTITY_TO_CLASS( misc_mp5_empty, CMP5Empty );
 
 
+void CMP5Empty::Spawn( )
+{
+	Precache( );
+	m_iId = WEAPON_MP5;
+	SET_MODEL(ENT(pev), "models/w_9mmar.mdl");
+
+	m_iDefaultAmmo = 0;
+
+	FallInit();// get ready to fall down.
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
+void CMP5Empty::Precache( void )
+{
+	PRECACHE_MODEL("models/v_9mmar.mdl");
+	PRECACHE_MODEL("models/w_9mmar.mdl");
+	PRECACHE_MODEL("models/p_9mmar.mdl");
+}

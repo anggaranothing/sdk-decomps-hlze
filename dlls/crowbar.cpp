@@ -54,17 +54,36 @@ void CCrowbar::Spawn( )
 }
 
 
+int CCrowbar::AddToPlayer( CBasePlayer *pPlayer )
+{
+	// Zombie Edition: only one crowbar, and none while wearing the crabsuit bit
+	if ( !(pPlayer->pev->weapons & (1<<WEAPON_CROWBAR)) && !(pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess)) && CBasePlayerWeapon::AddToPlayer( pPlayer ) )
+	{
+		MESSAGE_BEGIN( MSG_ONE, gmsgWeapPickup, NULL, pPlayer->pev );
+			WRITE_BYTE( m_iId );
+		MESSAGE_END();
+		return TRUE;
+	}
+	return FALSE;
+}
+
+
 void CCrowbar::Precache( void )
 {
+	PRECACHE_MODEL("sprites/bigspit.spr");
+	PRECACHE_SOUND("bullchicken/bc_acid1.wav");
+	PRECACHE_SOUND("bullchicken/bc_spithit1.wav");
+	PRECACHE_SOUND("bullchicken/bc_spithit2.wav");
+	PRECACHE_MODEL("models/v_zclaws.mdl");
 	PRECACHE_MODEL("models/v_crowbar.mdl");
 	PRECACHE_MODEL("models/w_crowbar.mdl");
 	PRECACHE_MODEL("models/p_crowbar.mdl");
-	PRECACHE_SOUND("weapons/cbar_hit1.wav");
-	PRECACHE_SOUND("weapons/cbar_hit2.wav");
-	PRECACHE_SOUND("weapons/cbar_hitbod1.wav");
-	PRECACHE_SOUND("weapons/cbar_hitbod2.wav");
-	PRECACHE_SOUND("weapons/cbar_hitbod3.wav");
-	PRECACHE_SOUND("weapons/cbar_miss1.wav");
+	PRECACHE_SOUND("zombie/zo_attack1.wav");
+	PRECACHE_SOUND("zombie/zo_attack2.wav");
+	PRECACHE_SOUND("zombie/claw_miss1.wav");
+	PRECACHE_SOUND("zombie/claw_strike1.wav");
+	PRECACHE_SOUND("zombie/claw_strike2.wav");
+	PRECACHE_SOUND("zombie/claw_strike3.wav");
 
 	m_usCrowbar = PRECACHE_EVENT ( 1, "events/crowbar.sc" );
 }
@@ -88,6 +107,8 @@ int CCrowbar::GetItemInfo(ItemInfo *p)
 
 BOOL CCrowbar::Deploy( )
 {
+	if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess) )
+		return DefaultDeploy( "models/v_zclaws.mdl", "models/p_crowbar.mdl", CROWBAR_DRAW, "crowbar" );
 	return DefaultDeploy( "models/v_crowbar.mdl", "models/p_crowbar.mdl", CROWBAR_DRAW, "crowbar" );
 }
 
@@ -148,7 +169,12 @@ void CCrowbar::PrimaryAttack()
 	if (! Swing( 1 ))
 	{
 		SetThink( SwingAgain );
-		pev->nextthink = gpGlobals->time + 0.1;
+
+		// Zombie Edition: the crabsuit claws swing again sooner
+		if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess) )
+			pev->nextthink = gpGlobals->time + 1;
+		else
+			pev->nextthink = gpGlobals->time + 3;
 	}
 }
 
@@ -193,7 +219,7 @@ int CCrowbar::Swing( int fFirst )
 	}
 #endif
 
-	PLAYBACK_EVENT_FULL( FEV_NOTHOST, m_pPlayer->edict(), m_usCrowbar, 
+	PLAYBACK_EVENT_FULL( 0, m_pPlayer->edict(), m_usCrowbar, 
 	0.0, (float *)&g_vecZero, (float *)&g_vecZero, 0, 0, 0,
 	0.0, 0, 0.0 );
 
@@ -203,10 +229,20 @@ int CCrowbar::Swing( int fFirst )
 		if (fFirst)
 		{
 			// miss
-			m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 0.5;
+			m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 1.0f;
 			
 			// player "shoot" animation
 			m_pPlayer->SetAnimation( PLAYER_ATTACK1 );
+
+			switch( ((m_iSwing++) % 2) + 1 )
+			{
+			case 0:
+				SendWeaponAnim( CROWBAR_ATTACK1MISS ); break;
+			case 1:
+				SendWeaponAnim( CROWBAR_ATTACK2MISS ); break;
+			case 2:
+				SendWeaponAnim( CROWBAR_ATTACK3MISS ); break;
+			}
 		}
 	}
 	else
@@ -256,11 +292,11 @@ int CCrowbar::Swing( int fFirst )
 				switch( RANDOM_LONG(0,2) )
 				{
 				case 0:
-					EMIT_SOUND(ENT(m_pPlayer->pev), CHAN_WEAPON, "weapons/cbar_hitbod1.wav", 1, ATTN_NORM); break;
+					EMIT_SOUND(ENT(m_pPlayer->pev), CHAN_ITEM, "zombie/claw_strike1.wav", 1, ATTN_NORM); break;
 				case 1:
-					EMIT_SOUND(ENT(m_pPlayer->pev), CHAN_WEAPON, "weapons/cbar_hitbod2.wav", 1, ATTN_NORM); break;
+					EMIT_SOUND(ENT(m_pPlayer->pev), CHAN_ITEM, "zombie/claw_strike2.wav", 1, ATTN_NORM); break;
 				case 2:
-					EMIT_SOUND(ENT(m_pPlayer->pev), CHAN_WEAPON, "weapons/cbar_hitbod3.wav", 1, ATTN_NORM); break;
+					EMIT_SOUND(ENT(m_pPlayer->pev), CHAN_ITEM, "zombie/claw_strike3.wav", 1, ATTN_NORM); break;
 				}
 				m_pPlayer->m_iWeaponVolume = CROWBAR_BODYHIT_VOLUME;
 				if (!pEntity->IsAlive() )
@@ -288,14 +324,18 @@ int CCrowbar::Swing( int fFirst )
 			}
 
 			// also play crowbar strike
-			switch( RANDOM_LONG(0,1) )
+			// Zombie Edition: only the crabsuit grunts as it claws
+			if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT_guess) )
 			{
-			case 0:
-				EMIT_SOUND_DYN(ENT(m_pPlayer->pev), CHAN_ITEM, "weapons/cbar_hit1.wav", fvolbar, ATTN_NORM, 0, 98 + RANDOM_LONG(0,3)); 
-				break;
-			case 1:
-				EMIT_SOUND_DYN(ENT(m_pPlayer->pev), CHAN_ITEM, "weapons/cbar_hit2.wav", fvolbar, ATTN_NORM, 0, 98 + RANDOM_LONG(0,3)); 
-				break;
+				switch( RANDOM_LONG(0,1) )
+				{
+				case 0:
+					EMIT_SOUND_DYN(ENT(m_pPlayer->pev), CHAN_ITEM, "zombie/zo_attack1.wav", fvolbar, ATTN_NORM, 0, 98 + RANDOM_LONG(0,3));
+					break;
+				case 1:
+					EMIT_SOUND_DYN(ENT(m_pPlayer->pev), CHAN_ITEM, "zombie/zo_attack2.wav", fvolbar, ATTN_NORM, 0, 98 + RANDOM_LONG(0,3));
+					break;
+				}
 			}
 
 			// delay the decal a bit
@@ -304,10 +344,10 @@ int CCrowbar::Swing( int fFirst )
 
 		m_pPlayer->m_iWeaponVolume = flVol * CROWBAR_WALLHIT_VOLUME;
 #endif
-		m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 0.25;
+		m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 0.8;
 		
 		SetThink( Smack );
-		pev->nextthink = UTIL_WeaponTimeBase() + 0.2;
+		pev->nextthink = UTIL_WeaponTimeBase() + 0.75;
 
 		
 	}

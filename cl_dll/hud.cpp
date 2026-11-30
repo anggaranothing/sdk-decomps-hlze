@@ -29,12 +29,14 @@
 #include "demo.h"
 #include "demo_api.h"
 
+void ZEMenu_HookMessages_guess( void );
+
 extern client_sprite_t *GetSpriteList(client_sprite_t *pList, const char *psz, int iRes, int iCount);
 
 extern cvar_t *sensitivity;
 cvar_t *cl_lw = NULL;
-cvar_t *cl_rollspeed;
-cvar_t *cl_rollangle;
+cvar_t *cl_rollangle = NULL;
+cvar_t *cl_rollspeed = NULL;
 
 void ShutdownInput (void);
 
@@ -211,6 +213,11 @@ int __MsgFunc_AllowSpec(const char *pszName, int iSize, void *pbuf)
 		return gViewPort->MsgFunc_AllowSpec( pszName, iSize, pbuf );
 	return 0;
 }
+
+int __MsgFunc_Galluc(const char *pszName, int iSize, void *pbuf)
+{
+	return gHUD.MsgFunc_Galluc( pszName, iSize, pbuf );
+}
  
 // This is called every time the DLL is loaded
 void CHud :: Init( void )
@@ -246,6 +253,7 @@ void CHud :: Init( void )
 
 	// VGUI Menus
 	HOOK_MESSAGE( VGUIMenu );
+	HOOK_MESSAGE( Galluc );
 
 	m_iLogo = 0;
 	m_iFOV = 0;
@@ -289,10 +297,14 @@ void CHud :: Init( void )
 
 	m_SayText.Init();
 	m_Menu.Init();
+	m_Exp_guess.Init();
+	m_ZEMenu_guess.Init();
 
-	cl_rollangle = gEngfuncs.pfnRegisterVariable ( "cl_rollangle", "0.65", FCVAR_CLIENTDLL|FCVAR_ARCHIVE );
-	cl_rollspeed = gEngfuncs.pfnRegisterVariable ( "cl_rollspeed", "300", FCVAR_CLIENTDLL|FCVAR_ARCHIVE );
+	// Zombie Edition: Quake-style view roll
+	cl_rollangle = gEngfuncs.pfnRegisterVariable( "cl_rollangle", "0.65", FCVAR_CLIENTDLL|FCVAR_ARCHIVE );
+	cl_rollspeed = gEngfuncs.pfnRegisterVariable( "cl_rollspeed", "300", FCVAR_CLIENTDLL|FCVAR_ARCHIVE );
 	
+	ZEMenu_HookMessages_guess();
 	ServersInit();
 
 	MsgFunc_ResetHUD(0, 0, NULL );
@@ -342,6 +354,7 @@ void CHud :: VidInit( void )
 	m_scrinfo.iSize = sizeof(m_scrinfo);
 	GetScreenInfo(&m_scrinfo);
 
+
 	// ----------
 	// Load Sprites
 	// ---------
@@ -349,6 +362,11 @@ void CHud :: VidInit( void )
 	
 	m_hsprLogo = 0;	
 	m_hsprCursor = 0;
+
+	m_iGalluc_guess = 0;
+	m_flGallucAmount_guess = 0;
+	m_flGallucNext_guess = gEngfuncs.GetClientTime();
+	m_iGallucReset_guess = 1;
 
 	if (ScreenWidth < 640)
 		m_iRes = 320;
@@ -436,6 +454,8 @@ void CHud :: VidInit( void )
 	m_AmmoSecondary.VidInit();
 	m_TextMessage.VidInit();
 	m_StatusIcons.VidInit();
+	m_Exp_guess.VidInit();
+	m_ZEMenu_guess.VidInit();
 }
 
 int CHud::MsgFunc_Logo(const char *pszName,  int iSize, void *pbuf)

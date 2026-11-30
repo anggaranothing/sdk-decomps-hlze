@@ -321,6 +321,10 @@ called each time a player uses a "cmd" command
 extern float g_flWeaponCheat;
 
 // Use CMD_ARGV,  CMD_ARGV, and CMD_ARGC to get pointers the character string command.
+extern int gmsgT1Chckd;
+extern int gmsgT2NewBut;
+extern int gmsgT2Chckd;
+
 void ClientCommand( edict_t *pEntity )
 {
 	const char *pcmd = CMD_ARGV(0);
@@ -330,6 +334,7 @@ void ClientCommand( edict_t *pEntity )
 	if ( !pEntity->pvPrivateData )
 		return;
 
+	CBasePlayer *pPlayer = (CBasePlayer *)GET_PRIVATE(pEntity);
 	entvars_t *pev = &pEntity->v;
 
 	if ( FStrEq(pcmd, "say" ) )
@@ -376,6 +381,592 @@ void ClientCommand( edict_t *pEntity )
 	else if (FStrEq(pcmd, "lastinv" ))
 	{
 		GetClassPtr((CBasePlayer *)pev)->SelectLastItem();
+	}
+	else if (FStrEq(pcmd, "specabil" ))
+	{
+		// Zombie Edition: the class ability
+		if ( pPlayer->GetUpgrade_guess( 13 ) )
+		{
+			GetClassPtr((CBasePlayer *)pev)->ToggleFrenzy_guess();
+		}
+		else if ( pPlayer->GetUpgrade_guess( 18 ) )
+		{
+			GetClassPtr((CBasePlayer *)pev)->CommandBrood_guess();
+		}
+		else if ( pPlayer->GetUpgrade_guess( 12 ) )
+		{
+			GetClassPtr((CBasePlayer *)pev)->ClawsLeap_guess();
+		}
+	}
+	else if (FStrEq(pcmd, "specabil2" ))
+	{
+		if ( pPlayer->GetUpgrade_guess( 17 ) )
+		{
+			GetClassPtr((CBasePlayer *)pev)->StartResurrect_guess();
+		}
+	}
+	else if (FStrEq(pcmd, "lum" ))
+	{
+		GetClassPtr((CBasePlayer *)pev)->UpdateStealth_guess( atoi( CMD_ARGV(1) ) );
+	}
+	// Zombie Edition: the upgrade menu
+	else if ( FStrEq( pcmd, "zomtypechoose0" ) && FBitSet( pPlayer->pev->flags, FL_CLIENT ) )
+	{
+		ALERT( at_console, "You've chosen the Crasher! Experience and class check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 10 && pPlayer->GetZombieClass_guess() == 0 )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 10 );
+			ALERT( at_console, "Passed! You are now Crasher.\n" );
+			pPlayer->SetZombieClass_guess( 1 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT1Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 1 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy. " );
+			if ( pPlayer->GetExperience_guess() < 10 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetZombieClass_guess() != 0 )
+			{
+				ALERT( at_console, "You already have tier1\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose1" ) )
+	{
+		ALERT( at_console, "You've chosen the Rusher! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 10 && pPlayer->GetZombieClass_guess() == 0 )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 10 );
+			ALERT( at_console, "Passed! You are now Rusher.\n" );
+			pPlayer->SetZombieClass_guess( 2 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT1Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 2 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 10 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetZombieClass_guess() != 0 )
+			{
+				ALERT( at_console, "You already have tier1\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose2" ) )
+	{
+		ALERT( at_console, "You've chosen the Breeder! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 10 && pPlayer->GetZombieClass_guess() == 0 )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 10 );
+			ALERT( at_console, "Passed! You are now Breeder.\n" );
+			pPlayer->SetZombieClass_guess( 3 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT1Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 3 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 10 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetZombieClass_guess() != 0 )
+			{
+				ALERT( at_console, "You already have tier1\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose99" ) )
+	{
+		ALERT( at_console, "Developer command. Zombie type...\n" );
+		if ( pPlayer->GetZombieClass_guess() )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() + 10 );
+			pPlayer->SetZombieClass_guess( 0 );
+			pPlayer->SetUpgrade_guess( 99 );
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy. You don't have tier1 to remove it." );
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose10" ) )
+	{
+		ALERT( at_console, "You've chosen Health Up! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 30 && !pPlayer->GetUpgrade_guess( 0 ) )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 30 );
+			ALERT( at_console, "Passed! Your max health has increased by 5.\n" );
+			pPlayer->SetUpgrade_guess( 0 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2NewBut, NULL, ENT(pev) );
+				WRITE_BYTE( 14 );
+			MESSAGE_END();
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 10 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 30 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetUpgrade_guess( 0 ) )
+			{
+				ALERT( at_console, "You already have Health Up\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose11" ) )
+	{
+		ALERT( at_console, "You've chosen Armor Up! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 30 && !pPlayer->GetUpgrade_guess( 1 ) )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 30 );
+			ALERT( at_console, "Passed! Armor you gains had increased!\n" );
+			pPlayer->SetUpgrade_guess( 1 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2NewBut, NULL, ENT(pev) );
+				WRITE_BYTE( 12 );
+			MESSAGE_END();
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 11 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 30 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetUpgrade_guess( 1 ) )
+			{
+				ALERT( at_console, "You already have Armor Up\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose12" ) )
+	{
+		ALERT( at_console, "You've chosen Acid Throw! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 30 && !pPlayer->GetUpgrade_guess( 2 ) )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 30 );
+			ALERT( at_console, "Passed! You can throw acid now.\n" );
+			pPlayer->SetUpgrade_guess( 2 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 12 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 30 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetUpgrade_guess( 2 ) )
+			{
+				ALERT( at_console, "You already have Acid Throw\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose20" ) )
+	{
+		ALERT( at_console, "You've chosen Long Jump! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 30 && !pPlayer->GetUpgrade_guess( 3 ) )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 30 );
+			ALERT( at_console, "Passed! You can now jump faster and longer!.\n" );
+			pPlayer->SetUpgrade_guess( 3 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 20 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 30 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetUpgrade_guess( 3 ) )
+			{
+				ALERT( at_console, "You already have Long Jump\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose21" ) )
+	{
+		ALERT( at_console, "You've chosen Silent Walk! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 30 && !pPlayer->GetUpgrade_guess( 4 ) )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 30 );
+			ALERT( at_console, "Passed! Your steps are silent now!.\n" );
+			pPlayer->SetUpgrade_guess( 4 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2NewBut, NULL, ENT(pev) );
+				WRITE_BYTE( 16 );
+			MESSAGE_END();
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 21 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 30 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetUpgrade_guess( 4 ) )
+			{
+				ALERT( at_console, "You already have Silent Walk\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose22" ) )
+	{
+		ALERT( at_console, "You've chosen Ignore Armor! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 30 && !pPlayer->GetUpgrade_guess( 5 ) )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 30 );
+			ALERT( at_console, "Passed! Your hits will now ignore defence.\n" );
+			pPlayer->SetUpgrade_guess( 5 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2NewBut, NULL, ENT(pev) );
+				WRITE_BYTE( 17 );
+			MESSAGE_END();
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 22 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 30 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetUpgrade_guess( 5 ) )
+			{
+				ALERT( at_console, "You already have Ignore Armor\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose30" ) )
+	{
+		ALERT( at_console, "You've chosen Ammo Up! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 30 && !pPlayer->GetUpgrade_guess( 6 ) )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 30 );
+			ALERT( at_console, "Passed! You can carry more headcrabs and barnacles now.\n" );
+			pPlayer->SetUpgrade_guess( 6 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2NewBut, NULL, ENT(pev) );
+				WRITE_BYTE( 10 );
+			MESSAGE_END();
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2NewBut, NULL, ENT(pev) );
+				WRITE_BYTE( 18 );
+			MESSAGE_END();
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 30 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 30 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetUpgrade_guess( 6 ) )
+			{
+				ALERT( at_console, "You already have Ammo Up\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose31" ) )
+	{
+		ALERT( at_console, "You've chosen Barnacles! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 30 && !pPlayer->GetUpgrade_guess( 7 ) )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 30 );
+			ALERT( at_console, "Passed! You can now use barnacles as weapon.\n" );
+			pPlayer->SetUpgrade_guess( 7 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 31 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 30 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetUpgrade_guess( 7 ) )
+			{
+				ALERT( at_console, "You already have Barnacles\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose32" ) )
+	{
+		ALERT( at_console, "You've chosen Zombie Commands! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 30 && !pPlayer->GetUpgrade_guess( 8 ) )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 30 );
+			ALERT( at_console, "Passed! You can now command other zombies to follow you.\n" );
+			pPlayer->SetUpgrade_guess( 8 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 32 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 30 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetUpgrade_guess( 8 ) )
+			{
+				ALERT( at_console, "You already have Zombie Commands\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose40" ) )
+	{
+		ALERT( at_console, "You've chosen Regeneration! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 100 && !pPlayer->GetUpgrade_guess( 10 ) )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 100 );
+			ALERT( at_console, "Passed! Now your hp will slowly regenerate.\n" );
+			pPlayer->SetUpgrade_guess( 10 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 40 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 100 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetUpgrade_guess( 10 ) )
+			{
+				ALERT( at_console, "You already have Regeneration\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose41" ) )
+	{
+		ALERT( at_console, "You've chosen 30 percent damage from bullets! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 100 && !pPlayer->GetUpgrade_guess( 11 ) )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 100 );
+			ALERT( at_console, "Passed! Now you will have only 30% of bullet dmg.\n" );
+			pPlayer->SetUpgrade_guess( 11 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 41 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 100 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetUpgrade_guess( 11 ) )
+			{
+				ALERT( at_console, "You already have 30 percent damage from bullets\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose42" ) )
+	{
+		ALERT( at_console, "You've chosen Rockets! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 100 && !pPlayer->GetUpgrade_guess( 12 ) )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 100 );
+			ALERT( at_console, "Passed! Now you can use Rockets as weapon.\n" );
+			pPlayer->SetUpgrade_guess( 12 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 42 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 100 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetUpgrade_guess( 12 ) )
+			{
+				ALERT( at_console, "You already have Rockets!\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose50" ) )
+	{
+		ALERT( at_console, "You've chosen Frenzy! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 100 && !pPlayer->GetUpgrade_guess( 13 ) )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 100 );
+			ALERT( at_console, "Passed! Now you can use Frenzy ability.\n" );
+			pPlayer->SetUpgrade_guess( 13 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 50 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 100 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetUpgrade_guess( 13 ) )
+			{
+				ALERT( at_console, "You already have Frenzy!\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose51" ) )
+	{
+		ALERT( at_console, "You've chosen Stealth! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 100 && !pPlayer->GetUpgrade_guess( 14 ) )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 100 );
+			ALERT( at_console, "Passed! Now you can hide in shadows.\n" );
+			pPlayer->SetUpgrade_guess( 14 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 51 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 100 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetUpgrade_guess( 14 ) )
+			{
+				ALERT( at_console, "You already have Stealth!\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose52" ) )
+	{
+		ALERT( at_console, "You've chosen Critical Strike! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 100 && !pPlayer->GetUpgrade_guess( 15 ) )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 100 );
+			ALERT( at_console, "Passed! Now you kill unawared enemies with one strike!\n" );
+			pPlayer->SetUpgrade_guess( 15 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 52 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 100 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetUpgrade_guess( 15 ) )
+			{
+				ALERT( at_console, "You already have Critical Strike!\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose60" ) )
+	{
+		ALERT( at_console, "You've chosen BabyCrab! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 100 && !pPlayer->GetUpgrade_guess( 16 ) )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 100 );
+			ALERT( at_console, "Passed! Now you can use Babycrab gun!\n" );
+			pPlayer->SetUpgrade_guess( 16 );
+			CBaseEntity::Create( "weapon_babycrab", pPlayer->pev->origin, pPlayer->pev->angles, ENT(pPlayer->pev) );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 60 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 100 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetUpgrade_guess( 16 ) )
+			{
+				ALERT( at_console, "You already have Babycrab gun!\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose61" ) )
+	{
+		ALERT( at_console, "You've chosen Crabcarrier! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 100 && !pPlayer->GetUpgrade_guess( 17 ) )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 100 );
+			ALERT( at_console, "Passed! Now you can put carry headcrabs on your back.\n" );
+			pPlayer->SetUpgrade_guess( 17 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 61 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 100 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetUpgrade_guess( 17 ) )
+			{
+				ALERT( at_console, "You already have Crabcarrier!\n" );
+			}
+		}
+	}
+	else if ( FStrEq( pcmd, "zomtypechoose62" ) )
+	{
+		ALERT( at_console, "You've chosen Dummy! Experience check....\n" );
+		if ( pPlayer->GetExperience_guess() >= 100 && !pPlayer->GetUpgrade_guess( 18 ) )
+		{
+			pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() - 100 );
+			ALERT( at_console, "Passed! Now you can do something!\n" );
+			pPlayer->SetUpgrade_guess( 18 );
+			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
+				WRITE_BYTE( 62 );
+			MESSAGE_END();
+		}
+		else
+		{
+			ALERT( at_console, "No, buddy.\n" );
+			if ( pPlayer->GetExperience_guess() < 100 )
+			{
+				ALERT( at_console, "Give me more money...\n" );
+			}
+			if ( pPlayer->GetUpgrade_guess( 18 ) )
+			{
+				ALERT( at_console, "You already have Dummy!\n" );
+			}
+		}
 	}
 	else if ( g_pGameRules->ClientCommand( GetClassPtr((CBasePlayer *)pev), pcmd ) )
 	{
@@ -556,7 +1147,8 @@ void ClientPrecache( void )
 	// PRECACHE_SOUND("player/pl_jumpland2.wav");		// UNDONE: play 2x step sound
 	
 	PRECACHE_SOUND("player/pl_fallpain2.wav");		
-	PRECACHE_SOUND("player/pl_fallpain3.wav");		
+	PRECACHE_SOUND("player/pl_fallpain3.wav");
+	PRECACHE_SOUND("zombie/zo_pain1.wav");
 	
 	PRECACHE_SOUND("player/pl_step1.wav");		// walk on concrete
 	PRECACHE_SOUND("player/pl_step2.wav");
@@ -640,6 +1232,7 @@ void ClientPrecache( void )
 	PRECACHE_SOUND("player/pl_pain7.wav");
 
 	PRECACHE_MODEL("models/player.mdl");
+	PRECACHE_MODEL("models/headcrab.mdl");
 
 	// hud sounds
 
@@ -658,6 +1251,27 @@ void ClientPrecache( void )
 	PRECACHE_SOUND("player/geiger3.wav");
 	PRECACHE_SOUND("player/geiger2.wav");
 	PRECACHE_SOUND("player/geiger1.wav");
+
+	// Zombie Edition
+	PRECACHE_SOUND("player/leap1.wav");
+	PRECACHE_SOUND("player/fz_scream1.wav");
+	PRECACHE_SOUND("player/fz_frenzy1.wav");
+	UTIL_PrecacheOther("monster_zombie_dead");
+	PRECACHE_MODEL("models/zombie_body.mdl");
+	PRECACHE_SOUND("zombie/zombie_voice_idle1.wav");
+	PRECACHE_SOUND("zombie/zombie_voice_idle2.wav");
+	PRECACHE_SOUND("zombie/zombie_voice_idle3.wav");
+	PRECACHE_SOUND("zombie/zombie_voice_idle4.wav");
+	PRECACHE_SOUND("zombie/zombie_voice_idle5.wav");
+	PRECACHE_SOUND("zombie/zombie_voice_idle6.wav");
+	PRECACHE_SOUND("zombie/zombie_voice_idle7.wav");
+	PRECACHE_SOUND("zombie/zombie_voice_idle8.wav");
+	PRECACHE_SOUND("zombie/zombie_voice_idle9.wav");
+	PRECACHE_SOUND("zombie/zombie_voice_idle10.wav");
+	PRECACHE_SOUND("zombie/zombie_voice_idle11.wav");
+	PRECACHE_SOUND("zombie/zombie_voice_idle12.wav");
+	PRECACHE_SOUND("zombie/zombie_voice_idle13.wav");
+	PRECACHE_SOUND("zombie/zombie_voice_idle14.wav");
 
 	if (giPrecacheGrunt)
 		UTIL_PrecacheOther("monster_human_grunt");
@@ -932,15 +1546,14 @@ int AddToFullPack( struct entity_state_s *state, int e, edict_t *ent, edict_t *h
 	state->skin       = ent->v.skin;
 	state->effects    = ent->v.effects;
 
-	// This non-player entity is being moved by the game .dll and not the physics simulation system
-	//  make sure that we interpolate it's position on the client if it moves
-	if ( !player &&
-		 ent->v.animtime &&
-		 ent->v.velocity[ 0 ] == 0 && 
-		 ent->v.velocity[ 1 ] == 0 && 
-		 ent->v.velocity[ 2 ] == 0 )
+	// Zombie Edition: only flying entities are interpolated
+	if ( ent->v.flags & FL_FLY )
 	{
 		state->eflags |= EFLAG_SLERP;
+	}
+	else
+	{
+		state->eflags &= ~EFLAG_SLERP;
 	}
 
 	state->scale	  = ent->v.scale;
@@ -1511,6 +2124,18 @@ int	ConnectionlessPacket( const struct netadr_s *net_from, const char *args, cha
 	// Since we don't listen for anything here, just respond that it's a bogus message
 	// If we didn't reject the message, we'd return 1 for success instead.
 	return 0;
+}
+
+// Zombie Edition: run speed per zombie class
+int CBasePlayer :: GetMaxSpeed_guess( void )
+{
+	if ( zombieclass == 1 )
+		return 80;
+	if ( zombieclass == 2 )
+		return IsHeadCrabNow ? 220 : 270;
+	if ( zombieclass == 3 || !zombieclass )
+		return IsHeadCrabNow ? 88 : 110;
+	return 270;
 }
 
 /*

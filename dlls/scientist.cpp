@@ -26,6 +26,8 @@
 #include	"scripted.h"
 #include	"animation.h"
 #include	"soundent.h"
+#include	"weapons.h"
+#include	"player.h"
 
 
 #define		NUM_SCIENTIST_HEADS		4 // four heads available for scientist model
@@ -39,6 +41,7 @@ enum
 	SCHED_STARTLE,
 	SCHED_TARGET_CHASE_SCARED,
 	SCHED_TARGET_FACE_SCARED,
+	SCHED_SCIENTIST_COVER_AND_RELOAD,
 };
 
 enum
@@ -58,6 +61,14 @@ enum
 #define		SCIENTIST_AE_HEAL		( 1 )
 #define		SCIENTIST_AE_NEEDLEON	( 2 )
 #define		SCIENTIST_AE_NEEDLEOFF	( 3 )
+// Zombie Edition
+#define		SCIENTIST_AE_SHOOT		( 4 )
+#define		SCIENTIST_AE_KICK		( 5 )
+#define		SCIENTIST_AE_RELOAD		( 6 )
+
+#define		SCIENTIST_WEAPON_BERETTA	1
+#define		SCIENTIST_WEAPON_M16		2
+#define		SCIENTIST_WEAPON_SPAS12		3
 
 //=======================================================
 // Scientist
@@ -74,7 +85,9 @@ public:
 	void HandleAnimEvent( MonsterEvent_t *pEvent );
 	void RunTask( Task_t *pTask );
 	void StartTask( Task_t *pTask );
-	int	ObjectCaps( void ) { return CTalkMonster :: ObjectCaps() | FCAP_IMPULSE_USE; }
+	int	ObjectCaps( void ) { return CTalkMonster :: ObjectCaps() | FCAP_CONTINUOUS_USE; }
+	int	IsScientist_guess( void ) { return 1; }
+	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	int TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker, float flDamage, int bitsDamageType);
 	virtual int FriendNumber( int arrayNumber );
 	void SetActivity ( Activity newActivity );
@@ -107,7 +120,34 @@ public:
 
 	CUSTOM_SCHEDULES;
 
-private:	
+	// Zombie Edition: armed scientists
+	CBaseEntity *Kick( void );
+	void CheckAmmo( void );
+	void DropGun_guess( void );
+	void FindWeapon_guess( void );
+	void MoveToWeapon_guess( Vector vecWeapon );
+	void PickupWeapon_guess( void );
+	void PickupAmmo_guess( void );
+	BOOL CheckMeleeAttack1( float flDot, float flDist );
+	BOOL CheckRangeAttack1( float flDot, float flDist );
+	void FirePistol_guess( void );
+	void Shotgun( void );
+	void Shoot( void );
+	void Reload_guess( void );
+
+private:
+	// Zombie Edition: feeding on the body
+	int		m_iFood;
+	float	m_flNextCharge;
+	float	m_flSoundTime;
+	float	m_flAnimTime;
+	int		m_cClipSize;
+	int		ClipNum;
+	int		m_iUnknown350_guess;	// walking to a weapon
+	int		m_iBrassShell;
+	int		m_iShotgunShell;
+	float	m_checkAttackTime;
+	BOOL	m_lastAttackCheck;
 	float m_painTime;
 	float m_healTime;
 	float m_fearTime;
@@ -120,9 +160,399 @@ TYPEDESCRIPTION	CScientist::m_SaveData[] =
 	DEFINE_FIELD( CScientist, m_painTime, FIELD_TIME ),
 	DEFINE_FIELD( CScientist, m_healTime, FIELD_TIME ),
 	DEFINE_FIELD( CScientist, m_fearTime, FIELD_TIME ),
+	DEFINE_FIELD( CScientist, m_flNextCharge, FIELD_TIME ),
+	DEFINE_FIELD( CScientist, m_iFood, FIELD_INTEGER ),
+	DEFINE_FIELD( CScientist, m_flSoundTime, FIELD_TIME ),
+	DEFINE_FIELD( CScientist, m_flAnimTime, FIELD_TIME ),
+	DEFINE_FIELD( CScientist, m_cClipSize, FIELD_INTEGER ),
+	DEFINE_FIELD( CScientist, ClipNum, FIELD_INTEGER ),
+	DEFINE_FIELD( CScientist, m_checkAttackTime, FIELD_TIME ),
+	DEFINE_FIELD( CScientist, m_lastAttackCheck, FIELD_BOOLEAN ),
 };
 
 IMPLEMENT_SAVERESTORE( CScientist, CTalkMonster );
+
+//=========================================================
+// Use - Zombie Edition: a player with claws feeds on the body
+//=========================================================
+void CScientist :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
+{
+	if ( !pActivator )
+	{
+		ALERT( at_console, "*ERROR. You are not activator" );
+		return;
+	}
+
+	if ( !pActivator->IsPlayer() )
+	{
+		ALERT( at_console, "*ERROR. You are not player" );
+		return;
+	}
+
+	if ( m_MonsterState != MONSTERSTATE_DEAD )
+	{
+		ALERT( at_console, "*ERROR. Monster is not dead" );
+		return;
+	}
+
+	CBasePlayer *pPlayer = (CBasePlayer *)pActivator;
+
+	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws_guess() )
+	{
+		if ( m_iFood <= 0 )
+		{
+			CGib::SpawnRandomGibs( pev, RANDOM_LONG( 1, 5 ), 1 );
+			UTIL_Remove( this );
+			return;
+		}
+
+		if ( m_flAnimTime <= gpGlobals->time )
+		{
+			MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, pActivator->pev );
+				WRITE_BYTE( 11 );
+				WRITE_BYTE( pPlayer->GetZombieClass_guess() );
+			MESSAGE_END();
+
+			m_flAnimTime = gpGlobals->time + 2;
+			m_flNextCharge = gpGlobals->time + 0.54;
+			m_flSoundTime = gpGlobals->time + 0.54;
+		}
+
+		if ( m_flSoundTime <= gpGlobals->time )
+		{
+			int iSound = RANDOM_LONG( 0, 2 );
+
+			if ( iSound == 0 )
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite1.wav", 1, ATTN_NORM );
+			else if ( iSound == 1 )
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite2.wav", 1, ATTN_NORM );
+			else
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite3.wav", 1, ATTN_NORM );
+
+
+			m_flSoundTime = gpGlobals->time + 1;
+		}
+
+		if ( m_flNextCharge < gpGlobals->time )
+		{
+			if ( pPlayer->GetUpgrade_guess( 1 ) )
+				pActivator->pev->armorvalue += 1;
+
+			pActivator->pev->armorvalue += 2;
+			pActivator->TakeHealth( 2, DMG_GENERIC );
+
+			if ( RANDOM_LONG( 0, 1 ) == 1 )
+				pPlayer->SetExperience_guess( pPlayer->GetExperience_guess() + 1 );
+
+			m_iFood -= 2;
+			m_flNextCharge = gpGlobals->time + 0.333;
+		}
+	}
+}
+
+//=========================================================
+// Zombie Edition: weapon handling
+//=========================================================
+CBaseEntity *CScientist :: Kick( void )
+{
+	TraceResult tr;
+
+	UTIL_MakeVectors( pev->angles );
+	Vector vecStart = pev->origin;
+	vecStart.z += pev->size.z * 0.5;
+	Vector vecEnd = vecStart + (gpGlobals->v_forward * 64);
+
+	UTIL_TraceHull( vecStart, vecEnd, dont_ignore_monsters, head_hull, ENT(pev), &tr );
+
+	if ( tr.pHit )
+	{
+		CBaseEntity *pEntity = CBaseEntity::Instance( tr.pHit );
+		return pEntity;
+	}
+
+	return NULL;
+}
+
+void CScientist :: CheckAmmo ( void )
+{
+	if ( m_cAmmoLoaded <= 0 )
+	{
+		SetConditions(bits_COND_NO_AMMO_LOADED);
+	}
+}
+
+void CScientist :: DropGun_guess( void )
+{
+	if ( ClipNum == -1 )
+	{
+		Vector	vecGunPos;
+		Vector	vecGunAngles;
+
+		GetAttachment( 0, vecGunPos, vecGunAngles );
+		SetBodygroup( 3, 0 );
+
+		if ( pev->weapons == SCIENTIST_WEAPON_SPAS12 )
+		{
+			DropItem( "misc_shotgun_empty", vecGunPos, vecGunAngles );
+		}
+		else if ( pev->weapons == SCIENTIST_WEAPON_M16 )
+		{
+			DropItem( "misc_mp5_empty", vecGunPos, vecGunAngles );
+		}
+		else
+		{
+			DropItem( "misc_9mmhandgun_empty", vecGunPos, vecGunAngles );
+		}
+
+		pev->weapons = 0;
+		GetAttachment( 0, vecGunPos, vecGunAngles );
+		FindWeapon_guess();
+		ClipNum = -2;
+	}
+}
+
+void CScientist :: FindWeapon_guess( void )
+{
+	Vector vecWeapon;
+	CBaseEntity *pList[100];
+	Vector delta( 1024, 1024, 1024 );
+
+	vecWeapon = Vector( 0, 0, 0 );
+
+	int count = UTIL_EntitiesInBox( pList, 100, pev->origin - delta, pev->origin + delta, FL_ONGROUND );
+
+	for ( int i = 0; i < count; i++ )
+	{
+		CBaseEntity *pEntity = pList[i];
+
+		if ( pEntity )
+		{
+			if ( FClassnameIs( pEntity->pev, "weapon_9mmAR" ) || FClassnameIs( pEntity->pev, "weapon_shotgun" ) || FClassnameIs( pEntity->pev, "weapon_9mmhandgun" ) )
+			{
+				Vector vecDir = pEntity->pev->origin - pev->origin;
+				vecDir = vecDir.Normalize();
+				Vector vecDest = pEntity->pev->origin - vecDir * 72;
+
+				if ( pev->origin.z - vecDest.z < pev->size.z - 10 )
+				{
+					vecDest.z = pev->origin.z;
+
+					if ( BuildRoute( vecDest, bits_MF_TO_LOCATION, NULL ) )
+					{
+						vecWeapon = vecDest;
+						m_hWeapon_guess = pEntity;
+						MoveToWeapon_guess( vecWeapon );
+						return;
+					}
+				}
+				else
+					return;
+			}
+		}
+	}
+
+	GetScheduleOfType( 21 );
+}
+
+void CScientist :: MoveToWeapon_guess( Vector vecWeapon )
+{
+	ALERT( at_console, "Moving to weapon...\n" );
+
+	if ( vecWeapon )
+	{
+		MoveToLocation( ACT_RUN, 0, vecWeapon );
+		m_iUnknown350_guess = 1;
+	}
+	else
+	{
+		ALERT( at_console, "Scientist says - there is no avaible weapons.\n" );
+	}
+}
+
+void CScientist :: PickupWeapon_guess( void )
+{
+	if ( m_hWeapon_guess != NULL )
+	{
+		Vector vecTarget = m_hWeapon_guess->pev->origin;
+		Vector vecSrc = pev->origin;
+
+		if ( (vecTarget - vecSrc).Length() <= 86 )
+		{
+			CBaseEntity *pWeapon = m_hWeapon_guess;
+
+			if ( FClassnameIs( pWeapon->pev, "weapon_9mmAR" ) )
+			{
+				pev->weapons = SCIENTIST_WEAPON_M16;
+				SetBodygroup( 3, 3 );
+				m_cClipSize = 30;
+			}
+			else if ( FClassnameIs( pWeapon->pev, "weapon_9mmhandgun" ) )
+			{
+				pev->weapons = SCIENTIST_WEAPON_BERETTA;
+				SetBodygroup( 3, 1 );
+				m_cClipSize = 17;
+			}
+			else if ( FClassnameIs( pWeapon->pev, "weapon_shotgun" ) )
+			{
+				pev->weapons = SCIENTIST_WEAPON_SPAS12;
+				SetBodygroup( 3, 2 );
+				m_cClipSize = 8;
+			}
+
+			m_cAmmoLoaded = m_cClipSize;
+			ClipNum = 0;
+			UTIL_Remove( pWeapon );
+			PickupAmmo_guess();
+			GetScheduleOfType( 15 );
+		}
+	}
+}
+
+void CScientist :: PickupAmmo_guess( void )
+{
+	CBaseEntity *pList[100];
+	Vector delta( 64, 64, 64 );
+
+	int count = UTIL_EntitiesInBox( pList, 100, pev->origin - delta, pev->origin + delta, FL_ONGROUND );
+
+	for ( int i = 0; i < count; i++ )
+	{
+		CBaseEntity *pEntity = pList[i];
+
+		if ( pEntity )
+		{
+			if ( pev->weapons == SCIENTIST_WEAPON_SPAS12 )
+			{
+				if ( !FClassnameIs( pEntity->pev, "ammo_buckshot" ) )
+					continue;
+			}
+			else if ( pev->weapons == SCIENTIST_WEAPON_M16 )
+			{
+				if ( !FClassnameIs( pEntity->pev, "ammo_9mmbox" ) || !FClassnameIs( pEntity->pev, "ammo_mp5clip" ) )
+					continue;
+			}
+			else if ( pev->weapons == SCIENTIST_WEAPON_BERETTA )
+			{
+				if ( !FClassnameIs( pEntity->pev, "ammo_9mmbox" ) || !FClassnameIs( pEntity->pev, "ammo_9mmclip" ) )
+					continue;
+			}
+
+			ClipNum++;
+			UTIL_Remove( pEntity );
+		}
+	}
+}
+
+BOOL CScientist :: CheckMeleeAttack1 ( float flDot, float flDist )
+{
+	return FALSE;
+}
+
+BOOL CScientist :: CheckRangeAttack1 ( float flDot, float flDist )
+{
+	if ( ClipNum >= 0 && flDist <= 1024 && flDot >= 0.5 && flDist >= 64 && gpGlobals->time > m_checkAttackTime )
+	{
+		TraceResult tr;
+
+		Vector shootOrigin = pev->origin + Vector( 0, 0, 55 );
+		CBaseEntity *pEnemy = m_hEnemy;
+		Vector shootTarget = ( (pEnemy->BodyTarget( shootOrigin ) - pEnemy->pev->origin) + m_vecEnemyLKP );
+		UTIL_TraceLine( shootOrigin, shootTarget, dont_ignore_monsters, ENT(pev), &tr );
+		m_checkAttackTime = gpGlobals->time + 1;
+		if ( tr.flFraction == 1.0 || (tr.pHit != NULL && CBaseEntity::Instance(tr.pHit) == pEnemy) )
+			m_lastAttackCheck = TRUE;
+		else
+			m_lastAttackCheck = FALSE;
+		m_checkAttackTime = gpGlobals->time + 1;
+		return TRUE;
+	}
+	return FALSE;
+}
+
+void CScientist :: FirePistol_guess( void )
+{
+	Vector vecShootOrigin;
+
+	UTIL_MakeVectors(pev->angles);
+	vecShootOrigin = pev->origin + Vector( 0, 0, 55 );
+	Vector vecShootDir = ShootAtEnemy( vecShootOrigin );
+
+	Vector angDir = UTIL_VecToAngles( vecShootDir );
+	SetBlending( 0, angDir.x );
+	pev->effects = EF_MUZZLEFLASH;
+
+	FireBullets(1, vecShootOrigin, vecShootDir, VECTOR_CONE_15DEGREES, 1024, BULLET_MONSTER_9MM );
+
+	int pitchShift = RANDOM_LONG( 0, 20 );
+
+	// Only shift about half the time
+	if ( pitchShift > 10 )
+		pitchShift = 0;
+	else
+		pitchShift -= 5;
+	EMIT_SOUND_DYN( ENT(pev), CHAN_WEAPON, "barney/ba_attack2.wav", 1, ATTN_NORM, 0, 100 + pitchShift );
+
+	CSoundEnt::InsertSound ( bits_SOUND_COMBAT, pev->origin, 384, 0.3 );
+
+	// UNDONE: Reload?
+	m_cAmmoLoaded--;// take away a bullet!
+}
+
+void CScientist :: Shotgun ( void )
+{
+	if (m_hEnemy == NULL)
+	{
+		return;
+	}
+
+	Vector vecShootOrigin, vecShootAngles, vecHandOrigin, vecHandAngles;
+	GetAttachment( 2, vecShootOrigin, vecShootAngles );
+	GetAttachment( 3, vecHandOrigin, vecHandAngles );
+	Vector vecDir;
+	Vector vecAim;
+	vecDir = vecShootOrigin - vecHandOrigin;
+	vecDir = vecDir.Normalize();
+	vecAim = vecShootOrigin + vecDir * 1024;
+
+	UTIL_MakeVectors ( pev->angles );
+
+	entvars_t *pevEnemy = m_hEnemy->pev;
+	Vector angDir;
+	angDir = UTIL_VecToAngles( ShootAtEnemy( vecShootOrigin ) );
+	float flBlend = -angDir.x;
+	SetBlending( 0, flBlend );
+	ALERT( at_console, "Blending = %f\n", flBlend );
+
+	Vector	vecShellVelocity = gpGlobals->v_right * RANDOM_FLOAT(40,90) + gpGlobals->v_up * RANDOM_FLOAT(75,200) + gpGlobals->v_forward * RANDOM_FLOAT(-40, 40);
+	EjectBrass ( vecShootOrigin - vecAim * 24, vecShellVelocity, pev->angles.y, m_iShotgunShell, TE_BOUNCE_SHOTSHELL);
+	FireBullets(gSkillData.hgruntShotgunPellets, vecShootOrigin, vecAim, VECTOR_CONE_20DEGREES, 2048, BULLET_PLAYER_BUCKSHOT, 0 );
+
+	pev->effects |= EF_MUZZLEFLASH;
+}
+
+void CScientist :: Shoot ( void )
+{
+	if (m_hEnemy == NULL)
+	{
+		return;
+	}
+
+	Vector vecShootOrigin = pev->origin + Vector( 0, 0, 55 );
+	Vector vecShootDir = ShootAtEnemy( vecShootOrigin );
+
+	UTIL_MakeVectors ( pev->angles );
+
+	Vector	vecShellVelocity = gpGlobals->v_right * RANDOM_FLOAT(40,90) + gpGlobals->v_up * RANDOM_FLOAT(75,200) + gpGlobals->v_forward * RANDOM_FLOAT(-40, 40);
+	EjectBrass ( vecShootOrigin - vecShootDir * 24, vecShellVelocity, pev->angles.y, m_iBrassShell, TE_BOUNCE_SHELL);
+	FireBullets(1, vecShootOrigin, vecShootDir, VECTOR_CONE_20DEGREES, 2048, BULLET_MONSTER_MP5 );
+
+	pev->effects |= EF_MUZZLEFLASH;
+
+	m_cAmmoLoaded--;// take away a bullet!
+
+	Vector angDir = UTIL_VecToAngles( vecShootDir );
+	SetBlending( 0, angDir.x );
+}
 
 //=========================================================
 // AI Schedules Specific to this monster
@@ -404,6 +834,31 @@ Schedule_t	slFear[] =
 };
 
 
+Task_t	tlScientistHideReload[] =
+{
+	{ TASK_STOP_MOVING,				(float)0					},
+	{ TASK_SET_FAIL_SCHEDULE,		(float)SCHED_RELOAD			},
+	{ TASK_FIND_COVER_FROM_ENEMY,	(float)0					},
+	{ TASK_RUN_PATH,				(float)0					},
+	{ TASK_WAIT_FOR_MOVEMENT,		(float)0					},
+	{ TASK_REMEMBER,				(float)bits_MEMORY_INCOVER	},
+	{ TASK_FACE_ENEMY,				(float)0					},
+	{ TASK_PLAY_SEQUENCE,			(float)ACT_RELOAD			},
+};
+
+Schedule_t slScientistHideReload[] =
+{
+	{
+		tlScientistHideReload,
+		ARRAYSIZE ( tlScientistHideReload ),
+		bits_COND_HEAVY_DAMAGE	|
+		bits_COND_HEAR_SOUND,
+
+		bits_SOUND_DANGER,
+		"ScientistHideReload"
+	}
+};
+
 DEFINE_CUSTOM_SCHEDULES( CScientist )
 {
 	slFollow,
@@ -418,6 +873,7 @@ DEFINE_CUSTOM_SCHEDULES( CScientist )
 	slSciPanic,
 	slFollowScared,
 	slFaceTargetScared,
+	slScientistHideReload,
 };
 
 
@@ -445,7 +901,7 @@ void CScientist :: Scream( void )
 
 Activity CScientist::GetStoppedActivity( void )
 { 
-	if ( m_hEnemy != NULL ) 
+	if ( m_hEnemy != NULL && !pev->weapons )
 		return ACT_EXCITED;
 	return CTalkMonster::GetStoppedActivity();
 }
@@ -479,11 +935,7 @@ void CScientist :: StartTask( Task_t *pTask )
 		if ( FOkToSpeak() )
 		{
 			Talk( 2 );
-			m_hTalkTarget = m_hEnemy;
-			if ( m_hEnemy->IsPlayer() )
-				PlaySentence( "SC_PLFEAR", 5, VOL_NORM, ATTN_NORM );
-			else
-				PlaySentence( "SC_FEAR", 5, VOL_NORM, ATTN_NORM );
+			PlaySentence( "SC_FEAR", 5, VOL_NORM, ATTN_NORM );
 		}
 		TaskComplete();
 		break;
@@ -588,7 +1040,7 @@ void CScientist :: RunTask( Task_t *pTask )
 //=========================================================
 int	CScientist :: Classify ( void )
 {
-	return	CLASS_HUMAN_PASSIVE;
+	return	pev->weapons ? CLASS_PLAYER_ALLY : CLASS_HUMAN_PASSIVE;
 }
 
 
@@ -630,25 +1082,80 @@ void CScientist :: HandleAnimEvent( MonsterEvent_t *pEvent )
 {
 	switch( pEvent->event )
 	{		
+	case SCIENTIST_AE_SHOOT:
+		if ( pev->weapons == SCIENTIST_WEAPON_BERETTA )
+		{
+			FirePistol_guess();
+		}
+		else if ( pev->weapons == SCIENTIST_WEAPON_M16 )
+		{
+			Shoot();
+
+			if ( RANDOM_LONG(0,1) )
+			{
+				EMIT_SOUND( ENT(pev), CHAN_WEAPON, "hgrunt/gr_mgun1.wav", 1, ATTN_NORM );
+			}
+			else
+			{
+				EMIT_SOUND( ENT(pev), CHAN_WEAPON, "hgrunt/gr_mgun2.wav", 1, ATTN_NORM );
+			}
+		}
+		else if ( pev->weapons == SCIENTIST_WEAPON_SPAS12 )
+		{
+			Shotgun();
+			EMIT_SOUND( ENT(pev), CHAN_WEAPON, "weapons/sbarrel1.wav", 1, ATTN_NORM );
+		}
+		else
+		{
+			ALERT( at_console, "ERROR: ...wtf? No weapon and firing! How come?\n" );
+		}
+		break;
+
+	case SCIENTIST_AE_RELOAD:
+		EMIT_SOUND( ENT(pev), CHAN_WEAPON, "hgrunt/gr_reload1.wav", 1, ATTN_NORM );
+		Reload_guess();
+		break;
+
+	case SCIENTIST_AE_KICK:
+	{
+		CBaseEntity *pHurt = Kick();
+
+		if ( pHurt )
+		{
+			pHurt->TakeDamage( pev, pev, gSkillData.hgruntDmgKick - 1, DMG_CLUB );
+		}
+	}
+	break;
+
 	case SCIENTIST_AE_HEAL:		// Heal my target (if within range)
 		Heal();
 		break;
 	case SCIENTIST_AE_NEEDLEON:
 		{
 		int oldBody = pev->body;
-		pev->body = (oldBody % NUM_SCIENTIST_HEADS) + NUM_SCIENTIST_HEADS * 1;
+		pev->body = (oldBody % 5) + 4;
 		}
 		break;
 	case SCIENTIST_AE_NEEDLEOFF:
 		{
 		int oldBody = pev->body;
-		pev->body = (oldBody % NUM_SCIENTIST_HEADS) + NUM_SCIENTIST_HEADS * 0;
+		pev->body = (oldBody % 5);
 		}
 		break;
 
 	default:
 		CTalkMonster::HandleAnimEvent( pEvent );
 	}
+}
+
+//=========================================================
+// Zombie Edition: Reload
+//=========================================================
+void CScientist :: Reload_guess( void )
+{
+	m_cAmmoLoaded = m_cClipSize;
+	ClipNum--;
+	ClearConditions( bits_COND_NO_AMMO_LOADED );
 }
 
 //=========================================================
@@ -685,8 +1192,40 @@ void CScientist :: Spawn( void )
 	if ( pev->body == HEAD_LUTHER )
 		pev->skin = 1;
 	
+	// Zombie Edition
+	m_flNextCharge = gpGlobals->time;
+	m_iFood = 16;
+
+	if ( pev->weapons == SCIENTIST_WEAPON_BERETTA )
+	{
+		pev->weapons = SCIENTIST_WEAPON_BERETTA;
+		SetBodygroup( 3, 1 );
+		m_cClipSize = 17;
+	}
+	else if ( pev->weapons == SCIENTIST_WEAPON_M16 )
+	{
+		SetBodygroup( 3, 3 );
+		m_cClipSize = 30;
+	}
+	else if ( pev->weapons == SCIENTIST_WEAPON_SPAS12 )
+	{
+		SetBodygroup( 3, 2 );
+		m_cClipSize = 8;
+	}
+	else
+	{
+		SetBodygroup( 3, 0 );
+		m_cClipSize = 0;
+	}
+
+	if ( pev->weapons )
+		ClipNum = RANDOM_LONG( 1, 3 );
+	else
+		ClipNum = -2;
+
+	m_cAmmoLoaded = m_cClipSize;
+
 	MonsterInit();
-	SetUse( FollowerUse );
 }
 
 //=========================================================
@@ -695,11 +1234,23 @@ void CScientist :: Spawn( void )
 void CScientist :: Precache( void )
 {
 	PRECACHE_MODEL("models/scientist.mdl");
+	PRECACHE_SOUND( "bullchicken/bc_bite1.wav" );
+	PRECACHE_SOUND( "bullchicken/bc_bite2.wav" );
+	PRECACHE_SOUND( "bullchicken/bc_bite3.wav" );
 	PRECACHE_SOUND("scientist/sci_pain1.wav");
 	PRECACHE_SOUND("scientist/sci_pain2.wav");
 	PRECACHE_SOUND("scientist/sci_pain3.wav");
 	PRECACHE_SOUND("scientist/sci_pain4.wav");
 	PRECACHE_SOUND("scientist/sci_pain5.wav");
+
+	PRECACHE_SOUND("hgrunt/gr_reload1.wav");
+	PRECACHE_SOUND("hgrunt/gr_mgun1.wav");
+	PRECACHE_SOUND("hgrunt/gr_mgun2.wav");
+	PRECACHE_SOUND("weapons/sbarrel1.wav");
+	PRECACHE_SOUND("barney/ba_attack2.wav" );
+
+	m_iBrassShell = PRECACHE_MODEL("models/shell.mdl");
+	m_iShotgunShell = PRECACHE_MODEL("models/shotgunshell.mdl");
 
 	// every new scientist must call this, otherwise
 	// when a level is loaded, nobody will talk (time is reset to 0)
@@ -748,8 +1299,8 @@ void CScientist :: TalkInit()
 	switch (pev->body % 3)
 	{
 	default:
-	case HEAD_GLASSES:	m_voicePitch = 105; break;	//glasses
-	case HEAD_EINSTEIN: m_voicePitch = 100; break;	//einstein
+	case HEAD_GLASSES:	m_voicePitch = 109; break;	//glasses
+	case HEAD_EINSTEIN: m_voicePitch = 105; break;	//einstein
 	case HEAD_LUTHER:	m_voicePitch = 95;  break;	//luther
 	case HEAD_SLICK:	m_voicePitch = 100;  break;//slick
 	}
@@ -815,19 +1366,164 @@ void CScientist::Killed( entvars_t *pevAttacker, int iGib )
 {
 	SetUse( NULL );	
 	CTalkMonster::Killed( pevAttacker, iGib );
+
+	// Zombie Edition: drop the weapon
+	if ( GetBodygroup( 3 ) )
+	{
+		Vector	vecGunPos;
+		Vector	vecGunAngles;
+
+		SetBodygroup( 3, 0 );
+		GetAttachment( 0, vecGunPos, vecGunAngles );
+
+		if ( pev->weapons == SCIENTIST_WEAPON_BERETTA )
+		{
+			DropItem( "weapon_9mmhandgun", vecGunPos, vecGunAngles );
+		}
+		else if ( pev->weapons == SCIENTIST_WEAPON_M16 )
+		{
+			DropItem( "weapon_9mmAR", vecGunPos, vecGunAngles );
+		}
+		else if ( pev->weapons == SCIENTIST_WEAPON_SPAS12 )
+		{
+			DropItem( "weapon_shotgun", vecGunPos, vecGunAngles );
+		}
+
+		pev->weapons = 0;
+	}
 }
 
 
 void CScientist :: SetActivity ( Activity newActivity )
 {
-	int	iSequence;
+	int	iSequence = ACTIVITY_NOT_AVAILABLE;
+	void *pmodel = GET_MODEL_PTR( ENT(pev) );
 
-	iSequence = LookupActivity ( newActivity );
+	// Zombie Edition: the sequence follows the weapon
+	switch ( newActivity )
+	{
+	case ACT_RANGE_ATTACK1:
+		if ( pev->weapons == SCIENTIST_WEAPON_M16 )
+		{
+			iSequence = LookupSequence( "m16_shoot" );
+		}
+		else if ( pev->weapons == SCIENTIST_WEAPON_SPAS12 )
+		{
+			iSequence = LookupSequence( "spas12_shoot" );
+		}
+		else
+		{
+			iSequence = LookupSequence( "beretta_shoot" );
+		}
+		break;
+	case ACT_IDLE:
+	case ACT_CROUCH:
+		if ( pev->weapons == SCIENTIST_WEAPON_M16 )
+		{
+			iSequence = LookupSequence( "m16_idle" );
+		}
+		else if ( pev->weapons == SCIENTIST_WEAPON_SPAS12 )
+		{
+			iSequence = LookupSequence( "spas12_idle" );
+		}
+		else if ( m_MonsterState == MONSTERSTATE_COMBAT && pev->weapons == SCIENTIST_WEAPON_BERETTA )
+		{
+			iSequence = LookupSequence( "beretta_idle" );
+		}
+		else
+		{
+			iSequence = LookupActivity( ACT_IDLE );
+		}
+
+		if ( m_iUnknown350_guess )
+		{
+			// arrived at the weapon
+			m_iUnknown350_guess = 0;
+			PickupWeapon_guess();
+		}
+		break;
+	case ACT_RELOAD:
+		if ( ClipNum == 0 )
+		{
+			Reload_guess();
+		}
+		else if ( pev->weapons == SCIENTIST_WEAPON_BERETTA )
+		{
+			iSequence = LookupActivity( newActivity );
+		}
+		else if ( pev->weapons == SCIENTIST_WEAPON_M16 )
+		{
+			iSequence = LookupSequence( "m16_reload" );
+		}
+		else
+		{
+			iSequence = LookupSequence( "spas12_reload" );
+		}
+		break;
+	case ACT_SIGNAL3:
+		iSequence = LookupActivity( ACT_IDLE );
+		break;
+	case ACT_WALK:
+		if ( pev->weapons == SCIENTIST_WEAPON_M16 )
+		{
+			iSequence = LookupSequence( "m16_walk" );
+		}
+		else if ( pev->weapons == SCIENTIST_WEAPON_SPAS12 )
+		{
+			iSequence = LookupSequence( "spas12_walk" );
+		}
+		else if ( m_MonsterState == MONSTERSTATE_COMBAT && pev->weapons == SCIENTIST_WEAPON_BERETTA )
+		{
+			iSequence = LookupSequence( "beretta_walk" );
+		}
+		else
+		{
+			iSequence = LookupActivity( ACT_IDLE );
+		}
+		// no break in the retail code
+	case ACT_RUN:
+		if ( pev->weapons == SCIENTIST_WEAPON_M16 )
+		{
+			iSequence = LookupSequence( "m16_run" );
+		}
+		else if ( pev->weapons == SCIENTIST_WEAPON_SPAS12 )
+		{
+			iSequence = LookupSequence( "spas12_run" );
+		}
+		else if ( m_MonsterState == MONSTERSTATE_COMBAT && pev->weapons == SCIENTIST_WEAPON_BERETTA )
+		{
+			iSequence = LookupSequence( "beretta_run" );
+		}
+		else
+		{
+			iSequence = LookupActivity( ACT_IDLE );
+		}
+		// no break in the retail code
+	default:
+		iSequence = LookupActivity( newActivity );
+		break;
+	}
+
+	m_Activity = newActivity; // Go ahead and set this so it doesn't keep trying when the anim is not present
 
 	// Set to the desired anim, or default anim if the desired is not present
-	if ( iSequence == ACTIVITY_NOT_AVAILABLE )
-		newActivity = ACT_IDLE;
-	CTalkMonster::SetActivity( newActivity );
+	if ( iSequence > ACTIVITY_NOT_AVAILABLE )
+	{
+		if ( pev->sequence != iSequence || !m_fSequenceLoops )
+		{
+			pev->frame = 0;
+		}
+
+		pev->sequence		= iSequence;	// Set to the reset anim (if it's there)
+		ResetSequenceInfo( );
+		SetYawSpeed();
+	}
+	else
+	{
+		// Not available try to get default anim
+		ALERT ( at_console, "%s has no sequence for act:%d\n", STRING(pev->classname), newActivity );
+		pev->sequence		= 0;	// Set to the reset anim (if it's there)
+	}
 }
 
 
@@ -881,6 +1577,9 @@ Schedule_t* CScientist :: GetScheduleOfType ( int Type )
 
 	case SCHED_FEAR:
 		return slFear;
+
+	case SCHED_SCIENTIST_COVER_AND_RELOAD:
+		return slScientistHideReload;
 	}
 
 	return CTalkMonster::GetScheduleOfType( Type );
@@ -891,7 +1590,7 @@ Schedule_t *CScientist :: GetSchedule ( void )
 	// so we don't keep calling through the EHANDLE stuff
 	CBaseEntity *pEnemy = m_hEnemy;
 
-	if ( HasConditions( bits_COND_HEAR_SOUND ) )
+	if ( HasConditions( bits_COND_HEAR_SOUND ) && !pev->weapons )
 	{
 		CSound *pSound;
 		pSound = PBestSound();
@@ -915,6 +1614,9 @@ Schedule_t *CScientist :: GetSchedule ( void )
 				pEnemy = NULL;
 			}
 		}
+
+		if ( ClipNum == -2 )
+			FindWeapon_guess();
 
 		if ( HasConditions(bits_COND_LIGHT_DAMAGE | bits_COND_HEAVY_DAMAGE))
 		{
@@ -973,7 +1675,7 @@ Schedule_t *CScientist :: GetSchedule ( void )
 			}
 			else	// UNDONE: When afraid, scientist won't move out of your way.  Keep This?  If not, write move away scared
 			{
-				if ( HasConditions( bits_COND_NEW_ENEMY ) ) // I just saw something new and scary, react
+				if ( HasConditions( bits_COND_NEW_ENEMY ) && !pev->weapons ) // I just saw something new and scary, react
 					return GetScheduleOfType( SCHED_FEAR );					// React to something scary
 				return GetScheduleOfType( SCHED_TARGET_FACE_SCARED );	// face and follow, but I'm scared!
 			}
@@ -986,15 +1688,25 @@ Schedule_t *CScientist :: GetSchedule ( void )
 		TrySmellTalk();
 		break;
 	case MONSTERSTATE_COMBAT:
-		if ( HasConditions( bits_COND_NEW_ENEMY ) )
-			return slFear;					// Point and scream!
-		if ( HasConditions( bits_COND_SEE_ENEMY ) )
-			return slScientistCover;		// Take Cover
-		
-		if ( HasConditions( bits_COND_HEAR_SOUND ) )
+		if ( ClipNum == -2 )
+			FindWeapon_guess();
+
+		if ( HasConditions( bits_COND_NO_AMMO_LOADED ) && pev->weapons )
+			return GetScheduleOfType( SCHED_RELOAD );
+
+		if ( !pev->weapons )
+		{
+			if ( HasConditions( bits_COND_NEW_ENEMY ) )
+				return slFear;					// Point and scream!
+			if ( HasConditions( bits_COND_SEE_ENEMY ) )
+				return slScientistCover;		// Take Cover
+		}
+
+		if ( HasConditions( bits_COND_HEAR_SOUND ) && !pev->weapons )
 			return slTakeCoverFromBestSound;	// Cower and panic from the scary sound!
 
-		return slScientistCover;			// Run & Cower
+		if ( !pev->weapons )
+			return slScientistCover;		// Run & Cower
 		break;
 	}
 	
@@ -1098,17 +1810,46 @@ int CScientist::FriendNumber( int arrayNumber )
 //=========================================================
 // Dead Scientist PROP
 //=========================================================
-class CDeadScientist : public CBaseMonster
+class CDeadScientist : public CScientist
 {
 public:
 	void Spawn( void );
+	void Precache( void );
+	int	ObjectCaps( void ) { return FCAP_CONTINUOUS_USE; }
+	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
+	int	Save( CSave &save );
+	int	Restore( CRestore &restore );
+	static TYPEDESCRIPTION m_SaveData[];
 	int	Classify ( void ) { return	CLASS_HUMAN_PASSIVE; }
 
 	void KeyValue( KeyValueData *pkvd );
 	int	m_iPose;// which sequence to display
+
+	// Zombie Edition: feeding on the body
+	int		m_iFood;
+	float	m_flNextCharge;
+	float	m_flSoundTime;
+	float	m_flAnimTime;
 	static char *m_szPoses[7];
 };
 char *CDeadScientist::m_szPoses[] = { "lying_on_back", "lying_on_stomach", "dead_sitting", "dead_hang", "dead_table1", "dead_table2", "dead_table3" };
+
+TYPEDESCRIPTION	CDeadScientist::m_SaveData[] = 
+{
+	DEFINE_FIELD( CDeadScientist, m_flNextCharge, FIELD_TIME ),
+	DEFINE_FIELD( CDeadScientist, m_iFood, FIELD_INTEGER ),
+	DEFINE_FIELD( CDeadScientist, m_flSoundTime, FIELD_TIME ),
+	DEFINE_FIELD( CDeadScientist, m_flAnimTime, FIELD_TIME ),
+};
+
+IMPLEMENT_SAVERESTORE( CDeadScientist, CBaseEntity );
+
+void CDeadScientist :: Precache( void )
+{
+	PRECACHE_SOUND( "bullchicken/bc_bite1.wav" );
+	PRECACHE_SOUND( "bullchicken/bc_bite2.wav" );
+	PRECACHE_SOUND( "bullchicken/bc_bite3.wav" );
+}
 
 void CDeadScientist::KeyValue( KeyValueData *pkvd )
 {
@@ -1127,6 +1868,7 @@ LINK_ENTITY_TO_CLASS( monster_scientist_dead, CDeadScientist );
 //
 void CDeadScientist :: Spawn( )
 {
+	Precache();
 	PRECACHE_MODEL("models/scientist.mdl");
 	SET_MODEL(ENT(pev), "models/scientist.mdl");
 	
@@ -1154,7 +1896,84 @@ void CDeadScientist :: Spawn( )
 	}
 
 	//	pev->skin += 2; // use bloody skin -- UNDONE: Turn this back on when we have a bloody skin again!
+	m_flNextCharge = gpGlobals->time;
+	m_iFood = 12;
 	MonsterInitDead();
+}
+
+//=========================================================
+// Use - Zombie Edition: feeding on a placed corpse
+//=========================================================
+void CDeadScientist :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
+{
+	if ( !pActivator )
+	{
+		ALERT( at_console, "*ERROR. You are not activator" );
+		return;
+	}
+
+	if ( !pActivator->IsPlayer() )
+	{
+		ALERT( at_console, "*ERROR. You are not player" );
+		return;
+	}
+
+	CBasePlayer *pPlayer = (CBasePlayer *)pActivator;
+
+	if ( (pActivator->pev->weapons & (1<<30)) && !pActivator->IsHeadCrabNow && pPlayer->GetClaws_guess() )
+	{
+		if ( m_iFood <= 0 )
+		{
+			CGib::SpawnRandomGibs( pev, RANDOM_LONG( 1, 5 ), 1 );
+			UTIL_Remove( this );
+			return;
+		}
+
+		if ( m_flAnimTime <= gpGlobals->time )
+		{
+			MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, pActivator->pev );
+				WRITE_BYTE( 11 );
+				WRITE_BYTE( pPlayer->GetZombieClass_guess() );
+			MESSAGE_END();
+
+			m_flAnimTime = gpGlobals->time + 2;
+			m_flNextCharge = gpGlobals->time + 0.54;
+			m_flSoundTime = gpGlobals->time + 0.54;
+		}
+
+		if ( m_flSoundTime <= gpGlobals->time )
+		{
+			int iSound = RANDOM_LONG( 0, 2 );
+
+			if ( iSound == 0 )
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite1.wav", 1, ATTN_NORM );
+			else if ( iSound == 1 )
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite2.wav", 1, ATTN_NORM );
+			else
+				EMIT_SOUND( ENT(pev), CHAN_STATIC, "bullchicken/bc_bite3.wav", 1, ATTN_NORM );
+
+
+			m_flSoundTime = gpGlobals->time + 1;
+		}
+
+		if ( m_flNextCharge < gpGlobals->time )
+		{
+			if ( pPlayer->GetUpgrade_guess( 1 ) )
+				pActivator->pev->armorvalue += 1;
+
+			pActivator->pev->armorvalue += 2;
+			pActivator->TakeHealth( 2, DMG_GENERIC );
+
+			if ( RANDOM_LONG( 0, 1 ) == 1 )
+			{
+				int iExp = pPlayer->GetExperience_guess();
+				pPlayer->SetExperience_guess( iExp + 1 );
+			}
+
+			m_iFood -= 2;
+			m_flNextCharge = gpGlobals->time + 0.333;
+		}
+	}
 }
 
 
@@ -1425,4 +2244,76 @@ int CSittingScientist :: FIdleSpeak ( void )
 	// never spoke
 	CTalkMonster::g_talkWaitTime = 0;
 	return FALSE;
+}
+
+//=========================================================
+// Zombie Edition: a dead scientist which rises as a zombie
+//=========================================================
+class CZombieScientist : public CBaseMonster
+{
+public:
+	void Spawn( void );
+	int	Classify( void ) { return CLASS_NONE; }
+	void EXPORT Mutate( void );
+	void EXPORT CreateZombie( void );
+};
+
+LINK_ENTITY_TO_CLASS( monster_zombie_scientist, CZombieScientist );
+
+void CZombieScientist :: Spawn( void )
+{
+	PRECACHE_MODEL("models/scientist.mdl");
+
+	SET_MODEL(ENT(pev), "models/scientist.mdl");
+	UTIL_SetSize(pev, VEC_HUMAN_HULL_MIN, VEC_HUMAN_HULL_MAX);
+
+	pev->solid			= SOLID_SLIDEBOX;
+	pev->movetype		= MOVETYPE_STEP;
+	m_MonsterState		= MONSTERSTATE_NONE;
+	pev->effects		= 0;
+	pev->sequence		= 0;
+	pev->health			= 8;
+	m_bloodColor		= BLOOD_COLOR_RED;
+	pev->max_health		= pev->health;
+	pev->deadflag		= DEAD_DYING;
+
+	ClearSchedule();
+	InitBoneControllers();
+	m_hEnemy			= NULL;
+
+	pev->body = 4;
+	pev->skin = 2;
+
+	SetSequenceByName( "zombify_begin" );
+
+	pev->nextthink = gpGlobals->time + 3;
+	SetThink( &CZombieScientist::Mutate );
+}
+
+void CZombieScientist :: Mutate( void )
+{
+	UTIL_SetSize( pev, Vector(-16, -16, 0), Vector(16, 16, 36) );
+	SetSequenceByName( "zombify_continues" );
+
+	pev->deadflag		= DEAD_DEAD;
+	pev->movetype		= MOVETYPE_NONE;
+	m_MonsterState		= MONSTERSTATE_DEAD;
+
+	pev->nextthink = gpGlobals->time + 30;
+	SetThink( &CZombieScientist::CreateZombie );
+}
+
+void CZombieScientist :: CreateZombie( void )
+{
+	CBaseEntity *pZombie = CBaseEntity::Create( "monster_zombie", pev->origin, pev->angles, edict() );
+	ALERT( at_console, "Zombie created" );
+
+	pZombie->pev->body = 0;
+	pZombie->m_iUnknown018_guess = 6;
+	pZombie->pev->effects |= EF_NOINTERP;
+	pZombie->pev->framerate = 0;
+	pZombie->pev->sequence = 19;
+
+	UTIL_Remove( this );
+	ALERT( at_console, "SciZom removed" );
 }
