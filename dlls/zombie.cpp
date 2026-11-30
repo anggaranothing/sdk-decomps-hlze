@@ -45,6 +45,25 @@
 
 #define	TASK_ZOMBIE_GET_PATH_TO_ENEMY_CORPSE_guess	0
 
+// Zombie Edition: zombie.mdl's bodygroups (the body group's submodel is also pev->body)
+#define	ZOMBIE_BODY_GROUP			0
+#define	ZOMBIE_BODY_SCIENTIST		0
+#define	ZOMBIE_BODY_BARNEY			1
+#define	ZOMBIE_BODY_GRUNT			2
+#define	ZOMBIE_BODY_GRUNT2			3	// the grunt with grenades
+#define	ZOMBIE_BODY_MASSN			4	// black ops
+
+#define	ZOMBIE_HEAD_GROUP			1
+#define	ZOMBIE_HEAD_SCIENTIST		0
+#define	ZOMBIE_HEAD_BARNEY			1
+#define	ZOMBIE_HEAD_GRUNT			2
+#define	ZOMBIE_HEAD_GRUNT2			3
+#define	ZOMBIE_HEAD_HUMAN			4	// the headcrab is gone
+
+#define	ZOMBIE_NADE_GROUP			2
+#define	ZOMBIE_NADE_NONE			0
+#define	ZOMBIE_NADE_GRENADE			1
+
 // m_flNadeState_guess
 #define	ZOMBIE_NADE_READY_guess		-1
 #define	ZOMBIE_NADE_ARMED_guess		1
@@ -373,11 +392,11 @@ void CZombie :: DropNade_guess ( void )
 {
 	if ( m_flNadeState_guess != ZOMBIE_NADE_READY_guess && m_flNadeState_guess != ZOMBIE_NADE_DROPPED_guess )
 	{
-		if ( GetBodygroup( 2 ) && GetBodygroup( 1 ) == 3 )
+		if ( GetBodygroup( ZOMBIE_NADE_GROUP ) && GetBodygroup( ZOMBIE_HEAD_GROUP ) == ZOMBIE_HEAD_GRUNT2 )
 		{
 			UTIL_MakeVectors( pev->angles );
 			CGrenade::ShootTimed( pev, pev->origin + gpGlobals->v_forward * 17 - gpGlobals->v_right * 27 + gpGlobals->v_up * 6, g_vecZero, 3 );
-			SetBodygroup( 2, 0 );
+			SetBodygroup( ZOMBIE_NADE_GROUP, ZOMBIE_NADE_NONE );
 			m_flNadeState_guess = ZOMBIE_NADE_DROPPED_guess;
 		}
 	}
@@ -630,9 +649,9 @@ void CZombie :: StartTask( Task_t *pTask )
 	case TASK_DIE:
 		if ( !m_fHeadGone_guess )
 		{
-			SetBodygroup( 1, 4 );
+			SetBodygroup( ZOMBIE_HEAD_GROUP, ZOMBIE_HEAD_HUMAN );
 			ALERT( at_console, "Bodygroup head set to human\n" );
-			ALERT( at_console, "Head before %d\n", GetBodygroup( 2 ) );
+			ALERT( at_console, "Head before %d\n", GetBodygroup( ZOMBIE_NADE_GROUP ) );
 		}
 		DropNade_guess();
 		SpawnHeadCrab_guess();
@@ -895,7 +914,7 @@ void CZombie :: HandleAnimEvent( MonsterEvent_t *pEvent )
 		break;
 
 		case ZOMBIE_AE_NADE_ARM_guess:
-			SetBodygroup( 2, 1 );
+			SetBodygroup( ZOMBIE_NADE_GROUP, ZOMBIE_NADE_GRENADE );
 			m_flNadeState_guess = ZOMBIE_NADE_ARMED_guess;
 			NadeArmSound_guess();
 			break;
@@ -969,32 +988,32 @@ void CZombie :: SetupThink_guess ( void )
 {
 	pev->nextthink = gpGlobals->time + 0.1;
 
-	if ( pev->body == 1 )
+	if ( pev->body == ZOMBIE_BODY_BARNEY )
 	{
-		SetBodygroup( 0, pev->body );
-		SetBodygroup( 1, 1 );
+		SetBodygroup( ZOMBIE_BODY_GROUP, pev->body );
+		SetBodygroup( ZOMBIE_HEAD_GROUP, ZOMBIE_HEAD_BARNEY );
 	}
-	else if ( pev->body == 2 )
+	else if ( pev->body == ZOMBIE_BODY_GRUNT )
 	{
-		SetBodygroup( 0, pev->body );
-		SetBodygroup( 1, 2 );
+		SetBodygroup( ZOMBIE_BODY_GROUP, pev->body );
+		SetBodygroup( ZOMBIE_HEAD_GROUP, ZOMBIE_HEAD_GRUNT );
 	}
-	else if ( pev->body == 3 )
+	else if ( pev->body == ZOMBIE_BODY_GRUNT2 )
 	{
-		SetBodygroup( 0, pev->body );
-		SetBodygroup( 1, 3 );
+		SetBodygroup( ZOMBIE_BODY_GROUP, pev->body );
+		SetBodygroup( ZOMBIE_HEAD_GROUP, ZOMBIE_HEAD_GRUNT2 );
 		ALERT( at_console, "Grunt2 Zombie!\n" );
 		m_fHasNades_guess = 1;
 	}
-	else if ( pev->body == 4 )
+	else if ( pev->body == ZOMBIE_BODY_MASSN )
 	{
-		SetBodygroup( 1, 1 );
-		SetBodygroup( 0, 4 );
+		SetBodygroup( ZOMBIE_HEAD_GROUP, ZOMBIE_HEAD_BARNEY );
+		SetBodygroup( ZOMBIE_BODY_GROUP, ZOMBIE_BODY_MASSN );
 	}
 	else
 	{
-		SetBodygroup( 0, 0 );
-		SetBodygroup( 1, 0 );
+		SetBodygroup( ZOMBIE_BODY_GROUP, ZOMBIE_BODY_SCIENTIST );
+		SetBodygroup( ZOMBIE_HEAD_GROUP, ZOMBIE_HEAD_SCIENTIST );
 		ALERT( at_console, "Scientist Zombie!\n" );
 	}
 

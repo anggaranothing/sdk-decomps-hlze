@@ -70,6 +70,14 @@ enum
 #define		SCIENTIST_WEAPON_M16		2
 #define		SCIENTIST_WEAPON_SPAS12		3
 
+// Zombie Edition: scientist.mdl's weapons bodygroup. Not in pev->weapons order:
+// SCIENTIST_WEAPON_M16 shows the m4, SCIENTIST_WEAPON_SPAS12 the spas.
+#define		SCIENTIST_GUN_GROUP			3
+#define		SCIENTIST_GUN_NONE			0
+#define		SCIENTIST_GUN_PISTOL		1
+#define		SCIENTIST_GUN_SPAS			2
+#define		SCIENTIST_GUN_M4			3
+
 //=======================================================
 // Scientist
 //=======================================================
@@ -211,7 +219,7 @@ void CScientist :: DropGun_guess( void )
 		Vector	vecGunAngles;
 
 		GetAttachment( 0, vecGunPos, vecGunAngles );
-		SetBodygroup( 3, 0 );
+		SetBodygroup( SCIENTIST_GUN_GROUP, SCIENTIST_GUN_NONE );
 
 		if ( pev->weapons == SCIENTIST_WEAPON_SPAS12 )
 		{
@@ -306,19 +314,19 @@ void CScientist :: PickupWeapon_guess( void )
 			if ( FClassnameIs( pWeapon->pev, "weapon_9mmAR" ) )
 			{
 				pev->weapons = SCIENTIST_WEAPON_M16;
-				SetBodygroup( 3, 3 );
+				SetBodygroup( SCIENTIST_GUN_GROUP, SCIENTIST_GUN_M4 );
 				m_cClipSize = 30;
 			}
 			else if ( FClassnameIs( pWeapon->pev, "weapon_9mmhandgun" ) )
 			{
 				pev->weapons = SCIENTIST_WEAPON_BERETTA;
-				SetBodygroup( 3, 1 );
+				SetBodygroup( SCIENTIST_GUN_GROUP, SCIENTIST_GUN_PISTOL );
 				m_cClipSize = 17;
 			}
 			else if ( FClassnameIs( pWeapon->pev, "weapon_shotgun" ) )
 			{
 				pev->weapons = SCIENTIST_WEAPON_SPAS12;
-				SetBodygroup( 3, 2 );
+				SetBodygroup( SCIENTIST_GUN_GROUP, SCIENTIST_GUN_SPAS );
 				m_cClipSize = 8;
 			}
 
@@ -1204,22 +1212,22 @@ void CScientist :: Spawn( void )
 	if ( pev->weapons == SCIENTIST_WEAPON_BERETTA )
 	{
 		pev->weapons = SCIENTIST_WEAPON_BERETTA;
-		SetBodygroup( 3, 1 );
+		SetBodygroup( SCIENTIST_GUN_GROUP, SCIENTIST_GUN_PISTOL );
 		m_cClipSize = 17;
 	}
 	else if ( pev->weapons == SCIENTIST_WEAPON_M16 )
 	{
-		SetBodygroup( 3, 3 );
+		SetBodygroup( SCIENTIST_GUN_GROUP, SCIENTIST_GUN_M4 );
 		m_cClipSize = 30;
 	}
 	else if ( pev->weapons == SCIENTIST_WEAPON_SPAS12 )
 	{
-		SetBodygroup( 3, 2 );
+		SetBodygroup( SCIENTIST_GUN_GROUP, SCIENTIST_GUN_SPAS );
 		m_cClipSize = 8;
 	}
 	else
 	{
-		SetBodygroup( 3, 0 );
+		SetBodygroup( SCIENTIST_GUN_GROUP, SCIENTIST_GUN_NONE );
 		m_cClipSize = 0;
 	}
 
@@ -1373,12 +1381,12 @@ void CScientist::Killed( entvars_t *pevAttacker, int iGib )
 	CTalkMonster::Killed( pevAttacker, iGib );
 
 	// Zombie Edition: drop the weapon
-	if ( GetBodygroup( 3 ) )
+	if ( GetBodygroup( SCIENTIST_GUN_GROUP ) )
 	{
 		Vector	vecGunPos;
 		Vector	vecGunAngles;
 
-		SetBodygroup( 3, 0 );
+		SetBodygroup( SCIENTIST_GUN_GROUP, SCIENTIST_GUN_NONE );
 		GetAttachment( 0, vecGunPos, vecGunAngles );
 
 		if ( pev->weapons == SCIENTIST_WEAPON_BERETTA )

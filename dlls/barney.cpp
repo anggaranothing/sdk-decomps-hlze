@@ -40,9 +40,18 @@
 #define		BARNEY_AE_RELOAD	( 5 )	// Zombie Edition
 #define		BARNEY_AE_KICK		( 6 )	// Zombie Edition
 
+// Zombie Edition: barney.mdl's bodygroups
+#define	BARNEY_GUN_GROUP			1
 #define	BARNEY_BODY_GUNHOLSTERED	0
 #define	BARNEY_BODY_GUNDRAWN		1
 #define BARNEY_BODY_GUNGONE			2
+#define	BARNEY_BODY_M16				3
+#define	BARNEY_BODY_SPAS12			4
+
+#define	BARNEY_HEAD_GROUP			2
+#define	BARNEY_HEAD_WHITE			0
+#define	BARNEY_HEAD_BLACK			1
+#define	BARNEY_HEAD_CRAB			2
 
 // Zombie Edition: schedules
 enum
@@ -323,7 +332,7 @@ void CBarney :: SetActivity ( Activity NewActivity )
 		{
 			iSequence = LookupSequence( "headcrab_facepunch" );
 		}
-		else if ( GetBodygroup( 1 ) == BARNEY_BODY_GUNGONE )
+		else if ( GetBodygroup( BARNEY_GUN_GROUP ) == BARNEY_BODY_GUNGONE )
 		{
 			iSequence = LookupSequence( "fist_melee" );
 		}
@@ -502,7 +511,7 @@ void CBarney :: DropGun_guess( void )
 		Vector	vecGunAngles;
 
 		GetAttachment( 0, vecGunPos, vecGunAngles );
-		SetBodygroup( 1, BARNEY_BODY_GUNGONE );
+		SetBodygroup( BARNEY_GUN_GROUP, BARNEY_BODY_GUNGONE );
 
 		if ( pev->weapons == BARNEY_WEAPON_SPAS12 )
 		{
@@ -598,19 +607,19 @@ void CBarney :: PickupWeapon_guess( void )
 			if ( FClassnameIs( pWeapon->pev, "weapon_9mmAR" ) )
 			{
 				pev->weapons = BARNEY_WEAPON_M16;
-				SetBodygroup( 1, 3 );
+				SetBodygroup( BARNEY_GUN_GROUP, BARNEY_BODY_M16 );
 				m_cClipSize = 30;
 			}
 			else if ( FClassnameIs( pWeapon->pev, "weapon_9mmhandgun" ) )
 			{
 				pev->weapons = BARNEY_WEAPON_BERETTA;
-				SetBodygroup( 1, BARNEY_BODY_GUNDRAWN );
+				SetBodygroup( BARNEY_GUN_GROUP, BARNEY_BODY_GUNDRAWN );
 				m_cClipSize = 17;
 			}
 			else if ( FClassnameIs( pWeapon->pev, "weapon_shotgun" ) )
 			{
 				pev->weapons = BARNEY_WEAPON_SPAS12;
-				SetBodygroup( 1, 4 );
+				SetBodygroup( BARNEY_GUN_GROUP, BARNEY_BODY_SPAS12 );
 				m_cClipSize = 8;
 			}
 
@@ -1019,14 +1028,14 @@ void CBarney :: HandleAnimEvent( MonsterEvent_t *pEvent )
 	case BARNEY_AE_DRAW:
 		// barney's bodygroup switches here so he can pull gun from holster
 		ALERT( at_console, "Draw gun\n" );
-		SetBodygroup( 1, BARNEY_BODY_GUNDRAWN );
+		SetBodygroup( BARNEY_GUN_GROUP, BARNEY_BODY_GUNDRAWN );
 		m_fGunDrawn = TRUE;
 		break;
 
 	case BARNEY_AE_HOLSTER:
 		// change bodygroup to replace gun in holster
 		ALERT( at_console, "Holster gun\n" );
-		SetBodygroup( 1, BARNEY_BODY_GUNHOLSTERED );
+		SetBodygroup( BARNEY_GUN_GROUP, BARNEY_BODY_GUNHOLSTERED );
 		m_fGunDrawn = FALSE;
 		break;
 
@@ -1078,21 +1087,21 @@ void CBarney :: Spawn()
 	m_flNextCharge = gpGlobals->time;
 	m_iFood = 24;
 
-	// helmet
+	// head: white or black (the FGD calls this key "Skin")
 	if ( pev->skin == -1 )
 	{
-		SetBodygroup( 2, 0 );
+		SetBodygroup( BARNEY_HEAD_GROUP, BARNEY_HEAD_WHITE );
 
 		if ( RANDOM_LONG( 0, 2 ) == 2 )
-			SetBodygroup( 2, 1 );
+			SetBodygroup( BARNEY_HEAD_GROUP, BARNEY_HEAD_BLACK );
 	}
 	else if ( pev->skin == 1 )
 	{
-		SetBodygroup( 2, 1 );
+		SetBodygroup( BARNEY_HEAD_GROUP, BARNEY_HEAD_BLACK );
 	}
 	else
 	{
-		SetBodygroup( 2, 0 );
+		SetBodygroup( BARNEY_HEAD_GROUP, BARNEY_HEAD_WHITE );
 	}
 
 	if ( pev->weapons == -1 )
@@ -1102,12 +1111,12 @@ void CBarney :: Spawn()
 	}
 	else if ( pev->weapons == BARNEY_WEAPON_M16 )
 	{
-		SetBodygroup( 1, 3 );
+		SetBodygroup( BARNEY_GUN_GROUP, BARNEY_BODY_M16 );
 		m_cClipSize = 30;
 	}
 	else if ( pev->weapons == BARNEY_WEAPON_SPAS12 )
 	{
-		SetBodygroup( 1, 4 );
+		SetBodygroup( BARNEY_GUN_GROUP, BARNEY_BODY_SPAS12 );
 		m_cClipSize = 8;
 	}
 
@@ -1319,12 +1328,12 @@ void CBarney::TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecDir
 
 void CBarney::Killed( entvars_t *pevAttacker, int iGib )
 {
-	if ( GetBodygroup( 1 ) != BARNEY_BODY_GUNGONE )
+	if ( GetBodygroup( BARNEY_GUN_GROUP ) != BARNEY_BODY_GUNGONE )
 	{// drop the gun!
 		Vector vecGunPos;
 		Vector vecGunAngles;
 
-		SetBodygroup( 1, BARNEY_BODY_GUNGONE );
+		SetBodygroup( BARNEY_GUN_GROUP, BARNEY_BODY_GUNGONE );
 
 		GetAttachment( 0, vecGunPos, vecGunAngles );
 
@@ -1714,7 +1723,7 @@ void CZombieBarney :: Spawn( void )
 	pev->max_health		= pev->health;
 	pev->deadflag		= DEAD_DYING;
 
-	SetBodygroup( 2, 2 );
+	SetBodygroup( BARNEY_HEAD_GROUP, BARNEY_HEAD_CRAB );
 	pev->skin = 1;
 	SpawnHelmetGibs_guess( pev, 1, 1 );
 

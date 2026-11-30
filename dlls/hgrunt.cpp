@@ -74,6 +74,22 @@ extern DLL_GLOBAL int		g_iSkillLevel;
 #define GUN_SHOTGUN					1
 #define GUN_NONE					2
 
+// Zombie Edition: the zombified grunts' heads
+#define HEAD_CRAB1					4
+#define HEAD_CRAB2					5
+
+// Zombie Edition: spare clips on the belt, one submodel per ClipNum. No shipped
+// hgrunt.mdl has this group (beta: groups 0-2; 1.00-1.10: group 3 is "organs"),
+// so these calls change nothing in game.
+#define AMMO_GROUP_guess			3
+#define AMMO_MP5_1CLIP_guess		0
+#define AMMO_MP5_2CLIPS_guess		1
+#define AMMO_MP5_3CLIPS_guess		2
+#define AMMO_SHOTGUN_1CLIP_guess	3
+#define AMMO_SHOTGUN_2CLIPS_guess	4
+#define AMMO_SHOTGUN_3CLIPS_guess	5
+#define AMMO_NONE_guess			6
+
 //=========================================================
 // Monster's Anim Events Go Here
 //=========================================================
@@ -386,7 +402,7 @@ void CHGrunt :: GibMonster ( void )
 	Vector	vecGunPos;
 	Vector	vecGunAngles;
 
-	if ( GetBodygroup( 2 ) != 2 )
+	if ( GetBodygroup( GUN_GROUP ) != GUN_NONE )
 	{// throw a gun if the grunt has one
 		GetAttachment( 0, vecGunPos, vecGunAngles );
 		
@@ -1143,24 +1159,24 @@ void CHGrunt :: Reload_guess( void )
 	if ( FBitSet( pev->weapons, HGRUNT_SHOTGUN ) )
 	{
 		if ( ClipNum == 0 )
-			SetBodygroup( 3, 6 );
+			SetBodygroup( AMMO_GROUP_guess, AMMO_NONE_guess );
 		else if ( ClipNum == 1 )
-			SetBodygroup( 3, 3 );
+			SetBodygroup( AMMO_GROUP_guess, AMMO_SHOTGUN_1CLIP_guess );
 		else if ( ClipNum == 2 )
-			SetBodygroup( 3, 4 );
+			SetBodygroup( AMMO_GROUP_guess, AMMO_SHOTGUN_2CLIPS_guess );
 		else if ( ClipNum == 3 )
-			SetBodygroup( 3, 5 );
+			SetBodygroup( AMMO_GROUP_guess, AMMO_SHOTGUN_3CLIPS_guess );
 	}
 	else
 	{
 		if ( ClipNum == 0 )
-			SetBodygroup( 3, 6 );
+			SetBodygroup( AMMO_GROUP_guess, AMMO_NONE_guess );
 		else if ( ClipNum == 1 )
-			SetBodygroup( 3, 0 );
+			SetBodygroup( AMMO_GROUP_guess, AMMO_MP5_1CLIP_guess );
 		else if ( ClipNum == 2 )
-			SetBodygroup( 3, 1 );
+			SetBodygroup( AMMO_GROUP_guess, AMMO_MP5_2CLIPS_guess );
 		else if ( ClipNum == 3 )
-			SetBodygroup( 3, 2 );
+			SetBodygroup( AMMO_GROUP_guess, AMMO_MP5_3CLIPS_guess );
 	}
 
 	ClearConditions( bits_COND_NO_AMMO_LOADED );
@@ -1294,7 +1310,7 @@ void CHGrunt :: DropAllWeapons_guess( void )
 		for ( int i = 0; i < ClipNum - 1; i++ )
 			DropItem( "ammo_buckshot", pev->origin, pev->angles );
 
-		SetBodygroup( 3, 6 );
+		SetBodygroup( AMMO_GROUP_guess, AMMO_NONE_guess );
 	}
 	else if ( FBitSet( pev->weapons, HGRUNT_9MMAR ) )
 	{
@@ -1303,7 +1319,7 @@ void CHGrunt :: DropAllWeapons_guess( void )
 		for ( int i = 0; i < ClipNum - 1; i++ )
 			DropItem( "ammo_mp5clip", pev->origin, pev->angles );
 
-		SetBodygroup( 3, 6 );
+		SetBodygroup( AMMO_GROUP_guess, AMMO_NONE_guess );
 	}
 
 	if ( FBitSet( pev->weapons, HGRUNT_GRENADELAUNCHER ) && m_iUnknown308_guess > 0 )
@@ -1376,24 +1392,24 @@ void CHGrunt :: Spawn()
 	if (FBitSet( pev->weapons, HGRUNT_SHOTGUN ))
 	{
 		if ( ClipNum == 0 )
-			SetBodygroup( 3, 6 );
+			SetBodygroup( AMMO_GROUP_guess, AMMO_NONE_guess );
 		else if ( ClipNum == 1 )
-			SetBodygroup( 3, 3 );
+			SetBodygroup( AMMO_GROUP_guess, AMMO_SHOTGUN_1CLIP_guess );
 		else if ( ClipNum == 2 )
-			SetBodygroup( 3, 4 );
+			SetBodygroup( AMMO_GROUP_guess, AMMO_SHOTGUN_2CLIPS_guess );
 		else if ( ClipNum == 3 )
-			SetBodygroup( 3, 5 );
+			SetBodygroup( AMMO_GROUP_guess, AMMO_SHOTGUN_3CLIPS_guess );
 	}
 	else
 	{
 		if ( ClipNum == 0 )
-			SetBodygroup( 3, 6 );
+			SetBodygroup( AMMO_GROUP_guess, AMMO_NONE_guess );
 		else if ( ClipNum == 1 )
-			SetBodygroup( 3, 0 );
+			SetBodygroup( AMMO_GROUP_guess, AMMO_MP5_1CLIP_guess );
 		else if ( ClipNum == 2 )
-			SetBodygroup( 3, 1 );
+			SetBodygroup( AMMO_GROUP_guess, AMMO_MP5_2CLIPS_guess );
 		else if ( ClipNum == 3 )
-			SetBodygroup( 3, 2 );
+			SetBodygroup( AMMO_GROUP_guess, AMMO_MP5_3CLIPS_guess );
 	}
 
 	if (FBitSet( pev->weapons, HGRUNT_SHOTGUN ))
@@ -3091,8 +3107,8 @@ void CZombieGrunt1 :: Spawn( void )
 	m_hEnemy			= NULL;
 	m_bloodColor		= BLOOD_COLOR_RED;
 
-	SetBodygroup( 1, 4 );
-	SetBodygroup( 2, 2 );
+	SetBodygroup( HEAD_GROUP, HEAD_CRAB1 );
+	SetBodygroup( GUN_GROUP, GUN_NONE );
 	pev->skin = 2;
 
 	SetSequenceByName( "zombify_begin" );
@@ -3151,8 +3167,8 @@ void CZombieGrunt2 :: Spawn( void )
 	pev->health			= 8;
 	m_bloodColor		= BLOOD_COLOR_RED;
 
-	SetBodygroup( 1, 5 );
-	SetBodygroup( 2, 2 );
+	SetBodygroup( HEAD_GROUP, HEAD_CRAB2 );
+	SetBodygroup( GUN_GROUP, GUN_NONE );
 	pev->skin = 2;
 
 	ALERT( at_console, "Setting Sequence..." );
