@@ -24,6 +24,7 @@
 #include	"gamerules.h"
 #include	"teamplay_gamerules.h"
 #include	"skill.h"
+#include	"game.h"
 
 extern edict_t *EntSelectSpawnPoint( CBaseEntity *pPlayer );
 
@@ -32,6 +33,8 @@ extern DLL_GLOBAL BOOL	g_fGameOver;
 extern int gmsgDeathMsg;	// client dll messages
 extern int gmsgScoreInfo;
 extern int gmsgMOTD;
+
+int g_teamplay = 0;
 
 //=========================================================
 //=========================================================
@@ -113,6 +116,7 @@ void CGameRules::RefreshSkillData ( void )
 	int	iSkill;
 
 	iSkill = (int)CVAR_GET_FLOAT("skill");
+	g_iSkillLevel = iSkill;
 
 	if ( iSkill < 1 )
 	{
@@ -313,23 +317,28 @@ CGameRules *InstallGameRules( void )
 	if ( !gpGlobals->deathmatch )
 	{
 		// generic half-life
+		g_teamplay = 0;
 		return new CHalfLifeRules;
 	}
 	else
 	{
-		if ( CVAR_GET_FLOAT( "mp_teamplay" ) > 0 )
+		if ( teamplay.value > 0 )
 		{
 			// teamplay
+
+			g_teamplay = 1;
 			return new CHalfLifeTeamplay;
 		}
 		if ((int)gpGlobals->deathmatch == 1)
 		{
 			// vanilla deathmatch
+			g_teamplay = 0;
 			return new CHalfLifeMultiplay;
 		}
 		else
 		{
 			// vanilla deathmatch??
+			g_teamplay = 0;
 			return new CHalfLifeMultiplay;
 		}
 	}
