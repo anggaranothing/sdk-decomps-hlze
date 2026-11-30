@@ -1587,6 +1587,7 @@ Vector CBaseEntity::FireBulletsPlayer ( ULONG cShots, Vector vecSrc, Vector vecD
 	Vector vecRight = gpGlobals->v_right;
 	Vector vecUp = gpGlobals->v_up;
 	float x, y, z;
+	int iSic1 = 0, iSic2 = 0;	// sic: a stand-in; two more locals stored to (count mod 8) make VC6 call the second spread random first, like retail
 
 	if ( pevAttacker == NULL )
 		pevAttacker = pev;  // the default attacker is ourselves

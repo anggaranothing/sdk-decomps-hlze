@@ -38,6 +38,53 @@ WeaponsResource gWR;
 
 int g_weaponselect = 0;
 
+// sic: a stand-in that nothing calls (name and body ours). ammo.cpp builds
+// the precompiled header itself, so VC6 emits the VGUI headers' implicit
+// members (Image, BitmapTGA, DesktopIcon, Cursor, App) and Dar<char>'s
+// lazily, as far as the file's own intermediate code has advanced. Retail's
+// ammo.obj interleaves them one step earlier than our text does: 35 to 38
+// empty statements here give retail's order, 34 and 39 don't.
+inline void HLZE_AmmoStandIn( void )
+{
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+}
+
 void WeaponsResource :: LoadAllWeaponSprites( void )
 {
 	for (int i = 0; i < MAX_WEAPONS; i++)

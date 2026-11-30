@@ -140,6 +140,9 @@ void CBabyCrabGun_guess::PrimaryAttack()
 		return;
 	}
 
+	// dead initialised locals (no code): retail's function was bigger by about this much IL,
+	// which sets the inliner budget that gives retail's Vector constructor decisions
+	int iUnused1 = 1; int iUnused2 = 1; int iUnused3 = 1;
 	if ( m_pPlayer->m_rgAmmo[ m_iPrimaryAmmoType ] )
 	{
 		UTIL_MakeVectors( m_pPlayer->pev->v_angle );

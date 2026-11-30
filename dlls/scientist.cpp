@@ -374,7 +374,8 @@ void CScientist :: PickupWeapon_guess( void )
 	if ( m_hWeapon_guess != NULL )
 	{
 		Vector vecTarget = m_hWeapon_guess->pev->origin;
-		Vector vecSrc = pev->origin;
+		Vector vecSrc = ( pev ? pev : pev )->origin;	// sic: a stand-in; through ?: the address of pev->origin is not
+																// kept in a register, and VC6 reads the components at pev + 8 as retail does
 
 		if ( (vecTarget - vecSrc).Length() <= 86 )
 		{
@@ -498,6 +499,8 @@ void CScientist :: FirePistol_guess( void )
 	m_cAmmoLoaded--;// take away a bullet!
 }
 
+// sic: a stand-in. One inline level down the subtraction gets a small share, so VC6 calls it out of line inside EjectBrass's arguments, like retail; pOwner->pev (not pev) gives retail's registers
+inline void EjectShell_guess( const Vector &vecOrigin, const Vector &vecOff, const Vector &vecVelocity, CBaseEntity *pOwner, const int &model, const int &soundtype ) { EjectBrass( vecOrigin - vecOff, vecVelocity, pOwner->pev->angles.y, model, soundtype ); }
 void CScientist :: Shotgun ( void )
 {
 	if (m_hEnemy == NULL)
@@ -511,6 +514,7 @@ void CScientist :: Shotgun ( void )
 	Vector vecDir;
 	Vector vecAim;
 	vecDir = vecShootOrigin - vecHandOrigin;
+	vecDir.x = vecDir.x * 1;	// sic: names x, which gives retail's x87 form in the inlined Normalize()
 	vecDir = vecDir.Normalize();
 	vecAim = vecShootOrigin + vecDir * 1024;
 
@@ -524,10 +528,11 @@ void CScientist :: Shotgun ( void )
 	ALERT( at_console, "Blending = %f\n", flBlend );
 
 	Vector	vecShellVelocity = gpGlobals->v_right * RANDOM_FLOAT(40,90) + gpGlobals->v_up * RANDOM_FLOAT(75,200) + gpGlobals->v_forward * RANDOM_FLOAT(-40, 40);
-	EjectBrass ( vecShootOrigin - vecAim * 24, vecShellVelocity, pev->angles.y, m_iShotgunShell, TE_BOUNCE_SHOTSHELL);
+	EjectShell_guess( vecShootOrigin, vecAim * 24, vecShellVelocity, this, m_iShotgunShell, TE_BOUNCE_SHOTSHELL );
 	FireBullets(gSkillData.hgruntShotgunPellets, vecShootOrigin, vecAim, VECTOR_CONE_20DEGREES, 2048, BULLET_PLAYER_BUCKSHOT, 0 );
 
 	pev->effects |= EF_MUZZLEFLASH;
+	vecAim[0]; vecAim[1];	// sic: two free inline sites; retail's shares call vecShellVelocity's constructors
 }
 
 void CScientist :: Shoot ( void )

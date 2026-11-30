@@ -965,7 +965,8 @@ void CHGrunt :: PickupWeapon_guess( void )
 	if ( m_hWeapon_guess != NULL )
 	{
 		Vector vecTarget = m_hWeapon_guess->pev->origin;
-		Vector vecSrc = pev->origin;
+		Vector vecSrc = ( pev ? pev : pev )->origin;	// sic: a stand-in; through ?: the address of pev->origin is not
+																// kept in a register, and VC6 reads the components at pev + 8 as retail does
 
 		if ( (vecTarget - vecSrc).Length() <= 86 )
 		{

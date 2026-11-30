@@ -66,6 +66,68 @@ extern CMenuPanel *CMessageWindowPanel_Create( const char *szMOTD, const char *s
 
 using namespace vgui;
 
+// sic: a stand-in that nothing calls (name and body ours). Retail's
+// vgui_TeamFortressViewport.obj has FeignButton::IsNotValid before
+// TeamFortressViewport::paintBackground and CMenuPanel::SetNextMenu before
+// MsgFunc_MOTD. The file builds the precompiled header itself, so VC6 emits
+// those header inlines once the intermediate code (IL) of the file's own text
+// has passed them: retail's text had more IL before those functions than
+// ours. Without this comment 25 to 70 empty statements give retail's order
+// (20 and 80 don't); with it, these 50 do.
+inline void HLZE_ViewportStandIn( void )
+{
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+}
+
 // Team Colors
 int iTeamColors[5][3] =
 {
