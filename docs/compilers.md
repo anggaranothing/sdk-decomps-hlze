@@ -39,10 +39,14 @@ stamps its objects as Standard edition objects.
 | They Hunger `client.dll` | the same | | | | | the same | the same | `vc6` |
 | Scientist Slaughterhouse `hl.dll` | the same | | | | | the CD's `LIBCMT.LIB` | the CD's `MSVCRT.DLL` | `vc6`, run as `C:\Microsoft Visual Studio\VC98` (`VC6_ROOT`) |
 | Scientist Slaughterhouse `client.dll` | the same | | | | | the CD's `LIBCMTD.LIB` (a Debug build) | the same | the same |
+| Zombie Edition `hl.dll` | the same | | | | | the CD's `LIBCMT.LIB` | not pinned; the build uses the CD's `MSVCRT.DLL` (see below) | `vc6` |
+| Zombie Edition `client.dll` | the same | | | | | the same | the same | `vc6` |
 
-All but one of these DLLs rebuild byte for byte with the tree named. The
+All but three of these DLLs rebuild byte for byte with the tree named. The
 Wanted! server doesn't yet; its remaining difference is in the code, not
-in the toolchain ([wanted](wanted.md)).
+in the toolchain ([wanted](wanted.md)). Nor do Zombie Edition's two
+([zombie-edition](zombie-edition.md)): their code is retail's but for three
+server functions, and what differs is where it sits.
 
 What the evidence pins and what it doesn't:
 - The Rich header (next section) records the back end's edition and build,
@@ -94,7 +98,7 @@ inside a C runtime library carry the stamp of the compiler Microsoft built
 that library with: 8168 in the VC6 CD's `LIBCMT.LIB`, 8797 in SP4's. That is
 how the C runtime library is identified.
 
-The twelve retail files (read from the files themselves; product ID,
+The fourteen retail files (read from the files themselves; product ID,
 build, count):
 
 | DLL | Compiler objects | C runtime and libraries | Linker |
@@ -111,9 +115,11 @@ build, count):
 | They Hunger `client.dll` | C 8168 ×128, C++ 8168 ×61 | MASM ×30, AliasObj ×2, Linker 5.12 ×9, Import0 ×636 | 6.00 8168 ×3 |
 | Scientist Slaughterhouse `hl.dll` | C 8168 ×125, C++ 8168 ×131 | MASM ×31, AliasObj ×3, Linker 5.12 ×3, Import0 ×75 | 6.00 8168 ×1 |
 | Scientist Slaughterhouse `client.dll` | C 8168 ×139, C++ 8168 ×105 | MASM ×33, AliasObj ×3, Linker 6.00 **8447** ×2, Linker 5.12 ×9, Import0 ×646 | 6.00 8168 ×1 |
+| Zombie Edition `hl.dll` | C 8168 ×122, C++ 8168 ×105 | MASM ×30, AliasObj ×3, Linker 5.12 ×3, Import0 ×74 | 6.00 8168 ×1 |
+| Zombie Edition `client.dll` | C 8168 ×128, C++ 8168 ×68 | MASM ×31, AliasObj ×2, Linker 5.12 ×9, Import0 ×638 | 6.00 8168 ×3 |
 
 How to read it:
-- **Edition.** Ten DLLs have only Professional stamps (0x0a, 0x0b). In the
+- **Edition.** Twelve DLLs have only Professional stamps (0x0a, 0x0b). In the
   T2DEF DLLs the mod's own sources carry Standard stamps (0x15, 0x16); the
   Professional-stamped objects there (C 8168 ×127 and C++ 8168 ×3 in the
   server) are the C runtime library's, which Microsoft compiled with the
@@ -139,7 +145,10 @@ How to read it:
   objects that make the counts match. They Hunger needs none: its counts are
   those of Valve's own file lists (2.2b's `hl.dsp` without
   `voice_gamemgr.cpp`, and 2.1's `cl_dll.dsp` without the three studio
-  renderer files), which shows that the mod added no source file.
+  renderer files), which shows that the mod added no source file. Zombie
+  Edition needs none either: its counts are 2.2b's `hl.dsp` list without
+  `voice_gamemgr.cpp` plus five files of the mod's own, and 2.1's full
+  `cl_dll.dsp` list plus four.
 
 ### The code
 
@@ -152,8 +161,9 @@ How to read it:
   function has a frame pointer, no optimisation) although `hl.dsp` says
   `/O2`. With the Standard back end the project's own flags give it.
 - **Rebuilding.** Each variant was confirmed by rebuilding: eleven of
-  the twelve DLLs are byte-identical. The Wanted! server differs inside
-  one function only.
+  the fourteen DLLs are byte-identical. The Wanted! server differs inside
+  one function only. Zombie Edition's DLLs compile to retail's code in
+  every function but three of the server's, at other addresses.
 
 ### The runtime LINK ran on
 
@@ -181,6 +191,8 @@ objects come out identical with either runtime.
 | They Hunger `client.dll` | VC6 CD's | Rebuilds identical on it. On the builtin, functions change places inside two import lists (14 of `vgui.dll`'s 542 thunks, 11 of KERNEL32's 65); the build we tried it on differed from retail in 216,849 bytes. |
 | Scientist Slaughterhouse `hl.dll` | VC6 CD's | Rebuilds identical on it (`/debug`, so no folding; one import DLL). Whether the builtin gives the same is not recorded. |
 | Scientist Slaughterhouse `client.dll` | VC6 CD's | Rebuilds identical on it (linked incrementally, so no folding). Whether the builtin gives the same is not recorded. |
+| Zombie Edition `hl.dll` | not pinned; probably a later `msvcrt.dll` | On the CD's runtime 2 of KERNEL32's 74 imports change places; on Wine 10.0's builtin the list is retail's and 11 fewer bytes differ (`/debug`, so no folding). The build still uses the CD's runtime, as the client's does. |
+| Zombie Edition `client.dll` | not pinned; probably a later `msvcrt.dll` | On Wine 10.0's builtin the USER32, WINMM and KERNEL32 lists are retail's (on the CD's runtime 2, 2 and 11 of their thunks change places), and 47 of `vgui.dll`'s 544 thunks are out of place (57 on the CD's). The client's stand-ins were fitted on the CD's runtime: the build differs from retail in 121,641 bytes on it and in 232,469 on the builtin. |
 
 ## Survive in Catacombs
 
@@ -433,8 +445,9 @@ The copies that actually run (`nativecrt`, `msvcrt.dll` imports renamed to
 | `MSVCRX.DLL` | `fb6260b07c05bdbcb6928156da514be5b6b69f095b335692ba46c561d85bd5f8` (the CD's `MSVCRT.DLL`) | `887eb5ce93edb7192ca3e9220f07f9ca0f94db02af5862ebcbdfcb852db99fd1` (SP4's) |
 
 The clients also link `utils/vgui/lib/win32_vc6/vgui.lib` from their own
-branch: SDK 2.0's in Point of View, Wanted!, Gunman Chronicles and They
-Hunger (`df1d49f874c87ba1fbcfe0d164bec90d7940e81341c01c001a701b85ef46677a`;
+branch: SDK 2.0's in Point of View, Wanted!, Gunman Chronicles, They
+Hunger and Zombie Edition
+(`df1d49f874c87ba1fbcfe0d164bec90d7940e81341c01c001a701b85ef46677a`;
 SDK 2.1, They Hunger's base, ships the same file), SDK 2.2's in T2DEF
 (`2f3a070def04fb0d542c1a10c2cc005d18d15fdd32d547a91e0c8e43bfb99785`).
 Counter-Strike's VGUI clients link SDK 2.0's from Beta 6.5 to 1.1, SDK
