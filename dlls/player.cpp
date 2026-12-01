@@ -104,6 +104,11 @@ TYPEDESCRIPTION	CBasePlayer::m_playerSaveData[] =
 	DEFINE_FIELD( CBasePlayer, BrBabyCrab, FIELD_BOOLEAN ),
 	DEFINE_FIELD( CBasePlayer, BrRessurect, FIELD_BOOLEAN ),
 	DEFINE_FIELD( CBasePlayer, BrDummy, FIELD_BOOLEAN ),
+	DEFINE_FIELD( CBasePlayer, OldHealth, FIELD_INTEGER ),
+	DEFINE_FIELD( CBasePlayer, ThrowStrength, FIELD_FLOAT ),
+	DEFINE_FIELD( CBasePlayer, flShieldTime, FIELD_TIME ),
+	DEFINE_FIELD( CBasePlayer, bShieldOn, FIELD_BOOLEAN ),
+	DEFINE_FIELD( CBasePlayer, bCanGalluc, FIELD_INTEGER ),
 
 	DEFINE_FIELD( CBasePlayer, m_flFlashLightTime, FIELD_TIME ),
 	DEFINE_FIELD( CBasePlayer, m_iFlashBattery, FIELD_INTEGER ),
@@ -183,6 +188,10 @@ TYPEDESCRIPTION	CBasePlayer::m_playerSaveData[] =
 };	
 
 
+// Zombie Edition: defined ahead of the SDK's messages (retail's .bss order)
+int gmsgSetBody = 0;
+int gmsgSetSkin = 0;
+
 int giPrecacheGrunt = 0;
 int gmsgShake = 0;
 int gmsgFade = 0;
@@ -223,14 +232,15 @@ int gmsgTeamNames = 0;
 int gmsgStatusText = 0;
 int gmsgStatusValue = 0;
 // Zombie Edition
-int gmsgSetBody = 0;
-int gmsgSetSkin = 0;
 int gmsgBuyKey = 0;
 int gmsgT1Chckd = 0;
 int gmsgT2NewBut = 0;
 int gmsgT2Chckd = 0;
 int gmsgExp = 0;
 int gmsgGalluc = 0; 
+int gmsgStealth = 0;
+int gmsgCrosshr = 0;
+int gmsgAbil = 0;
 
 
 
@@ -249,7 +259,7 @@ void LinkUserMessages( void )
 	gmsgGeigerRange = REG_USER_MSG("Geiger", 1);
 	gmsgFlashlight = REG_USER_MSG("Flashlight", 2);
 	gmsgFlashBattery = REG_USER_MSG("FlashBat", 1);
-	gmsgHealth = REG_USER_MSG( "Health", 1 );
+	gmsgHealth = REG_USER_MSG( "Health", 2 );
 	gmsgDamage = REG_USER_MSG( "Damage", 12 );
 	gmsgBattery = REG_USER_MSG( "Battery", 2);
 	gmsgTrain = REG_USER_MSG( "Train", 1);
@@ -261,7 +271,7 @@ void LinkUserMessages( void )
 	gmsgInitHUD = REG_USER_MSG("InitHUD", 0 );		// called every time a new player joins the server
 	gmsgShowGameTitle = REG_USER_MSG("GameTitle", 1);
 	gmsgDeathMsg = REG_USER_MSG( "DeathMsg", -1 );
-	gmsgScoreInfo = REG_USER_MSG( "ScoreInfo", 9 );
+	gmsgScoreInfo = REG_USER_MSG( "ScoreInfo", -1 );
 	gmsgTeamInfo = REG_USER_MSG( "TeamInfo", -1 );  // sets the name of a player's team
 	gmsgTeamScore = REG_USER_MSG( "TeamScore", -1 );  // sets the score of a team on the scoreboard
 	gmsgGameMode = REG_USER_MSG( "GameMode", 1 );
@@ -286,6 +296,9 @@ void LinkUserMessages( void )
 	gmsgT2Chckd = REG_USER_MSG("T2Chckd", -1);
 	gmsgExp = REG_USER_MSG("Exp", -1);
 	gmsgGalluc = REG_USER_MSG("Galluc", 2);
+	gmsgStealth = REG_USER_MSG("Stealth", 1);
+	gmsgCrosshr = REG_USER_MSG("Crosshr", -1);
+	gmsgAbil = REG_USER_MSG("Abil", -1);
 
 }
 
@@ -309,6 +322,16 @@ void CBasePlayer :: SetZombieClass( int iClass )
 int CBasePlayer :: GetZombieClass( void )
 {
 	return zombieclass;
+}
+
+
+// the "ze_galluc" command: the zombification images
+void CBasePlayer :: SetCanGalluc( int iCanGalluc )
+{
+	if ( iCanGalluc )
+		bCanGalluc = true;
+	else
+		bCanGalluc = false;
 }
 
 
@@ -434,23 +457,35 @@ int CBasePlayer :: GetExperience( void )
 // the stealth upgrade (or a headcrab) hides a slow enough player
 void CBasePlayer :: UpdateStealth( int iSpeed )
 {
-	if ( !RuStealth && !IsHeadCrabNow )
+	if ( !RuStealth && !IsHeadCrabNow && !IsZombifying )
 	{
 		if ( pev->flags & FL_STEALTH )
+		{
 			pev->flags &= ~FL_STEALTH;
+
+			MESSAGE_BEGIN( MSG_ONE, gmsgStealth, NULL, pev );
+				WRITE_BYTE( 0 );
+			MESSAGE_END();
+		}
 	}
 	else if ( iSpeed > 25 )
 	{
 		if ( pev->flags & FL_STEALTH )
 		{
 			pev->flags &= ~FL_STEALTH;
-			ALERT( at_console, "YOU ARE NOW VISIBLE!\n" );
+
+			MESSAGE_BEGIN( MSG_ONE, gmsgStealth, NULL, pev );
+				WRITE_BYTE( 0 );
+			MESSAGE_END();
 		}
 	}
 	else if ( !(pev->flags & FL_STEALTH) )
 	{
-		ALERT( at_console, "YOU ARE NOW INVISIBLE!\n" );
 		pev->flags |= FL_STEALTH;
+
+		MESSAGE_BEGIN( MSG_ONE, gmsgStealth, NULL, pev );
+			WRITE_BYTE( 1 );
+		MESSAGE_END();
 	}
 }
 
@@ -522,8 +557,6 @@ void CBasePlayer :: CommandBrood( void )
 
 					if ( trSight.vecEndPos == pEntity->pev->origin )
 						((CBasePlayer *)pEntity)->MoveNearLocation( tr.vecEndPos );
-					else
-						ALERT( at_console, "can't see you\n" );
 				}
 			}
 		}
@@ -531,16 +564,31 @@ void CBasePlayer :: CommandBrood( void )
 }
 
 
-void CBasePlayer :: ClawsLeap( void )
+void CBasePlayer :: ToggleShield( void )
 {
-	if ( CrRockets && Claws )
+	if ( CrRockets && Claws && flShieldTime <= gpGlobals->time )
 	{
-		m_flNextAttack = UTIL_WeaponTimeBase() + 2.0;
-
-		if ( pev->flags & FL_ONGROUND )
+		if ( bShieldOn )
 		{
-			for ( int i = 0; i < 2; i++ )
-				pev->velocity[i] = gpGlobals->v_forward[i] * 800 * 1.6;
+			MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, pev );
+				WRITE_BYTE( 22 );
+				WRITE_BYTE( zombieclass );
+			MESSAGE_END();
+
+			m_flNextAttack = UTIL_WeaponTimeBase() + 1.0;
+			flShieldTime = gpGlobals->time + 1.0;
+			bShieldOn = FALSE;
+		}
+		else
+		{
+			MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, pev );
+				WRITE_BYTE( 20 );
+				WRITE_BYTE( zombieclass );
+			MESSAGE_END();
+
+			m_flNextAttack = UTIL_WeaponTimeBase() + 1.0;
+			flShieldTime = gpGlobals->time + 1.0;
+			bShieldOn = TRUE;
 		}
 	}
 }
@@ -560,7 +608,6 @@ BOOL CBasePlayer :: GetClaws( void )
 
 void CBasePlayer :: ZombifySound( void )
 {
-	ALERT( at_console, "It sounds like zombify" );
 
 	switch ( RANDOM_LONG( 0, 14 ) )
 	{
@@ -631,21 +678,21 @@ void CBasePlayer :: HClawsTouch( CBaseEntity *pOther )
 	{
 		RemoveAllItems( FALSE );
 		IsZombifying = TRUE;
+		OldHealth = pev->health;
+		pev->health = 1;
 		pev->velocity = Vector( 0, 0, 0 );
 		EnableControl( FALSE );
-		m_flZombifyTime = gpGlobals->time + 30;
+		m_flZombifyTime = gpGlobals->time + 10;
 		ZombifySound();
 		m_iUnknown804 = 0;
 
 		if ( FClassnameIs( pOther->pev, "monster_scientist" ) )
 		{
-			ALERT( at_console, "YOU ZOMBIFIED SCIENTIST!!!" );
 			DeadZombieBodyNum = 0;
 		}
 
 		if ( FClassnameIs( pOther->pev, "monster_barney" ) )
 		{
-			ALERT( at_console, "YOU ZOMBIFIED BARNEY!!!" );
 			DeadZombieBodyNum = 1;
 		}
 
@@ -653,12 +700,10 @@ void CBasePlayer :: HClawsTouch( CBaseEntity *pOther )
 		{
 			if ( !pOther->pev->body )
 			{
-				ALERT( at_console, "YOU ZOMBIFIED GRUNT IN GASMASK!!!" );
 				DeadZombieBodyNum = 3;
 			}
 			else
 			{
-				ALERT( at_console, "YOU ZOMBIFIED GRUNT!!!" );
 				DeadZombieBodyNum = 2;
 			}
 		}
@@ -667,10 +712,13 @@ void CBasePlayer :: HClawsTouch( CBaseEntity *pOther )
 		pev->movetype = MOVETYPE_TOSS;
 		UTIL_ScreenFadeAll( Vector( 0, 0, 0 ), 0, 0, 255, FFADE_OUT | FFADE_STAYOUT );
 
-		MESSAGE_BEGIN( MSG_ONE, gmsgGalluc, NULL, pev );
-			WRITE_BYTE( 1 );
-			WRITE_BYTE( 30 );
-		MESSAGE_END();
+		if ( bCanGalluc )
+		{
+			MESSAGE_BEGIN( MSG_ONE, gmsgGalluc, NULL, pev );
+				WRITE_BYTE( 1 );
+				WRITE_BYTE( 10 );
+			MESSAGE_END();
+		}
 	}
 }
 
@@ -697,13 +745,18 @@ void CBasePlayer::FinishZombify( void )
 	pev->movetype = MOVETYPE_STEP;
 	UTIL_ScreenFade( this, Vector( 0, 0, 0 ), 1.5, 0.5, 255, 0 );
 
-	MESSAGE_BEGIN( MSG_ONE, gmsgGalluc, NULL, ENT(pev) );
-		WRITE_BYTE( 0 );
-		WRITE_BYTE( -1 );
-	MESSAGE_END();
+	pev->health = OldHealth;
+	if ( bCanGalluc )
+	{
+		MESSAGE_BEGIN( MSG_ONE, gmsgGalluc, NULL, ENT(pev) );
+			WRITE_BYTE( 0 );
+			WRITE_BYTE( -1 );
+		MESSAGE_END();
+	}
 
 	IsZombifying = FALSE;
 	EnableControl( TRUE );
+	m_iFOV = 0;
 }
 
 // Zombie Edition: bring marked dead monsters around the player back
@@ -736,12 +789,21 @@ void CBasePlayer::RessurectNearby( void )
 
 		if ( pEntity && pEntity->Unknown0a4() && !pEntity->IsAlive() && ((CBaseMonster *)pEntity)->m_iUnknown2c0 )
 		{
-			ALERT ( at_console, "Ressurecting %s \n", STRING(pEntity->pev->classname) );
 			pEntity->Spawn();
 			((CBaseMonster *)pEntity)->m_iUnknown2c0 = 0;
 		}
 	}
 }
+
+// the acid throw's charge, as the HUD shows it
+void CBasePlayer :: SetThrowStrength( float flStrength )
+{
+	if ( flStrength == 0 )
+		ThrowStrength = -1;
+	else
+		ThrowStrength = ( flStrength - 100 ) * 0.001f;
+}
+
 
 void CBasePlayer :: Pain( void )
 {
@@ -871,6 +933,70 @@ void CBasePlayer :: DeathSound( void )
 // Zombie Edition: jump off the host, leaving its dead body
 void CBasePlayer::BecomeHeadCrab( void )
 {
+	// the baby crabs it carried climb out
+	int i = 1;
+
+	while ( m_rgAmmo[ GetAmmoIndex( "Snarks" ) ] > 0 )
+	{
+		Vector vecAngles;
+		vecAngles.x = 0;
+		vecAngles.y = RANDOM_FLOAT( -180, 180 ) + pev->angles.y;
+		vecAngles.z = pev->angles.z;
+
+		Vector vecOrigin;
+		vecOrigin.x = i + pev->origin.x;
+		vecOrigin.y = i + pev->origin.y;
+		vecOrigin.z = i + pev->origin.z + 24;
+
+		CBaseEntity *pCrab = CBaseEntity::Create( "monster_headcrab", vecOrigin, vecAngles, edict() );
+		pCrab->pev->velocity = gpGlobals->v_forward * 400 + gpGlobals->v_up * 300 + pev->velocity;
+
+		m_rgAmmo[ GetAmmoIndex( "Snarks" ) ]--;
+
+		if ( i >= 0 )
+			i = -i;
+		else
+			i = 24 - i;
+	}
+
+	while ( m_rgAmmo[ GetAmmoIndex( "Barnacles" ) ] > 0 )
+	{
+		Vector vecAngles;
+		vecAngles.x = 0;
+		vecAngles.y = RANDOM_FLOAT( -180, 180 ) + pev->angles.y;
+		vecAngles.z = pev->angles.z;
+
+		CBaseEntity::Create( "weapon_barnaclegun", pev->origin, vecAngles, edict() );
+
+		m_rgAmmo[ GetAmmoIndex( "Barnacles" ) ]--;
+	}
+
+	Vector vecAngles;
+	vecAngles.y = pev->angles.y;
+	vecAngles.z = pev->angles.z;
+	vecAngles.x = 0;
+
+	CBaseEntity *pBody = CBaseEntity::Create( "monster_zombie_dead", pev->origin, vecAngles, NULL );
+
+	switch ( DeadZombieBodyNum )
+	{
+	case 0:
+		pBody->pev->body = 0;
+		break;
+	case 1:
+		pBody->pev->body = 1;
+		break;
+	case 2:
+		pBody->pev->body = 2;
+		break;
+	case 3:
+		pBody->pev->body = 3;
+		break;
+	case 4:
+		pBody->pev->body = 4;
+		break;
+	}
+
 	RemoveAllItems( FALSE );
 	GiveNamedItem( "weapon_hclaws" );
 	IsHeadCrabNow = TRUE;
@@ -879,41 +1005,9 @@ void CBasePlayer::BecomeHeadCrab( void )
 	pev->armorvalue = 0;
 	pev->view_ofs.z = 1;
 
-	for ( int i = 0; i < 2; i++ )
+	for ( i = 0; i < 2; i++ )
 		pev->velocity[i] = gpGlobals->v_forward[i] * 320.0f * 1.6;
 	pev->velocity.z = sqrt( 2 * 800 * 22.4 );
-
-	Vector vecAngles;
-	vecAngles.y = pev->angles.y;
-	vecAngles.z = pev->angles.z;
-	vecAngles.x = 0;
-
-	CBaseEntity *pBody = CBaseEntity::Create( "monster_zombie_dead", pev->origin, vecAngles, NULL );
-	ALERT( at_console, "Set dead body submodel to..." );
-
-	switch ( DeadZombieBodyNum )
-	{
-	case 0:
-		pBody->pev->body = 0;
-		ALERT( at_console, "Scientist" );
-		break;
-	case 1:
-		pBody->pev->body = 1;
-		ALERT( at_console, "Barney" );
-		break;
-	case 2:
-		pBody->pev->body = 2;
-		ALERT( at_console, "Soldier_no_mask" );
-		break;
-	case 3:
-		pBody->pev->body = 3;
-		ALERT( at_console, "Soldier_mask" );
-		break;
-	case 4:
-		pBody->pev->body = 4;
-		ALERT( at_console, "Gordon" );
-		break;
-	}
 }
 
 // Zombie Edition: restart as a bare headcrab
@@ -965,9 +1059,14 @@ void CBasePlayer :: TraceAttack( entvars_t *pevAttacker, float flDamage, Vector 
 		case HITGROUP_GENERIC:
 			break;
 		case HITGROUP_HEAD:
-			g_iHeadShot = TRUE;
-			ALERT ( at_console, "Ouch! My head...crab!\n" );
-			flDamage *= gSkillData.plrHead;
+			// the raised claws cover the headcrab
+			if ( !bShieldOn )
+			{
+				g_iHeadShot = TRUE;
+				flDamage *= gSkillData.plrHead;
+			}
+			else
+				flDamage *= gSkillData.plrArm;
 			break;
 		case HITGROUP_CHEST:
 			flDamage *= gSkillData.plrChest;
@@ -1076,11 +1175,21 @@ int CBasePlayer :: TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, 
 
 	if ( pev->armorvalue <= 0 && !IsHeadCrabNow )
 	{
-		ALERT ( at_console, "takedamage hcrab jumpoff\n" );
 		BecomeHeadCrab();
 	}
 
 	return fTookDamage;
+}
+
+// Zombie Edition: walk the player to a spot, stopping short of it
+void CBasePlayer::MoveNearLocation( Vector vecGoal )
+{
+	UTIL_MakeVectors ( pev->angles );
+
+	if ( BuildRoute ( vecGoal, bits_MF_TO_LOCATION, NULL ) )
+	{
+		MoveToLocation ( ACT_RUN, 0, vecGoal - gpGlobals->v_forward * 70 );
+	}
 }
 
 //=========================================================
@@ -1215,17 +1324,6 @@ void CBasePlayer::PackDeadPlayerItems( void )
 	RemoveAllItems( TRUE );// now strip off everything that wasn't handled by the code above.
 }
 
-// Zombie Edition: walk the player to a spot, stopping short of it
-void CBasePlayer::MoveNearLocation( Vector vecGoal )
-{
-	UTIL_MakeVectors ( pev->angles );
-
-	if ( BuildRoute ( vecGoal, bits_MF_TO_LOCATION, NULL ) )
-	{
-		MoveToLocation ( ACT_RUN, 0, vecGoal - gpGlobals->v_forward * 70 );
-	}
-}
-
 void CBasePlayer::RemoveAllItems( BOOL removeSuit )
 {
 	if (m_pActiveItem)
@@ -1327,6 +1425,7 @@ void CBasePlayer::Killed( entvars_t *pevAttacker, int iGib )
 	m_iClientHealth = 0;
 	MESSAGE_BEGIN( MSG_ONE, gmsgHealth, NULL, pev );
 		WRITE_BYTE( m_iClientHealth );
+		WRITE_BYTE( pev->max_health );
 	MESSAGE_END();
 
 	// Tell Ammo Hud that the player is dead
@@ -1384,16 +1483,6 @@ void CBasePlayer::SetAnimation( PLAYER_ANIM playerAnim )
 		GiveNamedItem( "weapon_hclaws" );
 	}
 
-	if ( m_rgAmmo[GetAmmoIndex( "BabyCrabs" )] < 10 && (pev->weapons & (1<<WEAPON_BABYCRAB)) )
-	{
-		while ( m_rgAmmo[GetAmmoIndex( "BabyCrabs" )] < 10 && BCRechargeTime < gpGlobals->time )
-		{
-			ALERT ( at_console, "Added babycrab\n" );
-			GiveAmmo( 1, "BabyCrabs", 10 );
-			BCRechargeTime = gpGlobals->time + 8;
-		}
-	}
-
 	if ( zombieclass == 1 )
 	{
 		if ( CrHealthUp )
@@ -1445,10 +1534,78 @@ void CBasePlayer::SetAnimation( PLAYER_ANIM playerAnim )
 	else
 		pev->iuser4 = 0;
 
-	if ( CrRegeneration && HPRegenTime <= gpGlobals->time && pev->health < pev->max_health )
+	// how full the HUD's three ability gauges are, -1 hides one
+	float flRegen, flBabyCrab, flRessurect;
+
+	if ( CrRegeneration )
 	{
-		pev->health += 1;
-		HPRegenTime = gpGlobals->time + 10;
+		if ( HPRegenTime <= gpGlobals->time && pev->health < pev->max_health )
+		{
+			pev->health += 1;
+			HPRegenTime = gpGlobals->time + 10;
+		}
+
+		if ( pev->health < pev->max_health )
+			flRegen = (gpGlobals->time - (HPRegenTime - 10)) / 10;
+		else
+			flRegen = 1;
+	}
+	else
+		flRegen = -1;
+
+	if ( pev->weapons & (1<<WEAPON_BABYCRAB) )
+	{
+		if ( m_rgAmmo[GetAmmoIndex( "BabyCrabs" )] < 10 && BCRechargeTime < gpGlobals->time )
+		{
+			GiveAmmo( 1, "BabyCrabs", 10 );
+			BCRechargeTime = gpGlobals->time + 10;
+		}
+
+		if ( m_rgAmmo[GetAmmoIndex( "BabyCrabs" )] < 10 )
+			flBabyCrab = (gpGlobals->time - (BCRechargeTime - 10)) / 10;
+		else
+			flBabyCrab = 1;
+	}
+	else
+		flBabyCrab = -1;
+
+	if ( BrRessurect )
+	{
+		if ( m_flRessurectTime <= gpGlobals->time )
+			flRessurect = (gpGlobals->time - (m_flRessurectNext - 120)) * (1.0f / 120);
+
+		if ( m_fRessurectPending && m_flRessurectTime <= gpGlobals->time )
+		{
+			m_flRessurectNext = gpGlobals->time + 120;
+			m_fRessurectPending = FALSE;
+			RessurectNearby();
+			flRessurect = 1;
+		}
+	}
+	else
+		flRessurect = -1;
+
+	MESSAGE_BEGIN( MSG_ONE, gmsgAbil, NULL, pev );
+		WRITE_COORD( flRegen );
+		WRITE_COORD( flBabyCrab );
+		WRITE_COORD( flRessurect );
+	MESSAGE_END();
+
+	if ( APFrDecreaseTime <= gpGlobals->time && pev->armorvalue > 0 && Frenzy )
+	{
+		pev->armorvalue -= 1;
+		APFrDecreaseTime = gpGlobals->time + 0.3;
+	}
+
+	// the raised shield holds its pose
+	if ( CrRockets && Claws && flShieldTime <= gpGlobals->time && bShieldOn )
+	{
+		MESSAGE_BEGIN( MSG_ONE, SVC_WEAPONANIM, NULL, pev );
+			WRITE_BYTE( 21 );
+			WRITE_BYTE( zombieclass );
+		MESSAGE_END();
+
+		m_flNextAttack = UTIL_WeaponTimeBase() + 2.1;
 	}
 
 	if ( APDecreaseTime <= gpGlobals->time && pev->armorvalue > 0 )
@@ -1457,18 +1614,16 @@ void CBasePlayer::SetAnimation( PLAYER_ANIM playerAnim )
 		APDecreaseTime = gpGlobals->time + 30;
 	}
 
-	if ( APFrDecreaseTime <= gpGlobals->time && pev->armorvalue > 0 && Frenzy )
-	{
-		pev->armorvalue -= 1;
-		APFrDecreaseTime = gpGlobals->time + 0.5;
-	}
-
 	if ( IsHeadCrabNow )
 	{
 		pev->view_ofs.z = 1;
-		Frenzy = FALSE;
 		Claws = FALSE;
-		UTIL_ScreenFade( this, Vector( 0, 0, 0 ), 0.1, 0, 0, 0 );
+
+		if ( Frenzy )
+		{
+			Frenzy = FALSE;
+			UTIL_ScreenFade( this, Vector( 0, 0, 0 ), 0.1, 0, 0, 0 );
+		}
 	}
 	else
 	{
@@ -1477,7 +1632,6 @@ void CBasePlayer::SetAnimation( PLAYER_ANIM playerAnim )
 
 	if ( pev->armorvalue <= 0 && !IsHeadCrabNow )
 	{
-		ALERT ( at_console, "setanim hcrab jumpoff\n" );
 		SetTouch( NULL );
 		BecomeHeadCrab();
 	}
@@ -1493,39 +1647,16 @@ void CBasePlayer::SetAnimation( PLAYER_ANIM playerAnim )
 		{
 			CBaseEntity *pEntity = pList[j++];
 
-			if ( pEntity )
+			if ( pEntity && !pEntity->IsPlayer() )
 			{
-				int iClass = pEntity->Classify();
+				pEntity->Classify();	// sic: the result is not used
 
-				if ( FlashlightIsOn() && pEntity->pev->health > 0 && pev->deadflag != DEAD_DYING && pev->deadflag != DEAD_DEAD && IsAlive() )
+				if ( FlashlightIsOn() )
 				{
-					int r, g, b;
-
-					if ( iClass == CLASS_HUMAN_PASSIVE || iClass == CLASS_HUMAN_MILITARY || iClass == CLASS_PLAYER_ALLY )
-					{
-						r = 255; g = 0; b = 0;
-					}
-					else if ( iClass == CLASS_ALIEN_MILITARY || iClass == CLASS_ALIEN_MONSTER || iClass == CLASS_ALIEN_PREDATOR )
-					{
-						r = 255; g = 255; b = 0;
-					}
-					else if ( iClass == CLASS_ALIEN_PREY )
-					{
-						r = 255; g = 255; b = 128;
-					}
-					else if ( iClass == 14 )
-					{
-						r = 128; g = 64; b = 128;
-					}
-					else
-					{
-						r = 255; g = 255; b = 128;
-					}
-
 					pEntity->pev->rendermode = kRenderTransAdd;
-					pEntity->pev->rendercolor.x = r;
-					pEntity->pev->rendercolor.y = g;
-					pEntity->pev->rendercolor.z = b;
+					pEntity->pev->rendercolor.x = 255;
+					pEntity->pev->rendercolor.y = 255;
+					pEntity->pev->rendercolor.z = 255;
 
 					if ( pEntity->pev->skin != 3 )
 					{
@@ -1547,13 +1678,6 @@ void CBasePlayer::SetAnimation( PLAYER_ANIM playerAnim )
 				pEntity->pev->renderamt = 125;
 			}
 		}
-	}
-
-	if ( m_fRessurectPending && m_flRessurectTime <= gpGlobals->time )
-	{
-		m_flRessurectNext = gpGlobals->time + 120;
-		m_fRessurectPending = FALSE;
-		RessurectNearby();
 	}
 
 	speed = pev->velocity.Length2D();
@@ -2233,7 +2357,6 @@ int  CBasePlayer::Classify ( void )
 
 		if ( Illumination() <= g_iDarkLevel )
 		{
-			ALERT( at_console, "I'm INVISIBLE!\n" );
 			return CLASS_NONE;
 		}
 
@@ -2404,9 +2527,6 @@ void CBasePlayer::UpdateStatusBar()
 
 void CBasePlayer::PreThink(void)
 {
-	if ( dev_light.value != 0 )
-		ALERT( at_console, "You are standing in %d light!\n", Illumination() );
-
 	int buttonsChanged = (m_afButtonLast ^ pev->button);	// These buttons have changed this frame
 	
 	// Debounced button codes for pressed/released
@@ -2534,8 +2654,26 @@ void CBasePlayer::PreThink(void)
 
 	if ( IsZombifying && m_flZombifyTime <= gpGlobals->time )
 	{
-		ALERT( at_console, "finished zombifying\n" );
 		FinishZombify();
+	}
+
+	// Zombie Edition: the HUD's acid throw gauge
+	if ( m_pActiveItem )
+	{
+		if ( Claws && CrAcidThrow )
+		{
+			MESSAGE_BEGIN( MSG_ONE, gmsgCrosshr, NULL, pev );
+				WRITE_STRING( STRING( m_pActiveItem->pev->classname ) );
+				WRITE_COORD( ThrowStrength );
+			MESSAGE_END();
+		}
+		else
+		{
+			MESSAGE_BEGIN( MSG_ONE, gmsgCrosshr, NULL, pev );
+				WRITE_STRING( STRING( m_pActiveItem->pev->classname ) );
+				WRITE_COORD( -2 );
+			MESSAGE_END();
+		}
 	}
 }
 /* Time based Damage works as follows: 
@@ -3475,6 +3613,11 @@ void CBasePlayer::Spawn( void )
 	m_fRessurectPending = FALSE;
 	m_iClientExp			= -1;
 	m_iUnknown810			= 0;
+	ThrowStrength			= -2;
+	m_flNextBuyKeyTime		= gpGlobals->time + 1.0;
+	flShieldTime			= gpGlobals->time + 1.0;
+	bShieldOn				= false;
+	bCanGalluc				= true;
 
 	g_engfuncs.pfnSetPhysicsKeyValue( edict(), "slj", "0" );
 	g_engfuncs.pfnSetPhysicsKeyValue( edict(), "hl", "1" );
@@ -3596,9 +3739,6 @@ void CBasePlayer :: Precache( void )
 
 	if ( gInitHUD )
 		m_fInitHUD = TRUE;
-
-	ALERT( at_console, "Achtung IUSER4: %d\n", pev->iuser4 );
-	ALERT( at_console, "Achtung IsHeadCrabNow: %d\n", IsHeadCrabNow );
 
 	if ( IsHeadCrabNow == TRUE )
 	{
@@ -4225,7 +4365,6 @@ void CBasePlayer::CheatImpulseCommands( int iImpulse )
 		GiveNamedItem( "ammo_9mmAR" );
 		GiveNamedItem( "ammo_ARgrenades" );
 		GiveNamedItem( "weapon_handgrenade" );
-		GiveNamedItem( "weapon_tripmine" );
 #ifndef OEM_BUILD
 		GiveNamedItem( "weapon_357" );
 		GiveNamedItem( "ammo_357" );
@@ -4236,7 +4375,6 @@ void CBasePlayer::CheatImpulseCommands( int iImpulse )
 		GiveNamedItem( "ammo_gaussclip" );
 		GiveNamedItem( "weapon_rpg" );
 		GiveNamedItem( "ammo_rpgclip" );
-		GiveNamedItem( "weapon_satchel" );
 		GiveNamedItem( "item_longjump" );
 		GiveNamedItem( "weapon_hornetgun" );
 #endif
@@ -4485,7 +4623,7 @@ int CBasePlayer :: GiveAmmo( int iCount, char *szName, int iMax )
 
 	// Zombie Edition: brood ammo capacity (retail compares the pointers)
 	if ( szName == "Barnacles" || szName == "Snarks" )
-		iMax = BrAmmoUp ? 10 : 3;
+		iMax = BrAmmoUp ? 5 : 1;
 
 	if ( i < 0 || i >= MAX_AMMO_SLOTS )
 		return -1;
@@ -4579,90 +4717,94 @@ void CBasePlayer::ItemPostFrame()
 	if ( (pev->button & IN_RELOAD) && (pev->weapons & (1<<WEAPON_CRABSUIT)) && !IsHeadCrabNow )
 	{
 		BecomeHeadCrab();
-		ALERT( at_console, "Reload hcrab jumpof\n" );
 	}
 
 	// Zombie Edition: the score button opens the upgrade menu
-	if ( (pev->button & IN_SCORE) && (pev->weapons & (1<<WEAPON_CRABSUIT)) && !IsHeadCrabNow )
+	if ( (pev->button & IN_SCORE) && m_flNextBuyKeyTime < gpGlobals->time )
 	{
-		int iTier1, iTier2;
+		m_flNextBuyKeyTime = gpGlobals->time + 0.6;
 
-		if ( !CrRegeneration && !RuLongJump && !BrAmmoUp )
+		if ( (pev->weapons & (1<<WEAPON_CRABSUIT)) && !IsHeadCrabNow )
 		{
-			if ( !CrArmorUp && !RuSilentWalk && !BrBarnacle )
-			{
-				if ( !CrAcidThrow && !RuIgnoreArmor && !BrZomFollow )
-					iTier1 = 0;
-				else
-					iTier1 = 3;
-			}
-			else
-			{
-				if ( !CrAcidThrow && !RuIgnoreArmor && !BrZomFollow )
-					iTier1 = 2;
-				else
-					iTier1 = 6;
-			}
-		}
-		else
-		{
-			if ( !CrArmorUp && !RuSilentWalk && !BrBarnacle )
-			{
-				if ( !CrAcidThrow && !RuIgnoreArmor && !BrZomFollow )
-					iTier1 = 1;
-				else
-					iTier1 = 5;
-			}
-			else
-			{
-				if ( !CrAcidThrow && !RuIgnoreArmor && !BrZomFollow )
-					iTier1 = 4;
-				else
-					iTier1 = 7;
-			}
-		}
+			int iTier1, iTier2;
 
-		if ( !CrRegeneration && !RuFrenzy && !BrBabyCrab )
-		{
-			if ( !Cr30Percent && !RuStealth && !BrRessurect )
+			if ( !CrRegeneration && !RuLongJump && !BrAmmoUp )
 			{
-				if ( !CrRockets && !RuCriticalStrike && !BrDummy )
-					iTier2 = 0;
+				if ( !CrArmorUp && !RuSilentWalk && !BrBarnacle )
+				{
+					if ( !CrAcidThrow && !RuIgnoreArmor && !BrZomFollow )
+						iTier1 = 0;
+					else
+						iTier1 = 3;
+				}
 				else
-					iTier2 = 3;
+				{
+					if ( !CrAcidThrow && !RuIgnoreArmor && !BrZomFollow )
+						iTier1 = 2;
+					else
+						iTier1 = 6;
+				}
 			}
 			else
 			{
-				if ( !CrRockets && !RuCriticalStrike && !BrDummy )
-					iTier2 = 2;
+				if ( !CrArmorUp && !RuSilentWalk && !BrBarnacle )
+				{
+					if ( !CrAcidThrow && !RuIgnoreArmor && !BrZomFollow )
+						iTier1 = 1;
+					else
+						iTier1 = 5;
+				}
 				else
-					iTier2 = 6;
+				{
+					if ( !CrAcidThrow && !RuIgnoreArmor && !BrZomFollow )
+						iTier1 = 4;
+					else
+						iTier1 = 7;
+				}
 			}
-		}
-		else
-		{
-			if ( !Cr30Percent && !RuStealth && !BrRessurect )
-			{
-				if ( !CrRockets && !RuCriticalStrike && !BrDummy )
-					iTier2 = 1;
-				else
-					iTier2 = 5;
-			}
-			else
-			{
-				if ( !CrRockets && !RuCriticalStrike && !BrDummy )
-					iTier2 = 4;
-				else
-					iTier2 = 7;
-			}
-		}
 
-		MESSAGE_BEGIN( MSG_ONE, gmsgBuyKey, NULL, pev );
-			WRITE_BYTE( Experience );
-			WRITE_BYTE( zombieclass );
-			WRITE_BYTE( iTier1 );
-			WRITE_BYTE( iTier2 );
-		MESSAGE_END();
+			if ( !CrRegeneration && !RuFrenzy && !BrBabyCrab )
+			{
+				if ( !Cr30Percent && !RuStealth && !BrRessurect )
+				{
+					if ( !CrRockets && !RuCriticalStrike && !BrDummy )
+						iTier2 = 0;
+					else
+						iTier2 = 3;
+				}
+				else
+				{
+					if ( !CrRockets && !RuCriticalStrike && !BrDummy )
+						iTier2 = 2;
+					else
+						iTier2 = 6;
+				}
+			}
+			else
+			{
+				if ( !Cr30Percent && !RuStealth && !BrRessurect )
+				{
+					if ( !CrRockets && !RuCriticalStrike && !BrDummy )
+						iTier2 = 1;
+					else
+						iTier2 = 5;
+				}
+				else
+				{
+					if ( !CrRockets && !RuCriticalStrike && !BrDummy )
+						iTier2 = 4;
+					else
+						iTier2 = 7;
+				}
+			}
+
+			MESSAGE_BEGIN( MSG_ONE, gmsgBuyKey, NULL, pev );
+				WRITE_BYTE( Experience );
+				WRITE_BYTE( zombieclass );
+				WRITE_BYTE( iTier1 );
+				WRITE_BYTE( iTier2 );
+			MESSAGE_END();
+		}
 	}
 }
 
@@ -4791,6 +4933,7 @@ void CBasePlayer :: UpdateClientData( void )
 		// send "health" update message
 		MESSAGE_BEGIN( MSG_ONE, gmsgHealth, NULL, pev );
 			WRITE_BYTE( iHealth );
+			WRITE_BYTE( pev->max_health );
 		MESSAGE_END();
 
 		m_iClientHealth = pev->health;

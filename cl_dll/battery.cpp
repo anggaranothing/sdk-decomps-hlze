@@ -125,24 +125,27 @@ int CHudBattery::Draw(float flTime)
 	y = ScreenHeight - gHUD.m_iFontHeight - gHUD.m_iFontHeight / 2;
 	x = ScreenWidth/5;
 
-	if ( gHUD.m_iWeaponBits & (1<<(WEAPON_SUIT)) )
+	if ( m_iBat > 0 )
 	{
-		SPR_Set( m_hSuitEmpty, r, g, b );
-		SPR_DrawAdditive( 0,  x, y - iOffset, m_prc1);
-	}
-	else
-	{
-		SPR_Set( m_hCrabsuitEmpty, r, g, b );
-		SPR_DrawAdditive( 0,  x, y - iOffset, m_prc1);
-	}
+		if ( gHUD.m_iWeaponBits & (1<<(WEAPON_SUIT)) )
+		{
+			SPR_Set( m_hSuitEmpty, r, g, b );
+			SPR_DrawAdditive( 0,  x, y - iOffset, m_prc1);
+		}
+		else
+		{
+			SPR_Set( m_hCrabsuitEmpty, r, g, b );
+			SPR_DrawAdditive( 0,  x, y - iOffset, m_prc1);
+		}
 
-	if (rc.bottom > rc.top)
-	{
-		SPR_Set(m_hSprite2, r, g, b );
-		SPR_DrawAdditive( 0, x, y - iOffset + (rc.top - m_prc2->top), &rc);
-	}
+		if (rc.bottom > rc.top)
+		{
+			SPR_Set(m_hSprite2, r, g, b );
+			SPR_DrawAdditive( 0, x, y - iOffset + (rc.top - m_prc2->top), &rc);
+		}
 
-	gHUD.DrawHudNumber(x + (m_prc1->right - m_prc1->left), y, DHN_3DIGITS | DHN_DRAWZERO, m_iBat, r, g, b);
+		gHUD.DrawHudNumber(x + (m_prc1->right - m_prc1->left), y, DHN_3DIGITS, m_iBat, r, g, b);
+	}
 
 	return 1;
 }

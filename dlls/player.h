@@ -284,9 +284,10 @@ public:
 	void UpdateStealth( int iSpeed );
 	int GetFrenzy( void );
 	void ToggleFrenzy( void );
-	// TODO: unconfirmed names (CommandBrood, ClawsLeap)
+	// TODO: unconfirmed names (CommandBrood, ToggleShield, SetThrowStrength)
 	void CommandBrood( void );
-	void ClawsLeap( void );
+	void ToggleShield( void );
+	void SetThrowStrength( float flStrength );
 	void SetClaws( BOOL fClaws );
 	BOOL GetClaws( void );
 	void ZombifySound( void );
@@ -337,6 +338,7 @@ public:
 	// Zombie Edition: zombie classes, the headcrab, zombifying and ressurecting
 	void SetZombieClass( int iClass );
 	int GetZombieClass( void );
+	void SetCanGalluc( int iCanGalluc );	// TODO: unconfirmed name
 	void BecomeHeadCrab( void );
 	void SpawnAsHeadCrab( void );
 	// TODO: unconfirmed names: SetActiveItem, MoveNearLocation, FinishZombify,
@@ -394,6 +396,13 @@ public:
 	float feromonetime;
 	BOOL feromonetimenow;
 	BOOL SpawnedAsHeadcrab;
+	int OldHealth;
+	float ThrowStrength;			// acid throw
+	// TODO: unconfirmed name (not in the save table): the upgrade menu's repeat delay
+	float m_flNextBuyKeyTime;
+	float flShieldTime;
+	bool bShieldOn;
+	bool bCanGalluc;
 };
 
 #define AUTOAIM_2DEGREES  0.0348994967025

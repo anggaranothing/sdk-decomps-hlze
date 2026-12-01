@@ -563,10 +563,6 @@ SOURCE=.\rpg.cpp
 # End Source File
 # Begin Source File
 
-SOURCE=.\satchel.cpp
-# End Source File
-# Begin Source File
-
 SOURCE=.\schedule.cpp
 # End Source File
 # Begin Source File
@@ -632,10 +628,6 @@ SOURCE=.\tentacle.cpp
 # Begin Source File
 
 SOURCE=.\triggers.cpp
-# End Source File
-# Begin Source File
-
-SOURCE=.\tripmine.cpp
 # End Source File
 # Begin Source File
 

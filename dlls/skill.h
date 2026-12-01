@@ -106,8 +106,6 @@ struct skilldata_t
 	float plrDmgEgonWide;
 	float plrDmgHornet;
 	float plrDmgHandGrenade;
-	float plrDmgSatchel;
-	float plrDmgTripmine;
 	
 // weapons shared by monsters
 	float monDmg9MM;

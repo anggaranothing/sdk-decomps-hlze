@@ -30,12 +30,15 @@
 DECLARE_MESSAGE(m_Flash, FlashBat)
 DECLARE_MESSAGE(m_Flash, Flashlight)
 
+void HUD_DrawSupervision( float flAlpha );
+
 #define BAT_NAME "sprites/%d_Flashlight.spr"
 
 int CHudFlashlight::Init(void)
 {
 	m_fFade = 0;
 	m_fOn = 0;
+	m_flAura = 0;
 
 	HOOK_MESSAGE(Flashlight);
 	HOOK_MESSAGE(FlashBat);
@@ -111,21 +114,16 @@ int CHudFlashlight::Draw(float flTime)
 	if (!(gHUD.m_iWeaponBits & ((1<<(WEAPON_SUIT)) | (1<<(WEAPON_CRABSUIT))) ))
 		return 1;
 
-	// Zombie Edition: the crabsuit's flashlight covers the screen in blood
+	// Zombie Edition: the crabsuit's flashlight is a pulsing supervision
 	if ( m_fOn && (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT))) )
 	{
-		HSPRITE hBlood = SPR_Load( "sprites/blood_tile.spr" );
-		SPR_Set( hBlood, 64, 16, 16 );
+		if ( m_flAura >= 0.4 )
+			m_flAuraStep = -1;
+		else if ( m_flAura <= 0.2 )
+			m_flAuraStep = 1;
 
-		int iFrame = (int)(flTime * 20.0f) % SPR_Frames( hBlood );
-		int iWidth = SPR_Width( hBlood, 0 );
-		int iHeight = SPR_Height( hBlood, 0 );
-
-		for ( int i = 0; i < ScreenHeight; i += iHeight )
-		{
-			for ( int j = 0; j < ScreenWidth; j += iWidth )
-				SPR_DrawAdditive( iFrame, j, i, NULL );
-		}
+		m_flAura += m_flAuraStep * 0.002;
+		HUD_DrawSupervision( m_flAura );
 	}
 
 	if (m_fOn)

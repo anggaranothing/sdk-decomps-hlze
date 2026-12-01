@@ -418,6 +418,9 @@ private:
 	int	  m_fOn;
 	float m_fFade;
 	int	  m_iWidth;		// width of the battery innards
+	// TODO: unconfirmed names: Zombie Edition's pulsing supervision overlay
+	float m_flAura;
+	float m_flAuraStep;
 };
 
 //
@@ -671,6 +674,16 @@ public:
 	int		m_iGallucMode;
 	int		m_iGallucFrame;
 
+	// Zombie Edition: the stealth overlay, the crosshair art and the ability
+	// gauges, all from server messages
+	// TODO: unconfirmed names
+	int		m_iStealth;
+	char	m_szCrosshr[128];
+	float	m_flCharge;
+	float	m_flRegen;
+	float	m_flBabyCrab;
+	float	m_flRessurect;
+
 	void Init( void );
 	void VidInit( void );
 	void Think(void);
@@ -689,6 +702,9 @@ public:
 	int _cdecl MsgFunc_SetFOV(const char *pszName,  int iSize, void *pbuf);
 	int  _cdecl MsgFunc_Concuss( const char *pszName, int iSize, void *pbuf );
 	int  _cdecl MsgFunc_Galluc( const char *pszName, int iSize, void *pbuf );
+	int  _cdecl MsgFunc_Stealth( const char *pszName, int iSize, void *pbuf );
+	int  _cdecl MsgFunc_Crosshr( const char *pszName, int iSize, void *pbuf );
+	int  _cdecl MsgFunc_Abil( const char *pszName, int iSize, void *pbuf );
 	// Screen information
 	SCREENINFO	m_scrinfo;
 

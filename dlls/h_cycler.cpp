@@ -316,6 +316,7 @@ public:
 	void SecondaryAttack( void );
 	BOOL Deploy( void );
 	void Holster( int skiplocal = 0 );
+	BOOL UseDecrement( void );
 	int m_iszModel;
 	int m_iModel;
 };
@@ -468,4 +469,10 @@ void CWreckage::Think( void )
 		WRITE_BYTE( RANDOM_LONG(0,49) + 50 ); // scale * 10
 		WRITE_BYTE( RANDOM_LONG(0, 3) + 8  ); // framerate
 	MESSAGE_END();
+}
+
+
+BOOL CWeaponCycler::UseDecrement( void )
+{
+	return FALSE;
 }

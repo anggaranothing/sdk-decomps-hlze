@@ -33,7 +33,6 @@ public:
 	void PrimaryAttack( void );
 	BOOL Deploy( void );
 	void Holster( int skiplocal = 0 );
-	void Reload( void ) {}
 	void WeaponIdle( void );
 
 	void EXPORT ShootAgain( void );

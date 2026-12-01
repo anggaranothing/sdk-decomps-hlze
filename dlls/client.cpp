@@ -395,7 +395,7 @@ void ClientCommand( edict_t *pEntity )
 		}
 		else if ( pPlayer->GetUpgrade( 12 ) )
 		{
-			GetClassPtr((CBasePlayer *)pev)->ClawsLeap();
+			GetClassPtr((CBasePlayer *)pev)->ToggleShield();
 		}
 	}
 	else if (FStrEq(pcmd, "specabil2" ))
@@ -409,15 +409,20 @@ void ClientCommand( edict_t *pEntity )
 	{
 		GetClassPtr((CBasePlayer *)pev)->UpdateStealth( atoi( CMD_ARGV(1) ) );
 	}
+	else if (FStrEq(pcmd, "ze_galluc" ))
+	{
+		GetClassPtr((CBasePlayer *)pev)->SetCanGalluc( atoi( CMD_ARGV(1) ) );
+	}
 	// Zombie Edition: the upgrade menu
 	else if ( FStrEq( pcmd, "zomtypechoose0" ) && FBitSet( pPlayer->pev->flags, FL_CLIENT ) )
 	{
 		ALERT( at_console, "You've chosen the Crasher! Experience and class check....\n" );
-		if ( pPlayer->GetExperience() >= 10 && pPlayer->GetZombieClass() == 0 )
+		if ( pPlayer->GetExperience() >= 20 && pPlayer->GetZombieClass() == 0 )
 		{
-			pPlayer->SetExperience( pPlayer->GetExperience() - 10 );
+			pPlayer->SetExperience( pPlayer->GetExperience() - 20 );
 			ALERT( at_console, "Passed! You are now Crasher.\n" );
 			pPlayer->SetZombieClass( 1 );
+			pPlayer->pev->health += 10;
 			MESSAGE_BEGIN( MSG_ONE, gmsgT1Chckd, NULL, ENT(pev) );
 				WRITE_BYTE( 1 );
 			MESSAGE_END();
@@ -425,7 +430,7 @@ void ClientCommand( edict_t *pEntity )
 		else
 		{
 			ALERT( at_console, "No, buddy. " );
-			if ( pPlayer->GetExperience() < 10 )
+			if ( pPlayer->GetExperience() < 20 )
 			{
 				ALERT( at_console, "Give me more money...\n" );
 			}
@@ -438,9 +443,9 @@ void ClientCommand( edict_t *pEntity )
 	else if ( FStrEq( pcmd, "zomtypechoose1" ) )
 	{
 		ALERT( at_console, "You've chosen the Rusher! Experience check....\n" );
-		if ( pPlayer->GetExperience() >= 10 && pPlayer->GetZombieClass() == 0 )
+		if ( pPlayer->GetExperience() >= 20 && pPlayer->GetZombieClass() == 0 )
 		{
-			pPlayer->SetExperience( pPlayer->GetExperience() - 10 );
+			pPlayer->SetExperience( pPlayer->GetExperience() - 20 );
 			ALERT( at_console, "Passed! You are now Rusher.\n" );
 			pPlayer->SetZombieClass( 2 );
 			MESSAGE_BEGIN( MSG_ONE, gmsgT1Chckd, NULL, ENT(pev) );
@@ -450,7 +455,7 @@ void ClientCommand( edict_t *pEntity )
 		else
 		{
 			ALERT( at_console, "No, buddy.\n" );
-			if ( pPlayer->GetExperience() < 10 )
+			if ( pPlayer->GetExperience() < 20 )
 			{
 				ALERT( at_console, "Give me more money...\n" );
 			}
@@ -463,9 +468,9 @@ void ClientCommand( edict_t *pEntity )
 	else if ( FStrEq( pcmd, "zomtypechoose2" ) )
 	{
 		ALERT( at_console, "You've chosen the Breeder! Experience check....\n" );
-		if ( pPlayer->GetExperience() >= 10 && pPlayer->GetZombieClass() == 0 )
+		if ( pPlayer->GetExperience() >= 20 && pPlayer->GetZombieClass() == 0 )
 		{
-			pPlayer->SetExperience( pPlayer->GetExperience() - 10 );
+			pPlayer->SetExperience( pPlayer->GetExperience() - 20 );
 			ALERT( at_console, "Passed! You are now Breeder.\n" );
 			pPlayer->SetZombieClass( 3 );
 			MESSAGE_BEGIN( MSG_ONE, gmsgT1Chckd, NULL, ENT(pev) );
@@ -475,7 +480,7 @@ void ClientCommand( edict_t *pEntity )
 		else
 		{
 			ALERT( at_console, "No, buddy.\n" );
-			if ( pPlayer->GetExperience() < 10 )
+			if ( pPlayer->GetExperience() < 20 )
 			{
 				ALERT( at_console, "Give me more money...\n" );
 			}
@@ -490,7 +495,7 @@ void ClientCommand( edict_t *pEntity )
 		ALERT( at_console, "Developer command. Zombie type...\n" );
 		if ( pPlayer->GetZombieClass() )
 		{
-			pPlayer->SetExperience( pPlayer->GetExperience() + 10 );
+			pPlayer->SetExperience( pPlayer->GetExperience() + 20 );
 			pPlayer->SetZombieClass( 0 );
 			pPlayer->SetUpgrade( 99 );
 		}
@@ -507,6 +512,7 @@ void ClientCommand( edict_t *pEntity )
 			pPlayer->SetExperience( pPlayer->GetExperience() - 30 );
 			ALERT( at_console, "Passed! Your max health has increased by 5.\n" );
 			pPlayer->SetUpgrade( 0 );
+			pPlayer->pev->health += 5;
 			MESSAGE_BEGIN( MSG_ONE, gmsgT2NewBut, NULL, ENT(pev) );
 				WRITE_BYTE( 14 );
 			MESSAGE_END();
@@ -745,9 +751,9 @@ void ClientCommand( edict_t *pEntity )
 	else if ( FStrEq( pcmd, "zomtypechoose40" ) )
 	{
 		ALERT( at_console, "You've chosen Regeneration! Experience check....\n" );
-		if ( pPlayer->GetExperience() >= 100 && !pPlayer->GetUpgrade( 10 ) )
+		if ( pPlayer->GetExperience() >= 80 && !pPlayer->GetUpgrade( 10 ) )
 		{
-			pPlayer->SetExperience( pPlayer->GetExperience() - 100 );
+			pPlayer->SetExperience( pPlayer->GetExperience() - 80 );
 			ALERT( at_console, "Passed! Now your hp will slowly regenerate.\n" );
 			pPlayer->SetUpgrade( 10 );
 			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
@@ -757,7 +763,7 @@ void ClientCommand( edict_t *pEntity )
 		else
 		{
 			ALERT( at_console, "No, buddy.\n" );
-			if ( pPlayer->GetExperience() < 100 )
+			if ( pPlayer->GetExperience() < 80 )
 			{
 				ALERT( at_console, "Give me more money...\n" );
 			}
@@ -770,9 +776,9 @@ void ClientCommand( edict_t *pEntity )
 	else if ( FStrEq( pcmd, "zomtypechoose41" ) )
 	{
 		ALERT( at_console, "You've chosen 30 percent damage from bullets! Experience check....\n" );
-		if ( pPlayer->GetExperience() >= 100 && !pPlayer->GetUpgrade( 11 ) )
+		if ( pPlayer->GetExperience() >= 80 && !pPlayer->GetUpgrade( 11 ) )
 		{
-			pPlayer->SetExperience( pPlayer->GetExperience() - 100 );
+			pPlayer->SetExperience( pPlayer->GetExperience() - 80 );
 			ALERT( at_console, "Passed! Now you will have only 30% of bullet dmg.\n" );
 			pPlayer->SetUpgrade( 11 );
 			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
@@ -782,7 +788,7 @@ void ClientCommand( edict_t *pEntity )
 		else
 		{
 			ALERT( at_console, "No, buddy.\n" );
-			if ( pPlayer->GetExperience() < 100 )
+			if ( pPlayer->GetExperience() < 80 )
 			{
 				ALERT( at_console, "Give me more money...\n" );
 			}
@@ -794,11 +800,11 @@ void ClientCommand( edict_t *pEntity )
 	}
 	else if ( FStrEq( pcmd, "zomtypechoose42" ) )
 	{
-		ALERT( at_console, "You've chosen Rockets! Experience check....\n" );
-		if ( pPlayer->GetExperience() >= 100 && !pPlayer->GetUpgrade( 12 ) )
+		ALERT( at_console, "You've chosen Shield! Experience check....\n" );
+		if ( pPlayer->GetExperience() >= 80 && !pPlayer->GetUpgrade( 12 ) )
 		{
-			pPlayer->SetExperience( pPlayer->GetExperience() - 100 );
-			ALERT( at_console, "Passed! Now you can use Rockets as weapon.\n" );
+			pPlayer->SetExperience( pPlayer->GetExperience() - 80 );
+			ALERT( at_console, "Passed! Now you can use protect your headcrab.\n" );
 			pPlayer->SetUpgrade( 12 );
 			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
 				WRITE_BYTE( 42 );
@@ -807,7 +813,7 @@ void ClientCommand( edict_t *pEntity )
 		else
 		{
 			ALERT( at_console, "No, buddy.\n" );
-			if ( pPlayer->GetExperience() < 100 )
+			if ( pPlayer->GetExperience() < 80 )
 			{
 				ALERT( at_console, "Give me more money...\n" );
 			}
@@ -820,9 +826,9 @@ void ClientCommand( edict_t *pEntity )
 	else if ( FStrEq( pcmd, "zomtypechoose50" ) )
 	{
 		ALERT( at_console, "You've chosen Frenzy! Experience check....\n" );
-		if ( pPlayer->GetExperience() >= 100 && !pPlayer->GetUpgrade( 13 ) )
+		if ( pPlayer->GetExperience() >= 80 && !pPlayer->GetUpgrade( 13 ) )
 		{
-			pPlayer->SetExperience( pPlayer->GetExperience() - 100 );
+			pPlayer->SetExperience( pPlayer->GetExperience() - 80 );
 			ALERT( at_console, "Passed! Now you can use Frenzy ability.\n" );
 			pPlayer->SetUpgrade( 13 );
 			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
@@ -832,7 +838,7 @@ void ClientCommand( edict_t *pEntity )
 		else
 		{
 			ALERT( at_console, "No, buddy.\n" );
-			if ( pPlayer->GetExperience() < 100 )
+			if ( pPlayer->GetExperience() < 80 )
 			{
 				ALERT( at_console, "Give me more money...\n" );
 			}
@@ -845,9 +851,9 @@ void ClientCommand( edict_t *pEntity )
 	else if ( FStrEq( pcmd, "zomtypechoose51" ) )
 	{
 		ALERT( at_console, "You've chosen Stealth! Experience check....\n" );
-		if ( pPlayer->GetExperience() >= 100 && !pPlayer->GetUpgrade( 14 ) )
+		if ( pPlayer->GetExperience() >= 80 && !pPlayer->GetUpgrade( 14 ) )
 		{
-			pPlayer->SetExperience( pPlayer->GetExperience() - 100 );
+			pPlayer->SetExperience( pPlayer->GetExperience() - 80 );
 			ALERT( at_console, "Passed! Now you can hide in shadows.\n" );
 			pPlayer->SetUpgrade( 14 );
 			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
@@ -857,7 +863,7 @@ void ClientCommand( edict_t *pEntity )
 		else
 		{
 			ALERT( at_console, "No, buddy.\n" );
-			if ( pPlayer->GetExperience() < 100 )
+			if ( pPlayer->GetExperience() < 80 )
 			{
 				ALERT( at_console, "Give me more money...\n" );
 			}
@@ -870,9 +876,9 @@ void ClientCommand( edict_t *pEntity )
 	else if ( FStrEq( pcmd, "zomtypechoose52" ) )
 	{
 		ALERT( at_console, "You've chosen Critical Strike! Experience check....\n" );
-		if ( pPlayer->GetExperience() >= 100 && !pPlayer->GetUpgrade( 15 ) )
+		if ( pPlayer->GetExperience() >= 80 && !pPlayer->GetUpgrade( 15 ) )
 		{
-			pPlayer->SetExperience( pPlayer->GetExperience() - 100 );
+			pPlayer->SetExperience( pPlayer->GetExperience() - 80 );
 			ALERT( at_console, "Passed! Now you kill unawared enemies with one strike!\n" );
 			pPlayer->SetUpgrade( 15 );
 			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
@@ -882,7 +888,7 @@ void ClientCommand( edict_t *pEntity )
 		else
 		{
 			ALERT( at_console, "No, buddy.\n" );
-			if ( pPlayer->GetExperience() < 100 )
+			if ( pPlayer->GetExperience() < 80 )
 			{
 				ALERT( at_console, "Give me more money...\n" );
 			}
@@ -895,9 +901,9 @@ void ClientCommand( edict_t *pEntity )
 	else if ( FStrEq( pcmd, "zomtypechoose60" ) )
 	{
 		ALERT( at_console, "You've chosen BabyCrab! Experience check....\n" );
-		if ( pPlayer->GetExperience() >= 100 && !pPlayer->GetUpgrade( 16 ) )
+		if ( pPlayer->GetExperience() >= 80 && !pPlayer->GetUpgrade( 16 ) )
 		{
-			pPlayer->SetExperience( pPlayer->GetExperience() - 100 );
+			pPlayer->SetExperience( pPlayer->GetExperience() - 80 );
 			ALERT( at_console, "Passed! Now you can use Babycrab gun!\n" );
 			pPlayer->SetUpgrade( 16 );
 			CBaseEntity::Create( "weapon_babycrab", pPlayer->pev->origin, pPlayer->pev->angles, ENT(pPlayer->pev) );
@@ -908,7 +914,7 @@ void ClientCommand( edict_t *pEntity )
 		else
 		{
 			ALERT( at_console, "No, buddy.\n" );
-			if ( pPlayer->GetExperience() < 100 )
+			if ( pPlayer->GetExperience() < 80 )
 			{
 				ALERT( at_console, "Give me more money...\n" );
 			}
@@ -920,11 +926,11 @@ void ClientCommand( edict_t *pEntity )
 	}
 	else if ( FStrEq( pcmd, "zomtypechoose61" ) )
 	{
-		ALERT( at_console, "You've chosen Crabcarrier! Experience check....\n" );
-		if ( pPlayer->GetExperience() >= 100 && !pPlayer->GetUpgrade( 17 ) )
+		ALERT( at_console, "You've chosen Mass Ressurection! Experience check....\n" );
+		if ( pPlayer->GetExperience() >= 80 && !pPlayer->GetUpgrade( 17 ) )
 		{
-			pPlayer->SetExperience( pPlayer->GetExperience() - 100 );
-			ALERT( at_console, "Passed! Now you can put carry headcrabs on your back.\n" );
+			pPlayer->SetExperience( pPlayer->GetExperience() - 80 );
+			ALERT( at_console, "Passed! Now you can ressurect fallen zombies.\n" );
 			pPlayer->SetUpgrade( 17 );
 			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
 				WRITE_BYTE( 61 );
@@ -933,23 +939,23 @@ void ClientCommand( edict_t *pEntity )
 		else
 		{
 			ALERT( at_console, "No, buddy.\n" );
-			if ( pPlayer->GetExperience() < 100 )
+			if ( pPlayer->GetExperience() < 80 )
 			{
 				ALERT( at_console, "Give me more money...\n" );
 			}
 			if ( pPlayer->GetUpgrade( 17 ) )
 			{
-				ALERT( at_console, "You already have Crabcarrier!\n" );
+				ALERT( at_console, "You already have Mass Ressurect!\n" );
 			}
 		}
 	}
 	else if ( FStrEq( pcmd, "zomtypechoose62" ) )
 	{
-		ALERT( at_console, "You've chosen Dummy! Experience check....\n" );
-		if ( pPlayer->GetExperience() >= 100 && !pPlayer->GetUpgrade( 18 ) )
+		ALERT( at_console, "You've chosen Move Command! Experience check....\n" );
+		if ( pPlayer->GetExperience() >= 80 && !pPlayer->GetUpgrade( 18 ) )
 		{
-			pPlayer->SetExperience( pPlayer->GetExperience() - 100 );
-			ALERT( at_console, "Passed! Now you can do something!\n" );
+			pPlayer->SetExperience( pPlayer->GetExperience() - 80 );
+			ALERT( at_console, "Passed! Now you can oreder zombies and headcrabs to move in specified location!\n" );
 			pPlayer->SetUpgrade( 18 );
 			MESSAGE_BEGIN( MSG_ONE, gmsgT2Chckd, NULL, ENT(pev) );
 				WRITE_BYTE( 62 );
@@ -958,7 +964,7 @@ void ClientCommand( edict_t *pEntity )
 		else
 		{
 			ALERT( at_console, "No, buddy.\n" );
-			if ( pPlayer->GetExperience() < 100 )
+			if ( pPlayer->GetExperience() < 80 )
 			{
 				ALERT( at_console, "Give me more money...\n" );
 			}
@@ -1278,6 +1284,18 @@ void ClientPrecache( void )
 }
 
 /*
+================
+Sys_Error
+
+Engine is going to shut down, allows setting a breakpoint in game .dll to catch that occasion
+================
+*/
+void Sys_Error( const char *error_string )
+{
+	// Default case, do nothing.  MOD AUTHORS:  Add code ( e.g., _asm { int 3 }; here to cause a breakpoint for debugging your game .dlls
+}
+
+/*
 ===============
 const char *GetGameDescription()
 
@@ -1290,18 +1308,6 @@ const char *GetGameDescription()
 		return g_pGameRules->GetGameDescription();
 	else
 		return "Half-Life";
-}
-
-/*
-================
-Sys_Error
-
-Engine is going to shut down, allows setting a breakpoint in game .dll to catch that occasion
-================
-*/
-void Sys_Error( const char *error_string )
-{
-	// Default case, do nothing.  MOD AUTHORS:  Add code ( e.g., _asm { int 3 }; here to cause a breakpoint for debugging your game .dlls
 }
 
 /*
@@ -2104,6 +2110,18 @@ void CmdEnd ( const edict_t *player )
 	}
 }
 
+// Zombie Edition: run speed per zombie class
+int CBasePlayer :: GetMaxSpeed( void )
+{
+	if ( zombieclass == 1 )
+		return 80;
+	if ( zombieclass == 2 )
+		return IsHeadCrabNow ? 220 : 270;
+	if ( zombieclass == 3 || !zombieclass )
+		return IsHeadCrabNow ? 88 : 110;
+	return 270;
+}
+
 /*
 ================================
 ConnectionlessPacket
@@ -2124,18 +2142,6 @@ int	ConnectionlessPacket( const struct netadr_s *net_from, const char *args, cha
 	// Since we don't listen for anything here, just respond that it's a bogus message
 	// If we didn't reject the message, we'd return 1 for success instead.
 	return 0;
-}
-
-// Zombie Edition: run speed per zombie class
-int CBasePlayer :: GetMaxSpeed( void )
-{
-	if ( zombieclass == 1 )
-		return 80;
-	if ( zombieclass == 2 )
-		return IsHeadCrabNow ? 220 : 270;
-	if ( zombieclass == 3 || !zombieclass )
-		return IsHeadCrabNow ? 88 : 110;
-	return 270;
 }
 
 /*

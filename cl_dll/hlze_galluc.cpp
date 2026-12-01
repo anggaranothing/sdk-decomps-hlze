@@ -147,3 +147,196 @@ void HUD_DrawGalluc( int iUnused, float flStart, float flAmount, int iMode, int 
 
 	Tri_DrawOrthoSprite( hSprite, kRenderTransAdd, flColor, flColor, flColor, 1.0 );
 }
+
+// the dark the stealthy zombie hides in
+void HUD_DrawStealth( void )
+{
+	HSPRITE hSprite = SPR_Load( "sprites/aura_stealth.spr" );
+
+	if ( !hSprite )
+	{
+		gEngfuncs.Con_Printf( "ERROR: Can't load Stealth sprite\n" );
+		return;
+	}
+
+	Tri_DrawOrthoSprite( hSprite, kRenderTransAdd, 0.1f, 0.1f, 0.12f, 1.0 );
+	gEngfuncs.pTriAPI->RenderMode( kRenderNormal );
+}
+
+// TODO: unconfirmed names from here on
+void Tri_DrawCrosshair( HSPRITE hSprite, int iRenderMode, float r, float g, float b, float a )
+{
+	if ( !hSprite )
+		return;
+
+	struct model_s *pModel = (struct model_s *)gEngfuncs.GetSpritePointer( hSprite );
+
+	gEngfuncs.pTriAPI->RenderMode( iRenderMode );
+
+	int iFrames = SPR_Frames( hSprite );
+
+	gEngfuncs.pTriAPI->SpriteTexture( pModel, 0 );
+	gEngfuncs.pTriAPI->CullFace( TRI_NONE );
+	gEngfuncs.pTriAPI->Color4f( r, g, b, a );
+	Tri_DrawQuad( ScreenWidth / 2 - 24, ScreenHeight / 2 - 24, ScreenWidth / 2 + 24, ScreenHeight / 2 + 24 );
+}
+
+// the second frame, as strong as the acid throw's charge
+void Tri_DrawCrosshairFill( HSPRITE hSprite, int iRenderMode, float r, float g, float b, float a )
+{
+	if ( !hSprite )
+		return;
+
+	struct model_s *pModel = (struct model_s *)gEngfuncs.GetSpritePointer( hSprite );
+
+	gEngfuncs.pTriAPI->RenderMode( iRenderMode );
+
+	int iFrames = SPR_Frames( hSprite );
+
+	switch ( iFrames )
+	{
+	case 2:
+		gEngfuncs.pTriAPI->SpriteTexture( pModel, 1 );
+		gEngfuncs.pTriAPI->CullFace( TRI_NONE );
+		gEngfuncs.pTriAPI->Color4f( r, g, b, a );
+		Tri_DrawQuad( ScreenWidth / 2 - 24, ScreenHeight / 2 - 24, ScreenWidth / 2 + 24, ScreenHeight / 2 + 24 );
+		break;
+
+	default:
+		gEngfuncs.Con_Printf( "ERROR: illegal number of frames in ortho sprite (%i)\n", iFrames );
+		break;
+	}
+}
+
+void HUD_DrawCrosshr( char *pszName )
+{
+	char szName[128];
+
+	if ( pszName[0] )
+	{
+		sprintf( szName, "sprites/%s.spr", pszName );
+
+		HSPRITE hSprite = SPR_Load( szName );
+
+		if ( !hSprite )
+		{
+			gEngfuncs.Con_Printf( "ERROR: Can't load %s\n", szName );
+			return;
+		}
+
+		Tri_DrawCrosshair( hSprite, kRenderTransAdd, 0.5, 0, 0, 1.0 );
+		gEngfuncs.pTriAPI->RenderMode( kRenderNormal );
+	}
+}
+
+void HUD_DrawCharge( float flCharge )
+{
+	HSPRITE hSprite = SPR_Load( "sprites/weapon_claws_alt.spr" );
+
+	if ( !hSprite )
+	{
+		gEngfuncs.Con_Printf( "ERROR: Can't load sprites/weapon_claws_alt.spr" );
+		return;
+	}
+
+	Tri_DrawCrosshair( hSprite, kRenderTransAdd, 0.5, 0, 0, 1.0 );
+	Tri_DrawCrosshairFill( hSprite, kRenderTransAdd, flCharge * 0.5f, 0, 0, 1.0 );
+	gEngfuncs.pTriAPI->RenderMode( kRenderNormal );
+}
+
+void HUD_DrawSupervision( float flAlpha )
+{
+	HSPRITE hSprite = SPR_Load( "sprites/aura_fl.spr" );
+
+	if ( !hSprite )
+	{
+		gEngfuncs.Con_Printf( "ERROR: Can't load svision sprite\n" );
+		return;
+	}
+
+	Tri_DrawOrthoSprite( hSprite, kRenderTransAdd, flAlpha, 0, 0, 1.0 );
+	gEngfuncs.pTriAPI->RenderMode( kRenderNormal );
+}
+
+// a 32 pixel gauge left or right of the screen's bottom middle
+void Tri_DrawAbil( HSPRITE hSprite, int iRenderMode, int iFrame, int iPos, float r, float g, float b, float a )
+{
+	if ( !hSprite )
+		return;
+
+	struct model_s *pModel = (struct model_s *)gEngfuncs.GetSpritePointer( hSprite );
+
+	gEngfuncs.pTriAPI->RenderMode( iRenderMode );
+
+	int iFrames = SPR_Frames( hSprite );
+	int y = ScreenHeight - 87;
+	int x = ScreenWidth / 2;
+
+	switch ( iPos )
+	{
+	case 0:
+		x -= 35;
+		break;
+	case 1:
+		x += 35;
+		break;
+	default:
+		gEngfuncs.Con_Printf( "ERROR: illegal abil pos in ortho sprite (%i)\n", iPos );
+		break;
+	}
+
+	switch ( iFrames )
+	{
+	case 2:
+		if ( iFrame )
+			gEngfuncs.pTriAPI->SpriteTexture( pModel, 1 );
+		else
+			gEngfuncs.pTriAPI->SpriteTexture( pModel, 0 );
+
+		gEngfuncs.pTriAPI->CullFace( TRI_NONE );
+		gEngfuncs.pTriAPI->Color4f( r, g, b, a );
+		Tri_DrawQuad( x, y, x + 32, y + 32 );
+		break;
+
+	default:
+		gEngfuncs.Con_Printf( "ERROR: illegal number of frames in ortho sprite (%i)\n", iFrames );
+		break;
+	}
+}
+
+// 1 regeneration, 2 baby crabs, 3 ressurection
+void HUD_DrawAbil( int iAbil, float flFill )
+{
+	HSPRITE hSprite;
+	int iPos;
+
+	switch ( iAbil )
+	{
+	case 1:
+		hSprite = SPR_Load( "sprites/abil_reg.spr" );
+		iPos = 0;
+		break;
+	case 2:
+		hSprite = SPR_Load( "sprites/abil_bcr.spr" );
+		iPos = 0;
+		break;
+	case 3:
+		hSprite = SPR_Load( "sprites/abil_res.spr" );
+		iPos = 1;
+		break;
+	default:
+		gEngfuncs.Con_Printf( "ERROR: Wrong ability(%i) in OrthoAbil\n", iAbil );
+		return;
+	}
+
+	if ( !hSprite )
+	{
+		gEngfuncs.Con_Printf( "ERROR: Can't load ability(%i) sprite\n", iAbil );
+		return;
+	}
+
+	Tri_DrawAbil( hSprite, kRenderTransAdd, 0, iPos, 1.0, 0, 0, 1.0 );
+	float flRed = flFill;
+	Tri_DrawAbil( hSprite, kRenderTransAdd, 1, iPos, flRed, 0, 0, 1.0 );
+	gEngfuncs.pTriAPI->RenderMode( kRenderNormal );
+}

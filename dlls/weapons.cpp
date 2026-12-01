@@ -395,14 +395,6 @@ void W_Precache(void)
 	UTIL_PrecacheOtherWeapon( "weapon_egon" );
 #endif
 
-	// tripmine
-	UTIL_PrecacheOtherWeapon( "weapon_tripmine" );
-
-#if !defined( OEM_BUILD ) && !defined( HLDEMO_BUILD )
-	// satchel charge
-	UTIL_PrecacheOtherWeapon( "weapon_satchel" );
-#endif
-
 #if !defined( OEM_BUILD ) && !defined( HLDEMO_BUILD )
 	// squeak grenade
 	UTIL_PrecacheOtherWeapon( "weapon_snark" );
@@ -1410,18 +1402,8 @@ BOOL CWeaponBox::PackWeapon( CBasePlayerItem *pWeapon )
 		SET_MODEL( ENT(pev), "models/w_squeak.mdl" );
 	else if ( FClassnameIs( pWeapon->pev, "weapon_babycrab" ) )
 		SET_MODEL( ENT(pev), "models/baby_headcrab.mdl" );
-	else if ( FClassnameIs( pWeapon->pev, "weapon_tripmine" ) )
-	{
-		pev->body = 3;
-		pev->sequence = 8;
-		pev->absmin = pev->origin + Vector( -16, -16, -5 );
-		pev->absmax = pev->origin + Vector( 16, 16, 28 );
-		SET_MODEL( ENT(pev), "models/v_tripmine.mdl" );
-	}
 	else if ( FClassnameIs( pWeapon->pev, "weapon_handgrenade" ) )
 		SET_MODEL( ENT(pev), "models/w_grenade.mdl" );
-	else if ( FClassnameIs( pWeapon->pev, "weapon_satchel" ) )
-		SET_MODEL( ENT(pev), "models/w_satchel.mdl" );
 	else if ( FClassnameIs( pWeapon->pev, "weapon_barnaclegun" ) )
 		SET_MODEL( ENT(pev), "models/w_barnaclegun.mdl" );
 	else if ( FClassnameIs( pWeapon->pev, "weapon_hclaws" ) )

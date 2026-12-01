@@ -137,7 +137,6 @@ void CHeadCrab :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE u
 
 	if ( !IsAlive() )
 	{
-		ALERT( at_console, "*ERROR. Headcrab is dead" );
 		return;
 	}
 
@@ -163,18 +162,13 @@ void CHeadCrab :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE u
 
 		if ( !pPlayer->GetUpgrade( 6 ) )
 		{
-			iMaxAmmo = 3;
-			ALERT( at_console, "no AmmoUp\n" );
+			iMaxAmmo = 1;
 		}
 		else
-			iMaxAmmo = 10;
-
-		ALERT( at_console, "Ammo = %d", iAmmo );
-		ALERT( at_console, " and maxammo = %d\n", iMaxAmmo );
+			iMaxAmmo = 5;
 
 		if ( iAmmo < iMaxAmmo && ( pPlayer->pev->weapons & (1<<30) ) )
 		{
-			ALERT( at_console, "*Headcrab gained." );
 			CBaseEntity::Create( "weapon_snark", pPlayer->pev->origin, pev->angles, ENT(pev) );
 			UTIL_Remove( this );
 		}
@@ -479,17 +473,8 @@ void CHeadCrab :: LeapTouch ( CBaseEntity *pOther )
 
 			SpawnBlood( pev->origin, BLOOD_COLOR_RED, 50 );
 
-			Vector vecForward;
-			vecForward = RANDOM_FLOAT( -1, 1 ) * 0.6 * gpGlobals->v_forward;
-			Vector vecRight;
-#ifndef HLZE_NO_SIC
-			vecRight = RANDOM_FLOAT( -1, 1 ) * 0.6 * ( gpGlobals ? gpGlobals : gpGlobals )->v_right;	// sic: a stand-in; through ?: VC6 reads v_right off gpGlobals directly, like retail
-			UTIL_TraceLine( pOther->pev->origin + Vector( 0, 0, 64 ), ( pOther->pev ? pOther->pev : pOther->pev )->origin + ( vecForward + ( vecRight - Vector( 0, 0, 1 ) ) ) * 256, ignore_monsters, ENT(pev), &tr );
-			// sic: the ?: stand-in above keeps the address of pOther->pev->origin out of a register, like retail
-#else
-			vecRight = RANDOM_FLOAT( -1, 1 ) * 0.6 * gpGlobals->v_right;
-			UTIL_TraceLine( pOther->pev->origin + Vector( 0, 0, 64 ), pOther->pev->origin + ( vecForward + ( vecRight - Vector( 0, 0, 1 ) ) ) * 256, ignore_monsters, ENT(pev), &tr );
-#endif
+			Vector vecDir = ( RANDOM_FLOAT( -1, 1 ) * 0.6 * gpGlobals->v_right - Vector( 0, 0, 1 ) ) + RANDOM_FLOAT( -1, 1 ) * 0.6 * gpGlobals->v_forward;
+			UTIL_TraceLine( pOther->pev->origin + Vector( 0, 0, 64 ), pOther->pev->origin + vecDir * 256, ignore_monsters, ENT(pev), &tr );
 
 			if ( tr.flFraction != 1.0 )
 				UTIL_BloodDecalTrace( &tr, BLOOD_COLOR_RED );
@@ -500,7 +485,6 @@ void CHeadCrab :: LeapTouch ( CBaseEntity *pOther )
 		if ( pOther->IsScientist() )
 		{
 			CBaseEntity::Create( "monster_zombie_scientist", pOther->pev->origin, pOther->pev->angles, ENT(pOther->pev) );
-			ALERT( at_console, "SciZom created" );
 			UTIL_Remove( pOther );
 			UTIL_Remove( this );
 		}
@@ -509,7 +493,6 @@ void CHeadCrab :: LeapTouch ( CBaseEntity *pOther )
 			if ( !((CBasePlayer *)pOther)->HCCheatCheck )
 			{
 				UTIL_ScreenFadeAll( Vector( 128, 0, 0 ), 6, 15, 255, 0 );
-				ALERT( at_console, "YOU WERE ZOMBIFIED!!!" );
 				CBaseEntity::Create( "item_crabsuit", pOther->pev->origin, pOther->pev->angles, ENT(pev) );
 				UTIL_Remove( this );
 			}
@@ -517,7 +500,6 @@ void CHeadCrab :: LeapTouch ( CBaseEntity *pOther )
 		else if ( pOther->IsBarney() )
 		{
 			CBaseEntity::Create( "monster_zombie_barney", pOther->pev->origin, pOther->pev->angles, ENT(pOther->pev) );
-			ALERT( at_console, "BarneyZom created" );
 			UTIL_Remove( pOther );
 			UTIL_Remove( this );
 		}
@@ -528,12 +510,10 @@ void CHeadCrab :: LeapTouch ( CBaseEntity *pOther )
 			if ( pmodel && !::GetBodygroup( pmodel, pOther->pev, 1 ) )
 			{
 				CBaseEntity::Create( "monster_zombie_grunt2", pOther->pev->origin, pOther->pev->angles, ENT(pOther->pev) );
-				ALERT( at_console, "Grunt2Zombyfing created\n" );
 			}
 			else
 			{
 				CBaseEntity::Create( "monster_zombie_grunt1", pOther->pev->origin, pOther->pev->angles, ENT(pOther->pev) );
-				ALERT( at_console, "GruntZombyfing created\n" );
 			}
 
 			((CBaseMonster *)pOther)->SetState( MONSTERSTATE_DEAD );
@@ -543,7 +523,6 @@ void CHeadCrab :: LeapTouch ( CBaseEntity *pOther )
 		else if ( pOther->Unknown0b0() )
 		{
 			CBaseEntity::Create( "monster_fast_zombie", pOther->pev->origin, pOther->pev->angles, ENT(pOther->pev) );
-			ALERT( at_console, "Fast Zombie created" );
 			UTIL_Remove( pOther );
 			UTIL_Remove( this );
 		}
@@ -677,7 +656,7 @@ Schedule_t* CHeadCrab :: GetScheduleOfType ( int Type )
 class CBabyCrab : public CHeadCrab
 {
 public:
-	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value ) { }
+	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	void Spawn( void );
 	void Precache( void );
 	void SetYawSpeed ( void );
@@ -777,6 +756,11 @@ BOOL CBabyCrab :: CheckRangeAttack1( float flDot, float flDist )
 	}
 
 	return FALSE;
+}
+
+
+void CBabyCrab :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value )
+{
 }
 
 

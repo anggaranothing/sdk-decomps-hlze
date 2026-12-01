@@ -34,6 +34,7 @@ public:
 	BOOL Deploy( void );
 	void Holster( int skiplocal = 0 );
 	void WeaponIdle( void );
+	void Reload( void );
 
 	virtual BOOL UseDecrement( void )
 	{

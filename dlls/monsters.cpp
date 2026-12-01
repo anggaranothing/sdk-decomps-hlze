@@ -578,13 +578,11 @@ void CBaseMonster :: MonsterUse ( CBaseEntity *pActivator, CBaseEntity *pCaller,
 
 	if ( Unknown0b4() )
 	{
-		ALERT( at_console, "HeadCrab Use" );
 		UTIL_Remove( this );
 		CBaseEntity::Create( "weapon_snark", pev->origin, pev->v_angle, edict() );
 		return;
 	}
 
-	ALERT( at_console, "MONSTER ALERT!" );
 	m_IdealMonsterState = MONSTERSTATE_ALERT;
 }
 
@@ -2212,19 +2210,19 @@ int CBaseMonster::IRelationship ( CBaseEntity *pTarget )
 	static int iEnemy[15][15] =
 	{	//   NONE  MACH  PLYR  HPASS  HMIL  AMIL  APASS  AMONST APREY  APRED  INSECT PLRALY PBWPN ABWPN  BARNCL
 	/*NONE*/	{ R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO },
-	/*MACHINE*/	{ R_NO, R_NO, R_DL, R_DL, R_NO, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_DL, R_DL, R_DL, R_NO },
-	/*PLAYER*/	{ R_NO, R_DL, R_NO, R_NO, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_NO, R_DL, R_DL, R_NO },
+	/*MACHINE*/	{ R_NO, R_NO, R_DL, R_DL, R_NO, R_HT, R_DL, R_DL, R_DL, R_DL, R_NO, R_DL, R_DL, R_DL, R_NO },
+	/*PLAYER*/	{ R_NO, R_DL, R_NO, R_NO, R_DL, R_AL, R_DL, R_DL, R_AL, R_DL, R_NO, R_NO, R_DL, R_DL, R_NO },
 	/*HUMANPASSIVE*/	{ R_NO, R_NO, R_DL, R_AL, R_HT, R_FR, R_NO, R_HT, R_DL, R_FR, R_NO, R_AL, R_NO, R_NO, R_NO },
 	/*HUMANMILITAR*/	{ R_NO, R_NO, R_HT, R_DL, R_NO, R_HT, R_DL, R_DL, R_DL, R_DL, R_NO, R_HT, R_NO, R_NO, R_NO },
-	/*ALIENMILITAR*/	{ R_NO, R_DL, R_DL, R_DL, R_HT, R_NO, R_NO, R_DL, R_DL, R_DL, R_NO, R_DL, R_NO, R_NO, R_NO },
+	/*ALIENMILITAR*/	{ R_NO, R_DL, R_AL, R_DL, R_HT, R_NO, R_NO, R_AL, R_AL, R_DL, R_NO, R_DL, R_NO, R_NO, R_NO },
 	/*ALIENPASSIVE*/	{ R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO },
-	/*ALIENMONSTER*/	{ R_NO, R_DL, R_AL, R_DL, R_DL, R_DL, R_NO, R_NO, R_NO, R_DL, R_NO, R_DL, R_NO, R_NO, R_NO },
-	/*ALIENPREY*/	{ R_NO, R_NO, R_AL, R_DL, R_DL, R_DL, R_NO, R_NO, R_NO, R_DL, R_NO, R_DL, R_NO, R_NO, R_NO },
+	/*ALIENMONSTER*/	{ R_NO, R_DL, R_AL, R_DL, R_DL, R_AL, R_NO, R_NO, R_NO, R_DL, R_NO, R_DL, R_NO, R_NO, R_NO },
+	/*ALIENPREY*/	{ R_NO, R_NO, R_AL, R_DL, R_DL, R_AL, R_NO, R_NO, R_NO, R_DL, R_NO, R_DL, R_NO, R_NO, R_NO },
 	/*ALIENPREDATO*/	{ R_NO, R_NO, R_DL, R_DL, R_DL, R_NO, R_NO, R_DL, R_HT, R_DL, R_NO, R_DL, R_NO, R_NO, R_NO },
 	/*INSECT*/	{ R_FR, R_FR, R_FR, R_FR, R_FR, R_NO, R_FR, R_FR, R_FR, R_FR, R_NO, R_FR, R_NO, R_NO, R_NO },
 	/*PLAYERALLY*/	{ R_NO, R_DL, R_DL, R_AL, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_NO, R_NO, R_NO, R_NO },
 	/*PBIOWEAPON*/	{ R_NO, R_NO, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_DL, R_NO, R_DL, R_NO },
-	/*ABIOWEAPON*/	{ R_NO, R_NO, R_DL, R_DL, R_DL, R_AL, R_NO, R_DL, R_DL, R_NO, R_NO, R_DL, R_DL, R_NO, R_NO },
+	/*ABIOWEAPON*/	{ R_NO, R_NO, R_DL, R_DL, R_DL, R_AL, R_NO, R_AL, R_AL, R_NO, R_NO, R_DL, R_DL, R_NO, R_NO },
 	/*BARNACLE*/	{ R_NO, R_DL, R_NO, R_DL, R_DL, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_DL, R_NO, R_NO, R_NO }
 	};
 

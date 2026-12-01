@@ -33,6 +33,13 @@
 
 LINK_ENTITY_TO_CLASS( grenade, CGrenade );
 
+// Zombie Edition
+// TODO: unconfirmed name
+int CGrenade::GetItemInfo( void *p )
+{
+	return 0;
+}
+
 // Grenades flagged with this will be triggered when the owner calls detonateSatchelCharges
 #define SF_DETONATE		0x0001
 

@@ -559,12 +559,6 @@ void CSqueak::PrimaryAttack()
 }
 
 
-void CSqueak::SecondaryAttack( void )
-{
-
-}
-
-
 void CSqueak::WeaponIdle( void )
 {
 	if ( m_flTimeWeaponIdle > UTIL_WeaponTimeBase() )

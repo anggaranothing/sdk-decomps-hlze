@@ -605,6 +605,7 @@ void CFZombie :: RunTask( Task_t *pTask )
 {
 	if ( pTask->iTask == TASK_MELEE_ATTACK1 )
 	{
+		CBaseMonster :: RunTask( pTask );
 	}
 	else if ( pTask->iTask == TASK_FZOMBIE_JUMPATTACK )
 	{

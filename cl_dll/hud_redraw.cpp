@@ -27,6 +27,10 @@
 
 extern engine_studio_api_t IEngineStudio;
 void HUD_DrawGalluc( int iUnused, float flStart, float flAmount, int iMode, int iFrame );
+void HUD_DrawStealth( void );
+void HUD_DrawCrosshr( char *pszName );
+void HUD_DrawCharge( float flCharge );
+void HUD_DrawAbil( int iAbil, float flFill );
 
 #define MAX_LOGO_FRAMES 56
 
@@ -231,14 +235,38 @@ int CHud :: Redraw( float flTime, int intermission )
 			HUD_DrawGalluc( 0, m_flGallucStart, m_flGallucAmount, m_iGallucMode, m_iGallucFrame );
 		else
 			DrawHudString( XRES(10), YRES(350), XRES(600), "Swtich to OpenGL mode", 180, 180, 180 ); // sic
-
-		return 1;
 	}
 	else
 	{
 		m_flGallucNext = gEngfuncs.GetClientTime();
 		m_iGallucReset = 1;
 	}
+
+	if ( m_iStealth )
+	{
+		if ( IEngineStudio.IsHardware() )
+			HUD_DrawStealth();
+		else
+			DrawHudString( XRES(10), YRES(350), XRES(600), "Swtich to OpenGL mode", 180, 180, 180 ); // sic
+	}
+
+	if ( m_szCrosshr[0] )
+	{
+		if ( m_flCharge == -2 )
+			HUD_DrawCrosshr( m_szCrosshr );
+		else
+			HUD_DrawCharge( m_flCharge );
+
+		m_szCrosshr[0] = 0;
+		m_flCharge = -2;
+	}
+
+	if ( m_flRegen != -1 )
+		HUD_DrawAbil( 1, m_flRegen );
+	if ( m_flBabyCrab != -1 )
+		HUD_DrawAbil( 2, m_flBabyCrab );
+	if ( m_flRessurect != -1 )
+		HUD_DrawAbil( 3, m_flRessurect );
 
 	return 1;
 }

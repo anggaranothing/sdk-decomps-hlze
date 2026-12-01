@@ -19,6 +19,7 @@
 #include "hud.h"
 #include "cl_util.h"
 #include "parsemsg.h"
+#include <stdio.h>
 
 /// USER-DEFINED SERVER MESSAGE HANDLERS
 
@@ -108,6 +109,30 @@ int CHud :: MsgFunc_Galluc( const char *pszName, int iSize, void *pbuf )
 	BEGIN_READ( pbuf, iSize );
 	m_iGalluc = READ_BYTE();
 	m_flGallucAmount = READ_BYTE();
+	return 1;
+}
+
+int CHud :: MsgFunc_Stealth( const char *pszName, int iSize, void *pbuf )
+{
+	BEGIN_READ( pbuf, iSize );
+	m_iStealth = READ_BYTE();
+	return 1;
+}
+
+int CHud :: MsgFunc_Crosshr( const char *pszName, int iSize, void *pbuf )
+{
+	BEGIN_READ( pbuf, iSize );
+	sprintf( m_szCrosshr, READ_STRING() );
+	m_flCharge = READ_COORD();
+	return 1;
+}
+
+int CHud :: MsgFunc_Abil( const char *pszName, int iSize, void *pbuf )
+{
+	BEGIN_READ( pbuf, iSize );
+	m_flRegen = READ_COORD();
+	m_flBabyCrab = READ_COORD();
+	m_flRessurect = READ_COORD();
 	return 1;
 }
 

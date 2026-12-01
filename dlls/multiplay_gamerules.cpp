@@ -126,12 +126,6 @@ void CHalfLifeMultiplay::RefreshSkillData( void )
 	// Hand Grendade
 	gSkillData.plrDmgHandGrenade = 100;
 
-	// Satchel Charge
-	gSkillData.plrDmgSatchel = 120;
-
-	// Tripmine
-	gSkillData.plrDmgTripmine = 150;
-
 	// hornet
 	gSkillData.plrDmgHornet = 10;
 }
@@ -569,10 +563,6 @@ void CHalfLifeMultiplay :: PlayerKilled( CBasePlayer *pVictim, entvars_t *pKille
 		PK->m_flNextDecalTime = gpGlobals->time;
 	}
 #ifndef HLDEMO_BUILD
-	if ( pVictim->HasNamedPlayerItem("weapon_satchel") )
-	{
-		DeactivateSatchels( pVictim );
-	}
 #endif
 }
 

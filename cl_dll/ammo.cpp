@@ -38,55 +38,6 @@ WeaponsResource gWR;
 
 int g_weaponselect = 0;
 
-#ifndef HLZE_NO_SIC
-// sic: a stand-in that nothing calls (name and body ours). ammo.cpp builds
-// the precompiled header itself, so VC6 emits the VGUI headers' implicit
-// members (Image, BitmapTGA, DesktopIcon, Cursor, App) and Dar<char>'s
-// lazily, as far as the file's own intermediate code has advanced. Retail's
-// ammo.obj interleaves them one step earlier than our text does: 35 to 38
-// empty statements here give retail's order, 34 and 39 don't.
-inline void HLZE_AmmoStandIn( void )
-{
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-	;
-}
-#endif
-
 void WeaponsResource :: LoadAllWeaponSprites( void )
 {
 	for (int i = 0; i < MAX_WEAPONS; i++)
@@ -1112,9 +1063,9 @@ int CHudAmmo::DrawWList(float flTime)
 	else 
 		iActiveSlot = gpActiveSel->iSlot;
 
-	x = 10; //!!!
-	y = 10; //!!!
-	
+	// Zombie Edition: the list sits at the bottom of the screen
+	x = ScreenWidth / 2 - 74;
+	y = ScreenHeight - giBucketHeight - 42;
 
 	// Ensure that there are available choices in the active slot
 	if ( iActiveSlot > 0 )
@@ -1145,16 +1096,11 @@ int CHudAmmo::DrawWList(float flTime)
 		SPR_Set(gHUD.GetSprite(m_HUD_bucket0 + i), r, g, b );
 
 		// make active slot wide enough to accomodate gun pictures
-		if ( i == iActiveSlot )
-		{
-			WEAPON *p = gWR.GetFirstPos(iActiveSlot);
-			if ( p )
-				iWidth = p->rcActive.right - p->rcActive.left;
-			else
-				iWidth = giBucketWidth;
-		}
+		WEAPON *p = gWR.GetFirstPos(iActiveSlot);
+		if ( p )
+			iWidth = p->rcActive.right - p->rcActive.left;
 		else
-			iWidth = giBucketWidth;
+			iWidth = 32;
 
 		SPR_DrawAdditive(0, x, y, &gHUD.GetSpriteRect(m_HUD_bucket0 + i));
 		
@@ -1163,114 +1109,68 @@ int CHudAmmo::DrawWList(float flTime)
 
 
 	a = 128; //!!!
-	x = 10;
+	x = ScreenWidth / 2 - 74;
 
 	// Draw all of the buckets
 	for (i = 0; i < MAX_WEAPON_SLOTS; i++)
 	{
-		y = giBucketHeight + 10;
+		y = ScreenHeight - 37;
 
-		// If this is the active slot, draw the bigger pictures,
-		// otherwise just draw boxes
-		if ( i == iActiveSlot )
+		WEAPON *p = gWR.GetFirstPos( i );
+		int iWidth = 32;
+		if ( p )
+			iWidth = p->rcActive.right - p->rcActive.left;
+
+		for ( int iPos = 0; iPos < MAX_WEAPON_POSITIONS; iPos++ )
 		{
-			WEAPON *p = gWR.GetFirstPos( i );
-			int iWidth = giBucketWidth;
-			if ( p )
-				iWidth = p->rcActive.right - p->rcActive.left;
+			p = gWR.GetWeaponSlot( i, iPos );
 
-			for ( int iPos = 0; iPos < MAX_WEAPON_POSITIONS; iPos++ )
+			if ( !p || !p->iId )
+				continue;
+
+			if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)))
+				UnpackRGB( r,g,b, RGB_CRABSUIT );
+			else
+				UnpackRGB( r,g,b, RGB_YELLOWISH );
+
+			// if active, then we must have ammo.
+
+			if ( gpActiveSel == p )
 			{
-				p = gWR.GetWeaponSlot( i, iPos );
+				SPR_Set(p->hActive, r, g, b );
+				SPR_DrawAdditive(0, x, y, &p->rcActive);
 
-				if ( !p || !p->iId )
-					continue;
-
-				if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)))
-					UnpackRGB( r,g,b, RGB_CRABSUIT );
-				else
-					UnpackRGB( r,g,b, RGB_YELLOWISH );
-			
-				// if active, then we must have ammo.
-
-				if ( gpActiveSel == p )
+				if ( !(gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT))) )
 				{
-					SPR_Set(p->hActive, r, g, b );
-					SPR_DrawAdditive(0, x, y, &p->rcActive);
-
 					SPR_Set(gHUD.GetSprite(m_HUD_selection), r, g, b );
 					SPR_DrawAdditive(0, x, y, &gHUD.GetSpriteRect(m_HUD_selection));
 				}
-				else
-				{
-					// Draw Weapon if Red if no ammo
-
-					if ( gWR.HasAmmo(p) )
-						ScaleColors(r, g, b, 192);
-					else
-					{
-						if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)))
-							UnpackRGB(r,g,b, 0x00FFFFFF);
-						else
-							UnpackRGB(r,g,b, RGB_REDISH);
-						ScaleColors(r, g, b, 128);
-					}
-
-					SPR_Set( p->hInactive, r, g, b );
-					SPR_DrawAdditive( 0, x, y, &p->rcInactive );
-				}
-
-				// Draw Ammo Bar
-
-				DrawAmmoBar(p, x + giABWidth/2, y, giABWidth, giABHeight);
-				
-				y += p->rcActive.bottom - p->rcActive.top + 5;
 			}
-
-			x += iWidth + 5;
-
-		}
-		else
-		{
-			// Draw Row of weapons.
-
-			if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)))
-				UnpackRGB(r,g,b, RGB_CRABSUIT);
 			else
-				UnpackRGB(r,g,b, RGB_YELLOWISH);
-
-			for ( int iPos = 0; iPos < MAX_WEAPON_POSITIONS; iPos++ )
 			{
-				WEAPON *p = gWR.GetWeaponSlot( i, iPos );
-				
-				if ( !p || !p->iId )
-					continue;
+				// Draw Weapon if Red if no ammo
 
 				if ( gWR.HasAmmo(p) )
-				{
-					if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)))
-						UnpackRGB(r,g,b, RGB_CRABSUIT);
-					else
-						UnpackRGB(r,g,b, RGB_YELLOWISH);
-					a = 128;
-				}
+					ScaleColors(r, g, b, 128);
 				else
 				{
 					if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)))
 						UnpackRGB(r,g,b, 0x00FFFFFF);
 					else
 						UnpackRGB(r,g,b, RGB_REDISH);
-					a = 96;
+					ScaleColors(r, g, b, 128);
 				}
 
-				FillRGBA( x, y, giBucketWidth, giBucketHeight, r, g, b, a );
 
-				y += giBucketHeight + 5;
+				SPR_Set( p->hInactive, r, g, b );
+				SPR_DrawAdditive( 0, x, y, &p->rcInactive );
 			}
 
-			x += giBucketWidth + 5;
+			y += p->rcActive.bottom - p->rcActive.top + 5;
 		}
-	}	
+
+		x += iWidth + 5;
+	}
 
 	return 1;
 

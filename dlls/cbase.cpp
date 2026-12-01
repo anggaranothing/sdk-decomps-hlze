@@ -764,3 +764,106 @@ CBaseEntity * CBaseEntity::Create( char *szName, const Vector &vecOrigin, const 
 }
 
 
+//=========================================================
+// Zombie Edition: the feromone cloud
+//=========================================================
+class CFeromone : public CBaseEntity
+{
+public:
+	void Spawn( void );
+	// TODO: unconfirmed names: SetCloudOrigin, Create, Remove, m_vecCloudOrigin
+	void SetCloudOrigin( Vector vecOrigin );
+	static CFeromone *Create( Vector vecOrigin );
+	void EXPORT Animate( void );
+	void Remove( void );
+
+	virtual int		Save( CSave &save );
+	virtual int		Restore( CRestore &restore );
+	static	TYPEDESCRIPTION m_SaveData[];
+
+	int		m_maxFrame;
+	int		color;
+	float	lifetime;
+	Vector	m_vecCloudOrigin;
+	// TODO: unknown purpose
+	Vector	m_vecUnknown78;
+};
+
+LINK_ENTITY_TO_CLASS( feromone, CFeromone );
+
+TYPEDESCRIPTION	CFeromone::m_SaveData[] =
+{
+	DEFINE_FIELD( CFeromone, m_maxFrame, FIELD_INTEGER ),
+	DEFINE_FIELD( CFeromone, color, FIELD_INTEGER ),
+	DEFINE_FIELD( CFeromone, lifetime, FIELD_TIME ),
+};
+
+IMPLEMENT_SAVERESTORE( CFeromone, CBaseEntity );
+
+
+void CFeromone::Spawn( void )
+{
+	pev->movetype = MOVETYPE_FLY;
+	pev->classname = MAKE_STRING( "feromone" );
+	SET_MODEL(ENT(pev), "sprites/xsmoke1.spr");
+
+	color = 0;
+	lifetime = gpGlobals->time + 15;
+
+	pev->solid = SOLID_BBOX;
+	pev->rendermode = kRenderTransAlpha;
+	pev->renderamt = 255;
+	UTIL_SetSize( pev, Vector( 0, 0, 0), Vector(0, 0, 0) );
+	pev->frame = 0;
+	pev->scale = 5;
+	m_maxFrame = (float) MODEL_FRAMES( pev->modelindex ) - 1;
+
+	UTIL_SetOrigin( pev, m_vecCloudOrigin );
+}
+
+
+void CFeromone::SetCloudOrigin( Vector vecOrigin )
+{
+	m_vecCloudOrigin = vecOrigin;
+}
+
+
+CFeromone *CFeromone::Create( Vector vecOrigin )
+{
+	CFeromone *pCloud = GetClassPtr( (CFeromone *)NULL );
+	pCloud->SetCloudOrigin( vecOrigin );
+	pCloud->Spawn();
+
+	pCloud->pev->angles = Vector( 0, 0, 0 );
+
+	pCloud->SetThink( &CFeromone::Animate );
+	pCloud->pev->nextthink = gpGlobals->time + 1;
+
+	return pCloud;
+}
+
+
+void CFeromone::Animate( void )
+{
+	if ( lifetime <= gpGlobals->time )
+	{
+		ALERT( at_console, "Ubili sprite\n" );
+		Remove();
+	}
+
+	pev->nextthink = gpGlobals->time + 0.1;
+	if ( pev->frame++ )
+	{
+		if ( pev->frame > m_maxFrame )
+		{
+			pev->frame = 0;
+		}
+	}
+}
+
+
+void CFeromone::Remove( void )
+{
+	SetThink( &CBaseEntity::SUB_Remove );
+	pev->nextthink = gpGlobals->time;
+}

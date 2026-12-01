@@ -87,11 +87,21 @@ void CHudHealth::Reset( void )
 
 int CHudHealth::VidInit(void)
 {
+	int HUD_empty = gHUD.GetSpriteIndex( "crabhealth_empty" );
+	int HUD_full = gHUD.GetSpriteIndex( "crabhealth_full" );
+
+	m_prc1 = &gHUD.GetSpriteRect( HUD_empty );
+	m_prc2 = &gHUD.GetSpriteRect( HUD_full );
+	m_iHeight = m_prc2->bottom - m_prc1->top;
+
+	m_hSpriteEmpty = gHUD.GetSprite( gHUD.GetSpriteIndex( "crabhealth_empty" ) );
+	m_hSpriteFull = gHUD.GetSprite( gHUD.GetSpriteIndex( "crabhealth_full" ) );
+
 	m_hSprite = 0;
+	m_hSpriteFilled = 0;
+	m_iUnknown54 = 0;
 
 	m_HUD_dmg_bio = gHUD.GetSpriteIndex( "dmg_bio" ) + 1;
-	m_HUD_cross = gHUD.GetSpriteIndex( "cross" );
-	m_HUD_crabcross = gHUD.GetSpriteIndex( "cross" );
 
 	giDmgHeight = gHUD.GetSpriteRect(m_HUD_dmg_bio).right - gHUD.GetSpriteRect(m_HUD_dmg_bio).left;
 	giDmgWidth = gHUD.GetSpriteRect(m_HUD_dmg_bio).bottom - gHUD.GetSpriteRect(m_HUD_dmg_bio).top;
@@ -103,6 +113,7 @@ int CHudHealth:: MsgFunc_Health(const char *pszName,  int iSize, void *pbuf )
 	// TODO: update local health data
 	BEGIN_READ( pbuf, iSize );
 	int x = READ_BYTE();
+	m_iMaxHealth = READ_BYTE();
 
 	m_iFlags |= HUD_ACTIVE;
 
@@ -247,24 +258,24 @@ int CHudHealth::Draw(float flTime)
 
 	if (gHUD.m_iWeaponBits & (1<<(WEAPON_CRABSUIT)))
 	{
-		HealthWidth = gHUD.GetSpriteRect(gHUD.m_HUD_number_0).right - gHUD.GetSpriteRect(gHUD.m_HUD_number_0).left;
-		int CrossWidth = gHUD.GetSpriteRect(m_HUD_crabcross).right - gHUD.GetSpriteRect(m_HUD_crabcross).left;
-
 		y = ScreenHeight - gHUD.m_iFontHeight - gHUD.m_iFontHeight / 2;
-		x = CrossWidth /2;
+		x = 0;
 
-		SPR_Set(gHUD.GetSprite(m_HUD_crabcross), r, g, b);
-		SPR_DrawAdditive(0, x, y, &gHUD.GetSpriteRect(m_HUD_crabcross));
+		int iOffset = (m_prc1->bottom - m_prc1->top) / 6;
 
-		x = CrossWidth + HealthWidth / 2;
+		wrect_t rc = *m_prc2;
+		rc.top += m_iHeight * ((float)(m_iMaxHealth - min(m_iMaxHealth, m_iHealth)) * (100 / m_iMaxHealth) * 0.01);
 
-		x = gHUD.DrawHudNumber(x, y, DHN_3DIGITS | DHN_DRAWZERO, m_iHealth, r, g, b);
+		SPR_Set(m_hSpriteEmpty, r, g, b);
+		SPR_DrawAdditive(0, x, y - iOffset, m_prc1);
 
-		x += HealthWidth/2;
+		if (rc.bottom > rc.top)
+		{
+			SPR_Set(m_hSpriteFilled, r, g, b);
+			SPR_DrawAdditive(0, x, y - iOffset + (rc.top - m_prc2->top), &rc);
+		}
 
-		int iHeight = gHUD.m_iFontHeight;
-		int iWidth = HealthWidth/10;
-		FillRGBA(x, y, iWidth, iHeight, r, g, b, a);
+		gHUD.DrawHudNumber(70, y, DHN_3DIGITS | DHN_DRAWZERO, m_iHealth, r, g, b);
 	}
 
 	DrawDamage(flTime);

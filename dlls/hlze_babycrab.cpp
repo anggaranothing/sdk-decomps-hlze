@@ -207,3 +207,8 @@ int CBabyCrabGun::AddToPlayer( CBasePlayer *pPlayer )
 	return FALSE;
 }
 
+
+void CBabyCrabGun::Reload( void )
+{
+}
+

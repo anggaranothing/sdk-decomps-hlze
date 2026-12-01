@@ -264,19 +264,16 @@ void CHGrunt :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE use
 {
 	if ( !pActivator )
 	{
-		ALERT( at_console, "*ERROR. You are not activator" );
 		return;
 	}
 
 	if ( !pActivator->IsPlayer() )
 	{
-		ALERT( at_console, "*ERROR. You are not player" );
 		return;
 	}
 
 	if ( m_MonsterState != MONSTERSTATE_DEAD )
 	{
-		ALERT( at_console, "*ERROR. Monster is not dead" );
 		return;
 	}
 
@@ -962,13 +959,11 @@ void CHGrunt :: FindWeapon( void )
 		}
 	}
 
-	ALERT( at_console, "No avaible guns\n" );
 	GetScheduleOfType( 21 );
 }
 
 void CHGrunt :: MoveToWeapon( Vector vecWeapon )
 {
-	ALERT( at_console, "Moving to weapon...\n" );
 
 	if ( vecWeapon )
 	{
@@ -977,7 +972,6 @@ void CHGrunt :: MoveToWeapon( Vector vecWeapon )
 	}
 	else
 	{
-		ALERT( at_console, "There is no avaible weapons.\n" );
 	}
 }
 
@@ -1162,8 +1156,8 @@ void CHGrunt :: Shotgun ( void )
 void CHGrunt :: Reload( void )
 {
 	m_cAmmoLoaded = m_cClipSize;
-	ClipNum--;
-	ALERT( at_console, "Reloading... This grunt has %d\n clips now.", ClipNum );
+	if ( !FBitSet( pev->spawnflags, SF_MONSTER_GAG ) )
+		ClipNum--;
 
 	if ( FBitSet( pev->weapons, HGRUNT_SHOTGUN ) )
 	{
@@ -1395,31 +1389,7 @@ void CHGrunt :: Spawn()
 		pev->skin = 1;	// dark skin
 
 	// Zombie Edition: spare clips
-	ClipNum = RANDOM_LONG( 0, 3 );
-	ALERT( at_console, "This grunt has %d clips\n", ClipNum );
-
-	if (FBitSet( pev->weapons, HGRUNT_SHOTGUN ))
-	{
-		if ( ClipNum == 0 )
-			SetBodygroup( AMMO_GROUP, AMMO_NONE );
-		else if ( ClipNum == 1 )
-			SetBodygroup( AMMO_GROUP, AMMO_SHOTGUN_1CLIP );
-		else if ( ClipNum == 2 )
-			SetBodygroup( AMMO_GROUP, AMMO_SHOTGUN_2CLIPS );
-		else if ( ClipNum == 3 )
-			SetBodygroup( AMMO_GROUP, AMMO_SHOTGUN_3CLIPS );
-	}
-	else
-	{
-		if ( ClipNum == 0 )
-			SetBodygroup( AMMO_GROUP, AMMO_NONE );
-		else if ( ClipNum == 1 )
-			SetBodygroup( AMMO_GROUP, AMMO_MP5_1CLIP );
-		else if ( ClipNum == 2 )
-			SetBodygroup( AMMO_GROUP, AMMO_MP5_2CLIPS );
-		else if ( ClipNum == 3 )
-			SetBodygroup( AMMO_GROUP, AMMO_MP5_3CLIPS );
-	}
+	ClipNum = RANDOM_LONG( 2, 5 );
 
 	if (FBitSet( pev->weapons, HGRUNT_SHOTGUN ))
 	{
@@ -1435,7 +1405,6 @@ void CHGrunt :: Spawn()
 	CTalkMonster::g_talkWaitTime = 0;
 
 	MonsterInit();
-	ALERT( at_console, "Body -=%d=-\n", pev->body );
 }
 
 //=========================================================
@@ -2414,7 +2383,6 @@ void CHGrunt :: SetActivity ( Activity NewActivity )
 	else
 	{
 		// Not available try to get default anim
-		ALERT ( at_console, "%s has no sequence for act:%d\n", STRING(pev->classname), NewActivity );
 		pev->sequence		= 0;	// Set to the reset anim (if it's there)
 	}
 }
@@ -2921,8 +2889,6 @@ public:
 	static char *m_szPoses[3];
 };
 
-char *CDeadHGrunt::m_szPoses[] = { "deadstomach", "deadside", "deadsitting" };
-
 TYPEDESCRIPTION	CDeadHGrunt::m_SaveData[] = 
 {
 	DEFINE_FIELD( CDeadHGrunt, m_flNextCharge, FIELD_TIME ),
@@ -2930,6 +2896,8 @@ TYPEDESCRIPTION	CDeadHGrunt::m_SaveData[] =
 	DEFINE_FIELD( CDeadHGrunt, m_flSoundTime, FIELD_TIME ),
 	DEFINE_FIELD( CDeadHGrunt, m_flAnimTime, FIELD_TIME ),
 };
+
+char *CDeadHGrunt::m_szPoses[] = { "deadstomach", "deadside", "deadsitting" };
 
 IMPLEMENT_SAVERESTORE( CDeadHGrunt, CBaseEntity );
 
@@ -3013,13 +2981,11 @@ void CDeadHGrunt :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 {
 	if ( !pActivator )
 	{
-		ALERT( at_console, "*ERROR. You are not activator" );
 		return;
 	}
 
 	if ( !pActivator->IsPlayer() )
 	{
-		ALERT( at_console, "*ERROR. You are not player" );
 		return;
 	}
 
@@ -3180,7 +3146,6 @@ void CZombieGrunt2 :: Spawn( void )
 	SetBodygroup( GUN_GROUP, GUN_NONE );
 	pev->skin = 2;
 
-	ALERT( at_console, "Setting Sequence..." );
 	SetSequenceByName( "zombify_begin" );
 
 	pev->nextthink = gpGlobals->time + 1;

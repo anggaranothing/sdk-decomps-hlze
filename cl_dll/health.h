@@ -108,6 +108,8 @@ public:
 	int MsgFunc_Health(const char *pszName,  int iSize, void *pbuf);
 	int MsgFunc_Damage(const char *pszName,  int iSize, void *pbuf);
 	int m_iHealth;
+	// TODO: unconfirmed name; sent after the health
+	int m_iMaxHealth;
 	int m_HUD_dmg_bio;
 	int m_HUD_cross;
 	// TODO: unconfirmed name; it loads "cross"
@@ -119,7 +121,17 @@ public:
 private:
 	HSPRITE m_hSprite;
 	HSPRITE m_hDamage;
-	
+
+	// Zombie Edition: the headcrab health gauge, laid out like the battery's
+	// TODO: unconfirmed names; unknown purpose (54)
+	wrect_t *m_prc1;
+	wrect_t *m_prc2;
+	int m_iHeight;
+	int m_iUnknown54;
+	HSPRITE m_hSpriteFilled;	// sic: Draw fills the gauge with this one, nothing loads it
+	HSPRITE m_hSpriteEmpty;
+	HSPRITE m_hSpriteFull;
+
 	DAMAGE_IMAGE m_dmg[NUM_DMG_TYPES];
 	int	m_bitsDamage;
 	int DrawPain(float fTime);

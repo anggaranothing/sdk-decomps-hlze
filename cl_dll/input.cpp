@@ -798,12 +798,6 @@ int CL_ButtonBits( int bResetState )
 		bits |= IN_SCORE;
 	}
 
-	// Dead or in intermission? Shore scoreboard, too
-	if ( CL_IsDead() || gHUD.m_iIntermission )
-	{
-		bits |= IN_SCORE;
-	}
-
 	if ( bResetState )
 	{
 		in_attack.state &= ~2;

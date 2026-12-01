@@ -219,6 +219,21 @@ int __MsgFunc_Galluc(const char *pszName, int iSize, void *pbuf)
 {
 	return gHUD.MsgFunc_Galluc( pszName, iSize, pbuf );
 }
+
+int __MsgFunc_Stealth(const char *pszName, int iSize, void *pbuf)
+{
+	return gHUD.MsgFunc_Stealth( pszName, iSize, pbuf );
+}
+
+int __MsgFunc_Crosshr(const char *pszName, int iSize, void *pbuf)
+{
+	return gHUD.MsgFunc_Crosshr( pszName, iSize, pbuf );
+}
+
+int __MsgFunc_Abil(const char *pszName, int iSize, void *pbuf)
+{
+	return gHUD.MsgFunc_Abil( pszName, iSize, pbuf );
+}
  
 // This is called every time the DLL is loaded
 void CHud :: Init( void )
@@ -255,6 +270,9 @@ void CHud :: Init( void )
 	// VGUI Menus
 	HOOK_MESSAGE( VGUIMenu );
 	HOOK_MESSAGE( Galluc );
+	HOOK_MESSAGE( Stealth );
+	HOOK_MESSAGE( Crosshr );
+	HOOK_MESSAGE( Abil );
 
 	m_iLogo = 0;
 	m_iFOV = 0;
@@ -368,6 +386,11 @@ void CHud :: VidInit( void )
 	m_flGallucAmount = 0;
 	m_flGallucNext = gEngfuncs.GetClientTime();
 	m_iGallucReset = 1;
+	m_iStealth = 0;
+	m_flCharge = -2;
+	m_flRegen = -1;
+	m_flBabyCrab = -1;
+	m_flRessurect = -1;
 
 	if (ScreenWidth < 640)
 		m_iRes = 320;

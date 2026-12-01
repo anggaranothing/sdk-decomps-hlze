@@ -39,6 +39,7 @@
 #define		BARNEY_AE_HOLSTER	( 4 )
 #define		BARNEY_AE_RELOAD	( 5 )	// Zombie Edition
 #define		BARNEY_AE_KICK		( 6 )	// Zombie Edition
+#define		BARNEY_AE_EJECT		( 1313 )	// TODO: unconfirmed name
 
 // Zombie Edition: barney.mdl's bodygroups
 #define	BARNEY_GUN_GROUP			1
@@ -88,14 +89,15 @@ public:
 	BOOL CheckShot( void );
 	void Shoot( void );
 	void Shotgun( void );
+	void EjectShells( void );		// TODO: unconfirmed name
 	void AlertSound( void );
 	int  Classify ( void );
 	void HandleAnimEvent( MonsterEvent_t *pEvent );
 	
 	void RunTask( Task_t *pTask );
 	void StartTask( Task_t *pTask );
-	virtual int	ObjectCaps( void ) { return CTalkMonster :: ObjectCaps() | FCAP_CONTINUOUS_USE; }
 	virtual int	IsBarney( void ) { return 1; }
+	virtual int	ObjectCaps( void ) { return CTalkMonster :: ObjectCaps() | FCAP_CONTINUOUS_USE; }
 	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	int TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker, float flDamage, int bitsDamageType);
 	BOOL CheckRangeAttack1 ( float flDot, float flDist );
@@ -454,7 +456,6 @@ void CBarney :: SetActivity ( Activity NewActivity )
 	else
 	{
 		// Not available try to get default anim
-		ALERT ( at_console, "%s has no sequence for act:%d\n", STRING(pev->classname), NewActivity );
 		pev->sequence		= 0;	// Set to the reset anim (if it's there)
 	}
 }
@@ -465,7 +466,8 @@ void CBarney :: SetActivity ( Activity NewActivity )
 void CBarney :: Reload( void )
 {
 	m_cAmmoLoaded = m_cClipSize;
-	ClipNum--;
+	if ( !FBitSet( pev->spawnflags, SF_MONSTER_GAG ) )
+		ClipNum--;
 	ClearConditions( bits_COND_NO_AMMO_LOADED );
 }
 
@@ -539,8 +541,11 @@ void CBarney :: DropGun( void )
 
 void CBarney :: FindWeapon( void )
 {
+	Vector vecWeapon;
 	CBaseEntity *pList[100];
 	Vector delta( 1024, 1024, 1024 );
+
+	vecWeapon = Vector( 0, 0, 0 );
 
 	int count = UTIL_EntitiesInBox( pList, 100, pev->origin - delta, pev->origin + delta, FL_ONGROUND );
 
@@ -562,7 +567,6 @@ void CBarney :: FindWeapon( void )
 
 					if ( BuildRoute( vecDest, bits_MF_TO_LOCATION, NULL ) )
 					{
-						Vector vecWeapon;
 						vecWeapon = vecDest;
 						m_hWeapon = pEntity;
 						MoveToWeapon( vecWeapon );
@@ -570,10 +574,7 @@ void CBarney :: FindWeapon( void )
 					}
 				}
 				else
-				{
-					ALERT( at_console, "%s is too high or too low\n", STRING(pEntity->pev->classname) );
 					return;
-				}
 			}
 		}
 	}
@@ -583,7 +584,6 @@ void CBarney :: FindWeapon( void )
 
 void CBarney :: MoveToWeapon( Vector vecWeapon )
 {
-	ALERT( at_console, "Moving to weapon...\n" );
 
 	if ( vecWeapon )
 	{
@@ -592,7 +592,6 @@ void CBarney :: MoveToWeapon( Vector vecWeapon )
 	}
 	else
 	{
-		ALERT( at_console, "Barney says - there is no avaible weapons.\n" );
 	}
 }
 
@@ -726,9 +725,8 @@ void CBarney :: Shoot ( void )
 
 	UTIL_MakeVectors ( pev->angles );
 
+	// sic: 1.00 works out a shell velocity here, but fires nothing
 	Vector	vecShellVelocity = gpGlobals->v_right * RANDOM_FLOAT(40,90) + gpGlobals->v_up * RANDOM_FLOAT(75,200) + gpGlobals->v_forward * RANDOM_FLOAT(-40, 40);
-	EjectBrass ( vecShootOrigin - vecShootDir * 24, vecShellVelocity, pev->angles.y, m_iBrassShell, TE_BOUNCE_SHELL);
-	FireBullets(1, vecShootOrigin, vecShootDir, VECTOR_CONE_15DEGREES, 2048, BULLET_MONSTER_MP5 );
 
 	pev->effects |= EF_MUZZLEFLASH;
 
@@ -745,19 +743,16 @@ void CBarney :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE use
 {
 	if ( !pActivator )
 	{
-		ALERT( at_console, "*ERROR. You are not activator" );
 		return;
 	}
 
 	if ( !pActivator->IsPlayer() )
 	{
-		ALERT( at_console, "*ERROR. You are not player" );
 		return;
 	}
 
 	if ( m_MonsterState != MONSTERSTATE_DEAD )
 	{
-		ALERT( at_console, "*ERROR. Monster is not dead" );
 		return;
 	}
 
@@ -977,13 +972,11 @@ void CBarney :: Shotgun ( void )
 		return;
 	}
 
-	Vector vecShootOrigin = pev->origin + Vector( 0, 0, 55 );
+	Vector vecShootOrigin;	// sic: never set
 	Vector vecShootDir = ShootAtEnemy( vecShootOrigin );
 
 	UTIL_MakeVectors ( pev->angles );
 
-	Vector	vecShellVelocity = gpGlobals->v_right * RANDOM_FLOAT(40,90) + gpGlobals->v_up * RANDOM_FLOAT(75,200) + gpGlobals->v_forward * RANDOM_FLOAT(-40, 40);
-	EjectBrass ( vecShootOrigin - vecShootDir * 24, vecShellVelocity, pev->angles.y, m_iShotgunShell, TE_BOUNCE_SHOTSHELL);
 	FireBullets(gSkillData.hgruntShotgunPellets, vecShootOrigin, vecShootDir, VECTOR_CONE_15DEGREES, 2048, BULLET_PLAYER_BUCKSHOT, 0 );
 
 	pev->effects |= EF_MUZZLEFLASH;
@@ -992,6 +985,30 @@ void CBarney :: Shotgun ( void )
 
 	Vector angDir = UTIL_VecToAngles( vecShootDir );
 	SetBlending( 0, -angDir.x );
+}
+
+
+// the shell flies out later, at its own animation event
+void CBarney :: EjectShells( void )
+{
+	Vector vecShootOrigin, vecShootAngles;
+	Vector	vecShellVelocity = gpGlobals->v_right * RANDOM_FLOAT(40,90) + gpGlobals->v_up * RANDOM_FLOAT(75,200) + gpGlobals->v_forward * RANDOM_FLOAT(-40, 40);
+
+	if ( pev->weapons == BARNEY_WEAPON_BERETTA )
+	{
+		GetAttachment( 1, vecShootOrigin, vecShootAngles );
+		EjectBrass ( vecShootOrigin, vecShellVelocity, pev->angles.y, m_iBrassShell, TE_BOUNCE_SHELL);
+	}
+	else if ( pev->weapons == BARNEY_WEAPON_M16 )
+	{
+		GetAttachment( 3, vecShootOrigin, vecShootAngles );
+		EjectBrass ( vecShootOrigin, vecShellVelocity, pev->angles.y, m_iBrassShell, TE_BOUNCE_SHELL);
+	}
+	else if ( pev->weapons == BARNEY_WEAPON_SPAS12 )
+	{
+		GetAttachment( 3, vecShootOrigin, vecShootAngles );
+		EjectBrass ( vecShootOrigin, vecShellVelocity, pev->angles.y, m_iShotgunShell, TE_BOUNCE_SHELL);
+	}
 }
 
 //=========================================================
@@ -1029,20 +1046,22 @@ void CBarney :: HandleAnimEvent( MonsterEvent_t *pEvent )
 		}
 		else
 		{
-			ALERT( at_console, "...wtf? No weapon and firing!\n" );
+			ALERT( at_console, "ERROR: ...wtf? No weapon and firing! (barney)\n" );
 		}
+		break;
+
+	case BARNEY_AE_EJECT:
+		EjectShells();
 		break;
 
 	case BARNEY_AE_DRAW:
 		// barney's bodygroup switches here so he can pull gun from holster
-		ALERT( at_console, "Draw gun\n" );
 		SetBodygroup( BARNEY_GUN_GROUP, BARNEY_BODY_GUNDRAWN );
 		m_fGunDrawn = TRUE;
 		break;
 
 	case BARNEY_AE_HOLSTER:
 		// change bodygroup to replace gun in holster
-		ALERT( at_console, "Holster gun\n" );
 		SetBodygroup( BARNEY_GUN_GROUP, BARNEY_BODY_GUNHOLSTERED );
 		m_fGunDrawn = FALSE;
 		break;
@@ -1563,8 +1582,6 @@ public:
 	static char *m_szPoses[3];
 };
 
-char *CDeadBarney::m_szPoses[] = { "lying_on_back", "lying_on_side", "lying_on_stomach" };
-
 TYPEDESCRIPTION	CDeadBarney::m_SaveData[] = 
 {
 	DEFINE_FIELD( CDeadBarney, m_flNextCharge, FIELD_TIME ),
@@ -1572,6 +1589,8 @@ TYPEDESCRIPTION	CDeadBarney::m_SaveData[] =
 	DEFINE_FIELD( CDeadBarney, m_flSoundTime, FIELD_TIME ),
 	DEFINE_FIELD( CDeadBarney, m_flAnimTime, FIELD_TIME ),
 };
+
+char *CDeadBarney::m_szPoses[] = { "lying_on_back", "lying_on_side", "lying_on_stomach" };
 
 IMPLEMENT_SAVERESTORE( CDeadBarney, CBaseEntity );
 
@@ -1629,13 +1648,11 @@ void CDeadBarney :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 {
 	if ( !pActivator )
 	{
-		ALERT( at_console, "*ERROR. You are not activator" );
 		return;
 	}
 
 	if ( !pActivator->IsPlayer() )
 	{
-		ALERT( at_console, "*ERROR. You are not player" );
 		return;
 	}
 
@@ -1735,7 +1752,6 @@ void CZombieBarney :: Spawn( void )
 	pev->skin = 1;
 	SpawnHelmetGibs( pev, 1, 1 );
 
-	ALERT( at_console, "Setting Sequence..." );
 	SetSequenceByName( "zombify_begin" );
 
 	pev->nextthink = gpGlobals->time + 5;
@@ -1758,12 +1774,10 @@ void CZombieBarney :: Mutate( void )
 void CZombieBarney :: CreateBZombie( void )
 {
 	CBaseEntity *pZombie = CBaseEntity::Create( "monster_zombie", pev->origin, pev->angles, edict() );
-	ALERT( at_console, "Zombie created" );
 
 	pZombie->pev->body = 1;
 	pZombie->m_iUnknown018 = 6;
 	pZombie->pev->sequence = 19;
 
 	UTIL_Remove( this );
-	ALERT( at_console, "BarneyZom removed" );
 }

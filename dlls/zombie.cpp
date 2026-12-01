@@ -89,7 +89,6 @@ public:
 	MONSTERSTATE GetIdealState( void );
 	void DeclineFollowing( void );
 	int ObjectCaps( void ) { return CTalkMonster::ObjectCaps() | FCAP_IMPULSE_USE; }
-	int Unknown0a4( void ) { return 1; }
 
 	float m_flPlayerDamage;
 	float m_flNextFlinch;
@@ -136,6 +135,7 @@ public:
 	// No range attacks
 	BOOL CheckRangeAttack1 ( float flDot, float flDist ) { return FALSE; }
 	BOOL CheckRangeAttack2 ( float flDot, float flDist ) { return FALSE; }
+	int Unknown0a4( void ) { return 1; }
 	int TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType );
 
 	virtual int		Save( CSave &save );
@@ -416,7 +416,6 @@ void CZombie :: TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vecD
 		{
 			m_fHeadGone = 1;
 			ptr->iHitgroup = HITGROUP_HEAD;
-			ALERT( at_console, "HEADSHOT!\n" );
 		}
 		else if ( ptr->iHitgroup == HITGROUP_LEFTLEG )
 		{
@@ -493,17 +492,12 @@ void CZombie :: SetActivity ( Activity NewActivity )
 		}
 		else
 		{
-			if ( m_fHasNades )
-				ALERT( at_console, "Can Use Nades and..." );
-
 			if ( m_hEnemy != NULL && m_flNadeState == ZOMBIE_NADE_READY && m_fHasNades )
 			{
-				ALERT( at_console, "FIRE IN THE HOLE!\n" );
 				iSequence = LookupActivity( ACT_SPECIAL_ATTACK1 );
 			}
 			else
 			{
-				ALERT( at_console, "Nothing.\n" );
 				iSequence = LookupActivity( NewActivity );
 			}
 		}
@@ -552,6 +546,7 @@ void CZombie :: SetActivity ( Activity NewActivity )
 		}
 		else
 		{
+			DropNade();
 			iSequence = LookupActivity( ACT_MELEE_ATTACK1 );
 		}
 		break;
@@ -573,29 +568,24 @@ void CZombie :: SetActivity ( Activity NewActivity )
 		}
 		break;
 	case ACT_TWITCH:
-		ALERT( at_console, "Sequnce twitch checking... (number is %i) ", m_iSpawnSequence );
 		switch ( m_iSpawnSequence )
 		{
 		case 29:
 		case 30:
 		case 32:
 			iSequence = LookupSequence( "getup_headshot" );
-			ALERT( at_console, "headshot\n" );
 			break;
 		case 31:
 			iSequence = LookupSequence( "getup" );
-			ALERT( at_console, "getup\n" );
 			break;
 		case 33:
 			iSequence = LookupSequence( "getup_forward" );
-			ALERT( at_console, "forward\n" );
 			break;
 		default:
 			iSequence = LookupActivity( NewActivity );
-			ALERT( at_console, "default\n" );
 			break;
 		}
-		// no break in the retail code
+		break;
 	default:
 		if ( m_fRightLegGone == 1 && m_fLeftLegGone == 1 )
 		{
@@ -653,8 +643,7 @@ void CZombie :: StartTask( Task_t *pTask )
 		if ( !m_fHeadGone )
 		{
 			SetBodygroup( ZOMBIE_HEAD_GROUP, ZOMBIE_HEAD_HUMAN );
-			ALERT( at_console, "Bodygroup head set to human\n" );
-			ALERT( at_console, "Head before %d\n", GetBodygroup( ZOMBIE_NADE_GROUP ) );
+			GetBodygroup( ZOMBIE_NADE_GROUP );	// sic: the result is not used
 		}
 		DropNade();
 		SpawnHeadCrab();
@@ -666,11 +655,9 @@ void CZombie :: StartTask( Task_t *pTask )
 		if ( BuildRoute( m_vecEnemyLKP - gpGlobals->v_forward * 50, bits_MF_TO_LOCATION, NULL ) )
 		{
 			TaskComplete();
-			ALERT( at_console, "ZombieGetPathToEnemyCorpse!!\n" );
 		}
 		else
 		{
-			ALERT( at_console, "ZombieGetPathToEnemyCorpse failed!!\n" );
 			TaskFail();
 		}
 		TaskComplete();
@@ -786,7 +773,7 @@ int CZombie :: TakeDamage( entvars_t *pevInflictor, entvars_t *pevAttacker, floa
 	// HACK HACK -- until we fix this.
 	if ( IsAlive() )
 		PainSound();
-	return CTalkMonster::TakeDamage( pevInflictor, pevAttacker, flDamage, bitsDamageType );
+	return CBaseMonster::TakeDamage( pevInflictor, pevAttacker, flDamage, bitsDamageType );
 }
 
 void CZombie :: PainSound( void )
@@ -939,7 +926,7 @@ void CZombie :: HandleAnimEvent( MonsterEvent_t *pEvent )
 			break;
 
 		default:
-			CTalkMonster::HandleAnimEvent( pEvent );
+			CBaseMonster::HandleAnimEvent( pEvent );
 			break;
 	}
 }
@@ -953,14 +940,6 @@ void CZombie :: Spawn()
 
 	SET_MODEL(ENT(pev), "models/zombie.mdl");
 	UTIL_SetSize( pev, VEC_HUMAN_HULL_MIN, VEC_HUMAN_HULL_MAX );
-
-	if ( pev->sequence )
-	{
-		m_iSpawnSequence = pev->sequence;
-		ALERT( at_console, "Sequence num = %i\n", m_iSpawnSequence );
-	}
-	else
-		ALERT( at_console, "Sequence num is 0\n" );
 
 	pev->solid			= SOLID_SLIDEBOX;
 	pev->movetype		= MOVETYPE_STEP;
@@ -1005,7 +984,6 @@ void CZombie :: SetupThink ( void )
 	{
 		SetBodygroup( ZOMBIE_BODY_GROUP, pev->body );
 		SetBodygroup( ZOMBIE_HEAD_GROUP, ZOMBIE_HEAD_GRUNT2 );
-		ALERT( at_console, "Grunt2 Zombie!\n" );
 		m_fHasNades = 1;
 	}
 	else if ( pev->body == ZOMBIE_BODY_MASSN )
@@ -1017,7 +995,6 @@ void CZombie :: SetupThink ( void )
 	{
 		SetBodygroup( ZOMBIE_BODY_GROUP, ZOMBIE_BODY_SCIENTIST );
 		SetBodygroup( ZOMBIE_HEAD_GROUP, ZOMBIE_HEAD_SCIENTIST );
-		ALERT( at_console, "Scientist Zombie!\n" );
 	}
 
 	SetActivity( ACT_TWITCH );
@@ -1146,7 +1123,6 @@ Schedule_t* CZombie :: GetScheduleOfType ( int Type )
 
 	switch( Type )
 	{
-	case SCHED_IDLE_STAND:
 	case SCHED_TARGET_FACE:
 		// call base class default so that talking works
 		psched = CTalkMonster::GetScheduleOfType(Type);
@@ -1240,7 +1216,7 @@ Schedule_t *CZombie :: GetSchedule ( void )
 		// try to say something about smells
 		TrySmellTalk();
 
-		if ( m_MonsterState == MONSTERSTATE_IDLE && !HasConditions( bits_COND_HEAR_SOUND | bits_COND_SEE_CLIENT ) &&
+		if ( m_MonsterState == MONSTERSTATE_IDLE && !HasConditions( bits_COND_SEE_ENEMY | bits_COND_NEW_ENEMY | bits_COND_HEAR_SOUND | bits_COND_SEE_CLIENT ) &&
 			pev->velocity == Vector( 0, 0, 0 ) )
 		{
 			Wander();
@@ -1284,7 +1260,7 @@ class CDeadZombie : public CZombie
 {
 public:
 	void Spawn( void );
-	void Precache( void ) { return; }
+	void Precache( void );
 	int	Classify ( void ) { return	CLASS_ALIEN_MONSTER; }
 };
 
@@ -1303,8 +1279,12 @@ void CDeadZombie :: Spawn( void )
 	pev->sequence		= 0;
 	pev->health			= 8;
 	m_bloodColor		= BLOOD_COLOR_GREEN;
-	ALERT( at_console, "Setting Sequence..." );
 	SetSequenceByName( "dieheadshot" );
 
-	ALERT( at_console, "Sequence setted" );
+}
+
+
+void CDeadZombie :: Precache( void )
+{
+	return;
 }

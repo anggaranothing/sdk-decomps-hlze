@@ -213,6 +213,13 @@ public:
 		HideBreederTier3();
 	}
 
+	void HideClassButtons()
+	{
+		m_pClass[0]->setVisible( false );
+		m_pClass[1]->setVisible( false );
+		m_pClass[2]->setVisible( false );
+	}
+
 	void ShowCrasherButtons()
 	{
 		m_pCrasher[0]->setVisible( true );
@@ -270,9 +277,7 @@ public:
 	void ShowCrasherMenu()
 	{
 		gEngfuncs.Con_Printf( "Crasher menu\n" );
-		m_pClass[0]->setVisible( false );
-		m_pClass[1]->setVisible( false );
-		m_pClass[2]->setVisible( false );
+		HideClassButtons();
 		ShowCrasherButtons();
 		HideRusherButtons();
 		HideBreederButtons();

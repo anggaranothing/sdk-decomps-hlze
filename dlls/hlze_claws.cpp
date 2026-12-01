@@ -13,7 +13,7 @@
 *
 ****/
 // Zombie Edition: weapon_claws, the zombie's claws and spit, made from crowbar.cpp,
-// with its zomspit and the feromone cloud
+// with its zomspit
 
 #include "extdll.h"
 #include "util.h"
@@ -43,34 +43,14 @@ enum claws_e {
 	CLAWS_ATTACK3MISS,
 	CLAWS_ATTACK3HIT,
 	CLAWS_IDLE2,
+	CLAWS_IDLE3,
+	CLAWS_EAT_CORPSE,
 	CLAWS_FRENZY1HIT,
 	CLAWS_FRENZY1MISS,
 	CLAWS_FRENZY2MISS,
 	CLAWS_FRENZY2HIT,
 	CLAWS_FRENZY3MISS,
 	CLAWS_FRENZY3HIT
-};
-
-class CFeromone : public CBaseEntity
-{
-public:
-	void Spawn( void );
-	// TODO: unconfirmed names: SetCloudOrigin, Create, Remove, m_vecCloudOrigin
-	void SetCloudOrigin( Vector vecOrigin );
-	static CFeromone *Create( Vector vecOrigin );
-	void EXPORT Animate( void );
-	void Remove( void );
-
-	virtual int		Save( CSave &save );
-	virtual int		Restore( CRestore &restore );
-	static	TYPEDESCRIPTION m_SaveData[];
-
-	int		m_maxFrame;
-	int		color;
-	float	lifetime;
-	Vector	m_vecCloudOrigin;
-	// TODO: unknown purpose
-	Vector	m_vecUnknown78;
 };
 
 class Czomspit : public CBaseEntity
@@ -90,89 +70,6 @@ public:
 	float	m_flSpeed;
 	int		m_maxFrame;
 };
-
-LINK_ENTITY_TO_CLASS( feromone, CFeromone );
-
-TYPEDESCRIPTION	CFeromone::m_SaveData[] =
-{
-	DEFINE_FIELD( CFeromone, m_maxFrame, FIELD_INTEGER ),
-	DEFINE_FIELD( CFeromone, color, FIELD_INTEGER ),
-	DEFINE_FIELD( CFeromone, lifetime, FIELD_TIME ),
-};
-
-IMPLEMENT_SAVERESTORE( CFeromone, CBaseEntity );
-
-
-void CFeromone::Spawn( void )
-{
-	pev->movetype = MOVETYPE_FLY;
-	pev->classname = MAKE_STRING( "feromone" );
-	SET_MODEL(ENT(pev), "sprites/xsmoke1.spr");
-
-	color = 0;
-	lifetime = gpGlobals->time + 15;
-
-	pev->solid = SOLID_BBOX;
-	pev->rendermode = kRenderTransAlpha;
-	pev->renderamt = 255;
-	UTIL_SetSize( pev, Vector( 0, 0, 0), Vector(0, 0, 0) );
-	pev->frame = 0;
-	pev->scale = 5;
-	m_maxFrame = (float) MODEL_FRAMES( pev->modelindex ) - 1;
-
-	UTIL_SetOrigin( pev, m_vecCloudOrigin );
-	ALERT( at_console, " x = %f, ", m_vecCloudOrigin.x );
-	ALERT( at_console, " y = %f, ", m_vecCloudOrigin.y );
-	ALERT( at_console, " y = %f\n", m_vecCloudOrigin.z );
-}
-
-
-void CFeromone::SetCloudOrigin( Vector vecOrigin )
-{
-	m_vecCloudOrigin = vecOrigin;
-}
-
-
-CFeromone *CFeromone::Create( Vector vecOrigin )
-{
-	CFeromone *pCloud = GetClassPtr( (CFeromone *)NULL );
-	pCloud->SetCloudOrigin( vecOrigin );
-	pCloud->Spawn();
-
-	pCloud->pev->angles = Vector( 0, 0, 0 );
-
-	pCloud->SetThink( &CFeromone::Animate );
-	pCloud->pev->nextthink = gpGlobals->time + 1;
-
-	return pCloud;
-}
-
-
-void CFeromone::Animate( void )
-{
-	if ( lifetime <= gpGlobals->time )
-	{
-		ALERT( at_console, "Ubili sprite\n" );
-		Remove();
-	}
-
-	pev->nextthink = gpGlobals->time + 0.1;
-	if ( pev->frame++ )
-	{
-		if ( pev->frame > m_maxFrame )
-		{
-			pev->frame = 0;
-		}
-	}
-}
-
-
-void CFeromone::Remove( void )
-{
-	SetThink( &CBaseEntity::SUB_Remove );
-	pev->nextthink = gpGlobals->time;
-}
-
 
 LINK_ENTITY_TO_CLASS( weapon_claws, CClaws );
 
@@ -209,6 +106,8 @@ void CClaws::Precache( void )
 	PRECACHE_SOUND("zombie/claw_strike3.wav");
 
 	m_usClaws = PRECACHE_EVENT ( 1, "events/crowbar.sc" );
+
+	m_fCanSwing = 1;
 }
 
 
@@ -307,10 +206,10 @@ void CClaws::PrimaryAttack()
 		if (! Swing( 1 ))
 		{
 			SetThink( &CClaws::SwingAgain );
-			if ( m_pPlayer->pev->weapons & (1<<WEAPON_CRABSUIT) )
-				pev->nextthink = gpGlobals->time + 1;
+			if ( m_pPlayer && m_pPlayer->GetFrenzy() )
+				pev->nextthink = gpGlobals->time;
 			else
-				pev->nextthink = gpGlobals->time + 3;
+				pev->nextthink = gpGlobals->time + 1.0f;
 		}
 	}
 }
@@ -513,12 +412,17 @@ int CClaws::Swing( int fFirst )
 		m_pPlayer->m_iWeaponVolume = flVol * CROWBAR_WALLHIT_VOLUME;
 
 		if ( m_pPlayer->GetFrenzy() )
-			m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 0.4;
+			m_flNextPrimaryAttack = UTIL_WeaponTimeBase();
 		else
-			m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 0.8;
+			m_flNextPrimaryAttack = UTIL_WeaponTimeBase() + 1.0f;
 
 		SetThink( &CClaws::Smack );
-		pev->nextthink = UTIL_WeaponTimeBase() + 0.75;
+		pev->nextthink = UTIL_WeaponTimeBase() + 1.0f;
+
+		if ( m_pPlayer && m_pPlayer->GetFrenzy() )
+			m_flTimeWeaponIdle = UTIL_WeaponTimeBase();
+		else
+			m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 1.0f;
 	}
 	return fDidHit;
 }
@@ -554,7 +458,6 @@ void Czomspit::Spawn( void )
 void Czomspit::SetSpeed( int iSpeed )
 {
 	m_flSpeed = iSpeed;
-	ALERT( at_console, "in SetSpeed = %f\n", m_flSpeed );
 }
 
 
@@ -713,6 +616,7 @@ void CClaws::SecondaryAttack( void )
 			m_fInAttack = 1;
 			m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 0.1;
 			m_pPlayer->m_flStartCharge = gpGlobals->time + 0.1;
+			m_pPlayer->SetThrowStrength( m_flSpitSpeed );
 		}
 		else if ( m_fInAttack == 1 )
 		{
@@ -721,17 +625,19 @@ void CClaws::SecondaryAttack( void )
 		}
 		else
 		{
-			if ( m_flSpitSpeed >= 1000 )
+			if ( m_flSpitSpeed >= 1100 )
 			{
 				SendWeaponAnim( CLAWS_ATTACK1HIT );
 				Fire( 1 );
 				m_fInAttack = 0;
 				m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 1.0;
 				m_pPlayer->m_flNextAttack = UTIL_WeaponTimeBase() + 1;
+				m_pPlayer->SetThrowStrength( -1.0 );
 			}
 			else if ( gpGlobals->time >= m_pPlayer->m_flStartCharge )
 			{
 				m_flSpitSpeed += 25;
+				m_pPlayer->SetThrowStrength( m_flSpitSpeed );
 			}
 		}
 	}
@@ -740,17 +646,19 @@ void CClaws::SecondaryAttack( void )
 
 void CClaws::WeaponIdle( void )
 {
-	if ( m_flTimeWeaponIdle > UTIL_WeaponTimeBase() )
-		return;
-
 	if ( m_fInAttack )
 	{
 		Fire( 1 );
 		m_fInAttack = 0;
 		m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 2.0;
+		m_pPlayer->SetThrowStrength( -1.0 );
+		SendWeaponAnim( CLAWS_ATTACK1HIT );
+		m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 1.0;
+		m_pPlayer->m_flNextAttack = UTIL_WeaponTimeBase() + 1.0f;
 	}
-	else
+	else if ( m_flTimeWeaponIdle != 0 && UTIL_WeaponTimeBase() > m_flNextPrimaryAttack && UTIL_WeaponTimeBase() > m_flNextSecondaryAttack )
 	{
-		m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + UTIL_SharedRandomFloat( m_pPlayer->random_seed, 10, 15 );
+		m_flTimeWeaponIdle = 0;
+		SendWeaponAnim( CLAWS_IDLE );
 	}
 }

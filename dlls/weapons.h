@@ -20,7 +20,6 @@
 class CBasePlayer;
 extern int gmsgWeapPickup;
 
-void DeactivateSatchels( CBasePlayer *pOwner );
 
 // Contact Grenade / Timed grenade / Satchel Charge
 class CGrenade : public CBaseMonster
@@ -50,7 +49,7 @@ public:
 
 	// Zombie Edition: a virtual before BounceSound
 	// TODO: unconfirmed name
-	virtual int GetItemInfo( void *p ) { return 0; }
+	virtual int GetItemInfo( void *p );
 	virtual void BounceSound( void );
 	virtual int	BloodColor( void ) { return DONT_BLEED; }
 	virtual void Killed( entvars_t *pevAttacker, int iGib );
@@ -70,7 +69,7 @@ public:
 #define	WEAPON_GLOCK			2
 #define WEAPON_PYTHON			3
 #define WEAPON_MP5				4
-#define WEAPON_CHAINGUN			5
+#define WEAPON_CLAWS			5	// Zombie Edition: weapon_claws
 #define WEAPON_CROSSBOW			6
 #define WEAPON_SHOTGUN			7
 #define WEAPON_RPG				8
@@ -78,13 +77,10 @@ public:
 #define WEAPON_EGON				10
 #define WEAPON_HORNETGUN		11
 #define WEAPON_HANDGRENADE		12
-#define WEAPON_TRIPMINE			13
-#define	WEAPON_SATCHEL			14
+#define WEAPON_HCLAWS			13	// Zombie Edition: weapon_hclaws (name from its class)
+#define WEAPON_BABYCRAB			14	// Zombie Edition: gates the BabyCrabs ammo recharge
 #define	WEAPON_SNARK			15
 #define WEAPON_BARNACLEGUN		16	// Zombie Edition: weapon_barnaclegun
-#define WEAPON_CLAWS			17	// Zombie Edition: weapon_claws
-#define WEAPON_HCLAWS			18	// Zombie Edition: weapon_hclaws (name from its class)
-#define WEAPON_BABYCRAB			19	// Zombie Edition: gates the BabyCrabs ammo recharge
 
 #define WEAPON_ALLWEAPONS		(~(1<<WEAPON_SUIT))
 
@@ -552,13 +548,13 @@ class CHClaws : public CBasePlayerWeapon
 public:
 	void Spawn( void );
 	void Precache( void );
-	int iItemSlot( void ) { return 1; }
 	void EXPORT SwingAgain( void );
 	void EXPORT Smack( void );
 	int GetItemInfo(ItemInfo *p);
 
 	void PrimaryAttack( void );
 	void SecondaryAttack( void ) { }
+	int iItemSlot( void ) { return 1; }
 	int Swing( int fFirst );
 	BOOL Deploy( void );
 	void Holster( int skiplocal = 0 );
@@ -1004,40 +1000,6 @@ public:
 };
 
 
-class CTripmine : public CBasePlayerWeapon
-{
-public:
-	void Spawn( void );
-	void Precache( void );
-	int iItemSlot( void ) { return 5; }
-	int AddToPlayer( CBasePlayer *pPlayer );
-	int GetItemInfo(ItemInfo *p);
-	void SetObjectCollisionBox( void )
-	{
-		//!!!BUGBUG - fix the model!
-		pev->absmin = pev->origin + Vector(-16, -16, -5);
-		pev->absmax = pev->origin + Vector(16, 16, 28); 
-	}
-
-	void PrimaryAttack( void );
-	BOOL Deploy( void );
-	void Holster( int skiplocal = 0 );
-	void WeaponIdle( void );
-
-	virtual BOOL UseDecrement( void )
-	{ 
-#if defined( CLIENT_WEAPONS )
-		return TRUE;
-#else
-		return FALSE;
-#endif
-	}
-
-private:
-	unsigned short m_usTripFire;
-
-};
-
 class CSqueak : public CBasePlayerWeapon
 {
 public:
@@ -1048,7 +1010,6 @@ public:
 	int GetItemInfo(ItemInfo *p);
 
 	void PrimaryAttack( void );
-	void SecondaryAttack( void );
 	BOOL Deploy( void );
 	void Holster( int skiplocal = 0 );
 	void WeaponIdle( void );

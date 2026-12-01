@@ -57,8 +57,6 @@ const char *CBreakable::pSpawnObjects[] =
 	"ammo_rpgclip",		// 15
 	"ammo_gaussclip",	// 16
 	"weapon_handgrenade",// 17
-	"weapon_tripmine",	// 18
-	"weapon_satchel",	// 19
 	"weapon_snark",		// 20
 	"weapon_hornetgun",	// 21
 };
@@ -553,13 +551,11 @@ int CBreakable :: TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker, f
 		// Zombie Edition: some breakables only give way to a crasher's claws
 		if ( pev->spawnflags & SF_BREAK_CRASHER_ONLY )
 		{
-			ALERT( at_console, "only crasher\n" );
 			if ( (pevAttacker->flags & FL_CLIENT) &&
 					((CBasePlayer *)CBaseEntity::Instance( pevAttacker ))->GetZombieClass() == 1 &&
 					(bitsDamageType & DMG_CLUB) )
 			{
 				flDamage = pev->health;
-				ALERT( at_console, "You are crasher\n" );
 			}
 			else
 				flDamage = 0;
@@ -569,7 +565,6 @@ int CBreakable :: TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker, f
 		if ( (pevAttacker->flags & FL_CLIENT) &&
 				CBaseEntity::Instance( pevAttacker )->IsHeadCrabNow && flDamage < pev->health )
 		{
-			ALERT( at_console, "you are headcrab\n" );
 			flDamage = 0;
 		}
 	}

@@ -65,6 +65,7 @@ enum
 #define		SCIENTIST_AE_SHOOT		( 4 )
 #define		SCIENTIST_AE_KICK		( 5 )
 #define		SCIENTIST_AE_RELOAD		( 6 )
+#define		SCIENTIST_AE_EJECT		( 1313 )	// TODO: unconfirmed name
 
 #define		SCIENTIST_WEAPON_BERETTA	1
 #define		SCIENTIST_WEAPON_M16		2
@@ -93,8 +94,8 @@ public:
 	void HandleAnimEvent( MonsterEvent_t *pEvent );
 	void RunTask( Task_t *pTask );
 	void StartTask( Task_t *pTask );
-	int	ObjectCaps( void ) { return CTalkMonster :: ObjectCaps() | FCAP_CONTINUOUS_USE; }
 	int	IsScientist( void ) { return 1; }
+	int	ObjectCaps( void ) { return CTalkMonster :: ObjectCaps() | FCAP_CONTINUOUS_USE; }
 	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	int TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker, float flDamage, int bitsDamageType);
 	virtual int FriendNumber( int arrayNumber );
@@ -143,6 +144,7 @@ public:
 	void FirePistol( void );
 	void Shotgun( void );
 	void Shoot( void );
+	void EjectShells( void );		// TODO: unconfirmed name
 	void Reload( void );
 
 private:
@@ -289,7 +291,6 @@ void CScientist :: FindWeapon( void )
 
 void CScientist :: MoveToWeapon( Vector vecWeapon )
 {
-	ALERT( at_console, "Moving to weapon...\n" );
 
 	if ( vecWeapon )
 	{
@@ -298,7 +299,6 @@ void CScientist :: MoveToWeapon( Vector vecWeapon )
 	}
 	else
 	{
-		ALERT( at_console, "Scientist says - there is no avaible weapons.\n" );
 	}
 }
 
@@ -383,16 +383,43 @@ void CScientist :: PickupAmmo( void )
 
 BOOL CScientist :: CheckMeleeAttack1 ( float flDot, float flDist )
 {
+	CBaseMonster *pEnemy;
+
+	if ( m_hEnemy != NULL )
+	{
+		pEnemy = m_hEnemy->MyMonsterPointer();
+
+		if ( !pEnemy )
+		{
+			return FALSE;
+		}
+	}
+
+	// only low enemies: a player with the eye height of 1, or anything else up to 40
+	if ( ( (m_hEnemy != NULL && m_hEnemy->IsPlayer() && m_hEnemy->pev->view_ofs[2] == 1) ||
+		(!m_hEnemy->IsPlayer() && m_hEnemy->pev->view_ofs[2] <= 40) ) &&
+		 flDist <= 64 && flDot >= 0.7 &&
+		 pEnemy->Classify() != CLASS_ALIEN_BIOWEAPON &&
+		 pEnemy->Classify() != CLASS_PLAYER_BIOWEAPON )
+	{
+		return TRUE;
+	}
 	return FALSE;
 }
 
 BOOL CScientist :: CheckRangeAttack1 ( float flDot, float flDist )
 {
-	if ( ClipNum >= 0 && flDist <= 1024 && flDot >= 0.5 && flDist >= 64 && gpGlobals->time > m_checkAttackTime )
+	if ( ClipNum >= 0 && flDist <= 1024 && flDot >= 0.5 && gpGlobals->time > m_checkAttackTime )
 	{
 		TraceResult tr;
 
-		Vector shootOrigin = pev->origin + Vector( 0, 0, 55 );
+		Vector shootOrigin, shootAngles;
+
+		if ( pev->weapons == SCIENTIST_WEAPON_BERETTA )
+			GetAttachment( 0, shootOrigin, shootAngles );
+		else
+			GetAttachment( 2, shootOrigin, shootAngles );
+
 		CBaseEntity *pEnemy = m_hEnemy;
 		Vector shootTarget = ( (pEnemy->BodyTarget( shootOrigin ) - pEnemy->pev->origin) + m_vecEnemyLKP );
 		UTIL_TraceLine( shootOrigin, shootTarget, dont_ignore_monsters, ENT(pev), &tr );
@@ -409,10 +436,10 @@ BOOL CScientist :: CheckRangeAttack1 ( float flDot, float flDist )
 
 void CScientist :: FirePistol( void )
 {
-	Vector vecShootOrigin;
+	Vector vecShootOrigin, vecShootAngles;
 
 	UTIL_MakeVectors(pev->angles);
-	vecShootOrigin = pev->origin + Vector( 0, 0, 55 );
+	GetAttachment( 0, vecShootOrigin, vecShootAngles );
 	Vector vecShootDir = ShootAtEnemy( vecShootOrigin );
 
 	Vector angDir = UTIL_VecToAngles( vecShootDir );
@@ -450,36 +477,18 @@ void CScientist :: Shotgun ( void )
 	Vector vecShootOrigin, vecShootAngles, vecHandOrigin, vecHandAngles;
 	GetAttachment( 2, vecShootOrigin, vecShootAngles );
 	GetAttachment( 3, vecHandOrigin, vecHandAngles );
-	Vector vecDir;
-	Vector vecAim;
-	vecDir = vecShootOrigin - vecHandOrigin;
-#ifndef HLZE_NO_SIC
-	vecDir.x = vecDir.x * 1;	// sic: names x, which gives retail's x87 form in the inlined Normalize()
-#endif
-	vecDir = vecDir.Normalize();
-	vecAim = vecShootOrigin + vecDir * 1024;
+	Vector vecShootDir = ShootAtEnemy( vecShootOrigin );
 
 	UTIL_MakeVectors ( pev->angles );
 
-	entvars_t *pevEnemy = m_hEnemy->pev;
-	Vector angDir;
-	angDir = UTIL_VecToAngles( ShootAtEnemy( vecShootOrigin ) );
-	float flBlend = -angDir.x;
-	SetBlending( 0, flBlend );
-	ALERT( at_console, "Blending = %f\n", flBlend );
-
-	Vector	vecShellVelocity = gpGlobals->v_right * RANDOM_FLOAT(40,90) + gpGlobals->v_up * RANDOM_FLOAT(75,200) + gpGlobals->v_forward * RANDOM_FLOAT(-40, 40);
-#ifndef HLZE_NO_SIC
-	EjectShell( vecShootOrigin, vecAim * 24, vecShellVelocity, this, m_iShotgunShell, TE_BOUNCE_SHOTSHELL );
-#else
-	EjectBrass( vecShootOrigin - vecAim * 24, vecShellVelocity, pev->angles.y, m_iShotgunShell, TE_BOUNCE_SHOTSHELL );
-#endif
-	FireBullets(gSkillData.hgruntShotgunPellets, vecShootOrigin, vecAim, VECTOR_CONE_20DEGREES, 2048, BULLET_PLAYER_BUCKSHOT, 0 );
+	FireBullets(gSkillData.hgruntShotgunPellets, vecShootOrigin, vecShootDir, VECTOR_CONE_15DEGREES, 2048, BULLET_PLAYER_BUCKSHOT, 0 );
 
 	pev->effects |= EF_MUZZLEFLASH;
-#ifndef HLZE_NO_SIC
-	vecAim[0]; vecAim[1];	// sic: two free inline sites; retail's shares call vecShellVelocity's constructors
-#endif
+
+	m_cAmmoLoaded--;// take away a bullet!
+
+	Vector angDir = UTIL_VecToAngles( vecShootDir );
+	SetBlending( 0, -angDir.x );
 }
 
 void CScientist :: Shoot ( void )
@@ -494,8 +503,6 @@ void CScientist :: Shoot ( void )
 
 	UTIL_MakeVectors ( pev->angles );
 
-	Vector	vecShellVelocity = gpGlobals->v_right * RANDOM_FLOAT(40,90) + gpGlobals->v_up * RANDOM_FLOAT(75,200) + gpGlobals->v_forward * RANDOM_FLOAT(-40, 40);
-	EjectBrass ( vecShootOrigin - vecShootDir * 24, vecShellVelocity, pev->angles.y, m_iBrassShell, TE_BOUNCE_SHELL);
 	FireBullets(1, vecShootOrigin, vecShootDir, VECTOR_CONE_20DEGREES, 2048, BULLET_MONSTER_MP5 );
 
 	pev->effects |= EF_MUZZLEFLASH;
@@ -504,6 +511,30 @@ void CScientist :: Shoot ( void )
 
 	Vector angDir = UTIL_VecToAngles( vecShootDir );
 	SetBlending( 0, angDir.x );
+}
+
+
+// the shell flies out later, at its own animation event
+void CScientist :: EjectShells( void )
+{
+	Vector vecShootOrigin, vecShootAngles;
+	Vector	vecShellVelocity = gpGlobals->v_right * RANDOM_FLOAT(40,90) + gpGlobals->v_up * RANDOM_FLOAT(75,200) + gpGlobals->v_forward * RANDOM_FLOAT(-40, 40);
+
+	if ( pev->weapons == SCIENTIST_WEAPON_BERETTA )
+	{
+		GetAttachment( 1, vecShootOrigin, vecShootAngles );
+		EjectBrass ( vecShootOrigin, vecShellVelocity, pev->angles.y, m_iBrassShell, TE_BOUNCE_SHELL);
+	}
+	else if ( pev->weapons == SCIENTIST_WEAPON_M16 )
+	{
+		GetAttachment( 3, vecShootOrigin, vecShootAngles );
+		EjectBrass ( vecShootOrigin, vecShellVelocity, pev->angles.y, m_iBrassShell, TE_BOUNCE_SHELL);
+	}
+	else if ( pev->weapons == SCIENTIST_WEAPON_SPAS12 )
+	{
+		GetAttachment( 3, vecShootOrigin, vecShootAngles );
+		EjectBrass ( vecShootOrigin, vecShellVelocity, pev->angles.y, m_iShotgunShell, TE_BOUNCE_SHELL);
+	}
 }
 
 //=========================================================
@@ -838,19 +869,16 @@ void CScientist :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE 
 {
 	if ( !pActivator )
 	{
-		ALERT( at_console, "*ERROR. You are not activator" );
 		return;
 	}
 
 	if ( !pActivator->IsPlayer() )
 	{
-		ALERT( at_console, "*ERROR. You are not player" );
 		return;
 	}
 
 	if ( m_MonsterState != MONSTERSTATE_DEAD )
 	{
-		ALERT( at_console, "*ERROR. Monster is not dead" );
 		return;
 	}
 
@@ -1110,7 +1138,8 @@ void CScientist :: SetYawSpeed ( void )
 void CScientist :: Reload( void )
 {
 	m_cAmmoLoaded = m_cClipSize;
-	ClipNum--;
+	if ( !FBitSet( pev->spawnflags, SF_MONSTER_GAG ) )
+		ClipNum--;
 	ClearConditions( bits_COND_NO_AMMO_LOADED );
 }
 
@@ -1147,8 +1176,12 @@ void CScientist :: HandleAnimEvent( MonsterEvent_t *pEvent )
 		}
 		else
 		{
-			ALERT( at_console, "ERROR: ...wtf? No weapon and firing! How come?\n" );
+			ALERT( at_console, "ERROR: ...wtf? No weapon and firing! How come? (scientist)\n" );
 		}
+		break;
+
+	case SCIENTIST_AE_EJECT:
+		EjectShells();
 		break;
 
 	case SCIENTIST_AE_RELOAD:
@@ -1551,7 +1584,6 @@ void CScientist :: SetActivity ( Activity newActivity )
 	else
 	{
 		// Not available try to get default anim
-		ALERT ( at_console, "%s has no sequence for act:%d\n", STRING(pev->classname), newActivity );
 		pev->sequence		= 0;	// Set to the reset anim (if it's there)
 	}
 }
@@ -1862,8 +1894,6 @@ public:
 	float	m_flAnimTime;
 	static char *m_szPoses[7];
 };
-char *CDeadScientist::m_szPoses[] = { "lying_on_back", "lying_on_stomach", "dead_sitting", "dead_hang", "dead_table1", "dead_table2", "dead_table3" };
-
 TYPEDESCRIPTION	CDeadScientist::m_SaveData[] = 
 {
 	DEFINE_FIELD( CDeadScientist, m_flNextCharge, FIELD_TIME ),
@@ -1871,6 +1901,8 @@ TYPEDESCRIPTION	CDeadScientist::m_SaveData[] =
 	DEFINE_FIELD( CDeadScientist, m_flSoundTime, FIELD_TIME ),
 	DEFINE_FIELD( CDeadScientist, m_flAnimTime, FIELD_TIME ),
 };
+
+char *CDeadScientist::m_szPoses[] = { "lying_on_back", "lying_on_stomach", "dead_sitting", "dead_hang", "dead_table1", "dead_table2", "dead_table3" };
 
 IMPLEMENT_SAVERESTORE( CDeadScientist, CBaseEntity );
 
@@ -1899,13 +1931,11 @@ void CDeadScientist :: Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_T
 {
 	if ( !pActivator )
 	{
-		ALERT( at_console, "*ERROR. You are not activator" );
 		return;
 	}
 
 	if ( !pActivator->IsPlayer() )
 	{
-		ALERT( at_console, "*ERROR. You are not player" );
 		return;
 	}
 
@@ -2337,7 +2367,6 @@ void CZombieScientist :: Mutate( void )
 void CZombieScientist :: CreateZombie( void )
 {
 	CBaseEntity *pZombie = CBaseEntity::Create( "monster_zombie", pev->origin, pev->angles, edict() );
-	ALERT( at_console, "Zombie created" );
 
 	pZombie->pev->body = 0;
 	pZombie->m_iUnknown018 = 6;
@@ -2346,5 +2375,4 @@ void CZombieScientist :: CreateZombie( void )
 	pZombie->pev->sequence = 19;
 
 	UTIL_Remove( this );
-	ALERT( at_console, "SciZom removed" );
 }
