@@ -298,9 +298,10 @@ uses the runtime's `qsort` to order the functions inside each import list
 and to choose which copy of identical functions it keeps, and Wine's
 `qsort` breaks ties differently. For Zombie Edition the import lists say
 that retail's linker broke ties like Wine's builtin, not like the CD's
-runtime; see [What is left](#what-is-left).
+runtime. Windows XP SP3's `msvcrt.dll` breaks them like Wine's builtin too,
+but LINK doesn't run on it under Wine; see [What is left](#what-is-left).
 
-Not tried: other Wine versions, and Windows itself.
+Not tried: other Wine versions, and LINK on Windows itself.
 
 ### If your build differs
 
@@ -512,7 +513,7 @@ The build reproduces history that the image records only in part.
 | [`dlls/hl.dsp`](../../../blob/hlze_beta/dlls/hl.dsp): `/Fp` for `client.cpp`, `effects.cpp`, `buttons.cpp`, `handgrenade.cpp`, `hlze_barnaclegun.cpp`, `hlze_babycrab.cpp` and `hlze_claws.cpp` | Each builds a `.pch` of its own (`8ebfadc`) | Retail emits these objects' header inlines where the IL cursor passes, as when a file creates the `.pch` from its own include list. In a full build they reuse a `.pch` of fewer headers, and the inlines land after the first function that needs them. | **Known:** those seven objects' order. **Stand-in:** the build history that left them without a usable `.pch`, which is not known. |
 | [`tools/release/zombie-edition_server.py`](../tools/release/zombie-edition_server.py): 1 + 1,037 links | The PDB's link history | Retail gives only the PDB's creation time (signature) and the number of links (age 1038) | The 1,036 middle links at retail's link time are a stand-in: their times, and what was compiled between them, are unknown. `hl.pdb` itself is not part of the image. |
 | The client's build history | One full build | The client has no debug record, so nothing dates its builds | With the stand-ins above, every client object's own functions sit in retail's order. |
-| The machine | Wine 10.0 and the CD's `MSVCRT.DLL` | Stand in for the Windows system the mod was built on | The import lists point to another runtime ([What is left](#what-is-left)). |
+| The machine | Wine 10.0 and the CD's `MSVCRT.DLL` | Stand in for the Windows system the mod was built on | The import lists point to a later runtime, such as Windows XP's; no stand-in found gives the client retail's kept copies under either sort ([What is left](#what-is-left)). |
 
 **Known from retail, not stand-ins:** the tree's path and drive (from the
 PDB record), the link times, the PDB's creation time and age, the compiler
@@ -604,14 +605,34 @@ retail. With LINK on Wine's builtin `msvcrt.dll` instead (`VC6_CRT=wine`,
 tried on 2026-12-01 with Wine 10.0), the server's list and the client's
 USER32, WINMM and KERNEL32 lists come out in retail's order; 47 of
 `vgui.dll`'s thunks still don't. On `2f54248` the server then differed in
-11 fewer bytes. So retail's linker probably ran on a later `msvcrt.dll` that
-breaks `qsort` ties like Wine's, as T2DEF's server and Survive in
-Catacombs 2's linkers did
+11 fewer bytes. Windows XP SP3's `msvcrt.dll` (7.0.2600.5512, from the
+Windows XP Mode disk image) breaks ties the same way: called directly on the
+2,132 functions LINK sorts for folding and on 300 random arrays full of
+equal keys, its `qsort` gives Wine's order every time. LINK itself doesn't
+run on that DLL under Wine, which fails in the DLL's startup code. So
+retail's linker probably ran on a later `msvcrt.dll` such as XP's, as
+T2DEF's server and Survive in Catacombs 2's linkers did
 ([reproducing.md](reproducing.md#import-table-order)), which fits a machine
-of 2008. The same sort decides the client's kept copies: on Wine's builtin
-the client differs in 232,469 bytes, because its stand-ins were fitted with
-the CD's runtime. The next step is to fit the client's kept copies again
-under that sort.
+of 2008.
+
+**The client's kept copies under that sort.** The same sort decides which
+copy of identical functions LINK keeps. A model of LINK's folding, which on
+a link with Wine's builtin gives LINK's order at all 2,132 places and LINK's
+copy in all 61 folded groups, scored both sorts against the 59 folded
+functions whose kept copy the image identifies:
+
+| Client | CD's runtime | Wine's builtin and XP SP3's |
+|---|---|---|
+| With the current stand-ins | 47 | 40 |
+| Without `HLZE_UtilStandIn` | 43 | 42 |
+| ... and the best dead function anywhere | 49: 368, 384 or 752 bytes, in two places | 51: 48 bytes with 6 to 9 relocations or 96 with 6, after the last function LINK sorts |
+| ... and a second one | no better | 52, at thousands of equally good places |
+
+The dead functions searched have 16-byte sizes from 16 to 1,024 and at most
+one relocation per 5 bytes. Neither sort reaches 59; the later one is two
+functions closer, and what retail's dead code was is still not found. The
+build stays on the CD's runtime, on which its stand-ins were fitted: on
+Wine's builtin the client differs in 232,469 bytes.
 
 The work on the open beta stopped on 2026-12-01; the releases that followed
 come next.

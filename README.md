@@ -87,8 +87,9 @@ What the five remaining DLLs still lack:
   retail's code, but LINK folds identical functions and keeps other copies
   of VGUI's `Dar<T>` templates than retail's link did, which moves the code
   around them. The order inside the import lists suggests that retail's
-  LINK ran on a later C runtime than the VC6 CD's, whose sort also picks
-  the kept copies; that is where the work would go on
+  LINK ran on a later C runtime than the VC6 CD's, such as Windows XP's,
+  whose sort also picks the kept copies; fitted again for that sort, the
+  client comes closer but still keeps other copies
   ([details](docs/zombie-edition.md#what-is-left)).
 
 One identical DLL comes with a caveat. Gunman Chronicles' `client.dll`
