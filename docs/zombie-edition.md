@@ -17,10 +17,10 @@ and are not covered here.
 
 The branch [`hlze_beta`](../../../tree/hlze_beta) holds the reconstructed
 source of both. It is Valve's Half-Life SDK history up to the tag `v2.1`
-(`e84d041`, 2000-11-07), plus 15 commits without merges: seven that take in
-Valve code of later SDK releases which the mod has, then eight of the mod's
+(`e84d041`, 2000-11-07), plus 16 commits without merges: seven that take in
+Valve code of later SDK releases which the mod has, then nine of the mod's
 own. Each commit message says what the change matched and why. This page
-describes commit `5f5c7f1`, the head of the branch.
+describes commit `8539a74`, the head of the branch.
 
 ## Status
 
@@ -41,7 +41,7 @@ addresses move.
 | Result | 514,486 bytes differ | 121,641 bytes differ |
 | First identical at | not yet | not yet |
 
-Verified on 2026-12-01 with a release build of `5f5c7f1`, by SHA-256 and
+Verified on 2026-12-01 with a release build of `8539a74`, by SHA-256 and
 `cmp`.
 
 Equal to retail in both files: the size, every time stamp, the Rich header,
@@ -223,6 +223,23 @@ about a quarter of an hour on our machine: it compiles 105 files and links
 1,038 times. `HLZE_PDB_LINKS=2` cuts the links to two for a quick check;
 the debug record's age then differs from retail's.
 
+### Building without the stand-ins
+
+The [placeholders](#placeholders) and the [source that steers the
+compiler](#source-that-steers-the-compiler) sit under `#ifndef HLZE_NO_SIC`.
+A normal build includes them. To compile the plain code instead, define the
+macro in both projects: add `/D "HLZE_NO_SIC"` to the configuration's
+`# ADD CPP /nologo` line in `dlls/hl.dsp` and `cl_dll/cl_dll.dsp`, or pass
+`--cpp-add=/DHLZE_NO_SIC` to `tools/build_dsp.py`.
+
+Such a build is for playing and changing the code, not for matching: both
+DLLs move further from retail, and the server's `.text` grows by 192 bytes
+and the client's by 16. The [`// sic` line that keeps retail's
+behaviour](#-sic-lines-that-keep-retails-behaviour) stays, and so do the
+other things that steer the build: file and definition order, the seven
+`/Fp` options, spellings chosen for matching that are ordinary code, and
+the left-out `Game_GetOrientation`.
+
 ### What the script does for the server
 
 Retail's debug record names its PDB (program database, the file LINK
@@ -376,11 +393,11 @@ calls, so LINK drops it from the client. Every name and body here is ours.
 
 | Where | What | Why | Evidence |
 |---|---|---|---|
-| [`dlls/cbase.h:711-746`](../../../blob/hlze_beta/dlls/cbase.h#L711-L746) | `HLZE_CBaseStandIn`, a one-line inline function of 110 empty blocks `{ }` before `CBaseButton`, and 30 prototypes, `HLZE_CBaseStandIn_Sym00` to `Sym29` (`8ebfadc`) | It stands in for header text retail had there. With it `client.obj`, `effects.obj` and `buttons.obj` get their header inlines in retail's order. The prototypes keep the number of symbols the files declare the same modulo 64, which VC6's register choice in `nodes.obj` depends on ([vc6-notes.md](vc6-notes.md)). | 100 to 120 blocks give retail's order. The client compiles `cbase.h` too and is the same file with and without it. |
-| [`dlls/plats.cpp:1162-1207`](../../../blob/hlze_beta/dlls/plats.cpp#L1162-L1207) | `HLZE_PlatsStandIn`, an inline function of 40 statements before `CFuncTrackTrain::Next` (`8ebfadc`) | Retail emits `CFuncTrackTrain::ObjectCaps` after `UpdateSound`; without the stand-in it comes earlier. | 35 to 300 statements give retail's order. |
-| [`cl_dll/ammo.cpp:41-86`](../../../blob/hlze_beta/cl_dll/ammo.cpp#L41-L86) | `HLZE_AmmoStandIn`, 37 empty statements after `g_weaponselect` (`848fd5e`) | `ammo.cpp` creates its `.pch`, so VC6 emits the VGUI headers' implicit members (`Image`, `BitmapTGA`, `DesktopIcon`, `Cursor`, `App`) and `Dar<char>`'s lazily. Retail's `ammo.obj` interleaves them one step earlier than our text does. | 35 to 38 statements give retail's order, 34 and 39 don't. Measured with LINK on the CD's runtime. |
-| [`cl_dll/vgui_TeamFortressViewport.cpp:69-129`](../../../blob/hlze_beta/cl_dll/vgui_TeamFortressViewport.cpp#L69-L129) | `HLZE_ViewportStandIn`, 50 empty statements after the globals (`848fd5e`) | The file creates its `.pch`. Retail has `FeignButton::IsNotValid` before `TeamFortressViewport::paintBackground` and `CMenuPanel::SetNextMenu` before `MsgFunc_MOTD`, so its text had more IL before those functions than ours. | Without the comment above it, 25 to 70 statements give retail's order (20 and 80 don't); with the comment, 50 do. |
-| [`cl_dll/util.cpp:134-178`](../../../blob/hlze_beta/cl_dll/util.cpp#L134-L178) | `HLZE_UtilStandIn`, a function of 304 bytes with 35 absolute fixups that nothing calls, at the end of `util.cpp` (`8ebfadc`) | Retail's client had dead code that LINK dropped. Two numbers show it: `.reloc`'s virtual size, which LINK sets before it drops dead functions, says that retail's dead code had 35 more absolute fixups than ours; and the copies LINK kept of identical functions say that a dead function of about 304 bytes with 15 to 60 relocations sat at the end of `util.obj`. | With it `.reloc`'s virtual size is retail's (0x8e0a), and LINK keeps the copy of retail's object in 51 of the 52 folded groups the image shows. Fitted by search with LINK on the CD's runtime, not recovered: what retail's dead code was is not known. |
+| [`dlls/cbase.h:712-747`](../../../blob/hlze_beta/dlls/cbase.h#L712-L747) | `HLZE_CBaseStandIn`, a one-line inline function of 110 empty blocks `{ }` before `CBaseButton`, and 30 prototypes, `HLZE_CBaseStandIn_Sym00` to `Sym29` (`8ebfadc`) | It stands in for header text retail had there. With it `client.obj`, `effects.obj` and `buttons.obj` get their header inlines in retail's order. The prototypes keep the number of symbols the files declare the same modulo 64, which VC6's register choice in `nodes.obj` depends on ([vc6-notes.md](vc6-notes.md)). | 100 to 120 blocks give retail's order. The client compiles `cbase.h` too and is the same file with and without it. |
+| [`dlls/plats.cpp:1163-1208`](../../../blob/hlze_beta/dlls/plats.cpp#L1163-L1208) | `HLZE_PlatsStandIn`, an inline function of 40 statements before `CFuncTrackTrain::Next` (`8ebfadc`) | Retail emits `CFuncTrackTrain::ObjectCaps` after `UpdateSound`; without the stand-in it comes earlier. | 35 to 300 statements give retail's order. |
+| [`cl_dll/ammo.cpp:42-87`](../../../blob/hlze_beta/cl_dll/ammo.cpp#L42-L87) | `HLZE_AmmoStandIn`, 37 empty statements after `g_weaponselect` (`848fd5e`) | `ammo.cpp` creates its `.pch`, so VC6 emits the VGUI headers' implicit members (`Image`, `BitmapTGA`, `DesktopIcon`, `Cursor`, `App`) and `Dar<char>`'s lazily. Retail's `ammo.obj` interleaves them one step earlier than our text does. | 35 to 38 statements give retail's order, 34 and 39 don't. Measured with LINK on the CD's runtime. |
+| [`cl_dll/vgui_TeamFortressViewport.cpp:70-130`](../../../blob/hlze_beta/cl_dll/vgui_TeamFortressViewport.cpp#L70-L130) | `HLZE_ViewportStandIn`, 50 empty statements after the globals (`848fd5e`) | The file creates its `.pch`. Retail has `FeignButton::IsNotValid` before `TeamFortressViewport::paintBackground` and `CMenuPanel::SetNextMenu` before `MsgFunc_MOTD`, so its text had more IL before those functions than ours. | Without the comment above it, 25 to 70 statements give retail's order (20 and 80 don't); with the comment, 50 do. |
+| [`cl_dll/util.cpp:135-179`](../../../blob/hlze_beta/cl_dll/util.cpp#L135-L179) | `HLZE_UtilStandIn`, a function of 304 bytes with 35 absolute fixups that nothing calls, at the end of `util.cpp` (`8ebfadc`) | Retail's client had dead code that LINK dropped. Two numbers show it: `.reloc`'s virtual size, which LINK sets before it drops dead functions, says that retail's dead code had 35 more absolute fixups than ours; and the copies LINK kept of identical functions say that a dead function of about 304 bytes with 15 to 60 relocations sat at the end of `util.obj`. | With it `.reloc`'s virtual size is retail's (0x8e0a), and LINK keeps the copy of retail's object in 51 of the 52 folded groups the image shows. Fitted by search with LINK on the CD's runtime, not recovered: what retail's dead code was is not known. |
 | [`cl_dll/hl/hl_weapons.cpp:1185-1190`](../../../blob/hlze_beta/cl_dll/hl/hl_weapons.cpp#L1185-L1190) | SDK 2.1's `Game_GetOrientation`, which nothing calls, left out (`848fd5e`) | Retail has `CBaseEntity::BodyTarget` and `Illumination` after `HUD_PostRunCmd`, so its text had less IL before `HUD_PostRunCmd` than SDK 2.1's. | Without `Game_GetOrientation` the order is retail's; without `Game_GetSequence` instead, it is not. |
 
 Zombie Edition needs no placeholder objects: Valve's file lists and the
@@ -394,12 +411,12 @@ retail's instructions, and none changes behaviour.
 
 | Where | What | Effect |
 |---|---|---|
-| [`dlls/combat.cpp:1591`](../../../blob/hlze_beta/dlls/combat.cpp#L1591) | Two more locals stored to in `CBaseEntity::FireBulletsPlayer` (`848fd5e`) | The count of stored locals, modulo 8, decides which of the two spread random numbers VC6 calls first. |
-| [`dlls/barney.cpp:604`](../../../blob/hlze_beta/dlls/barney.cpp#L604), [`dlls/hgrunt.cpp:989`](../../../blob/hlze_beta/dlls/hgrunt.cpp#L989), [`dlls/scientist.cpp:310`](../../../blob/hlze_beta/dlls/scientist.cpp#L310) | `( pev ? pev : pev )->origin` in the three `PickupWeapon` functions (`848fd5e`) | Through `?:` VC6 doesn't keep the address of `pev->origin` in a register and reads the components at `pev + 8`, as retail does. An assignment or a direct subtraction is further from retail. |
-| [`dlls/scientist.cpp:435-469`](../../../blob/hlze_beta/dlls/scientist.cpp#L435-L469) | `CScientist::Shotgun`: `EjectBrass` through an inline wrapper, `vecDir.x = vecDir.x * 1`, and two subscripts whose values go unused (`848fd5e`) | One inline level down, the subtraction gets a share of the inliner's budget too small to inline it, so VC6 calls it out of line as retail does. The multiply gives retail's x87 form in the inlined `Normalize()`; the two subscripts give retail's calls of `vecShellVelocity`'s constructors. |
-| [`dlls/func_break.cpp:535-538`](../../../blob/hlze_beta/dlls/func_break.cpp#L535-L538), [`dlls/hlze_babycrab.cpp:119-121`](../../../blob/hlze_beta/dlls/hlze_babycrab.cpp#L119-L121) | Ten and three unused initialised locals in `CBreakable::TakeDamage` and `CBabyCrabGun::PrimaryAttack` (`848fd5e`) | Their IL raises the inliner's budget to what retail's text gave, behind retail's choices of which `Vector` constructors to inline. |
-| [`dlls/hlze_claws.cpp:690-691`](../../../blob/hlze_beta/dlls/hlze_claws.cpp#L690-L691), [`cl_dll/hlze_vgui_zepanel.cpp:649-651`](../../../blob/hlze_beta/cl_dll/hlze_vgui_zepanel.cpp#L649-L651) | Two and three subscripts whose values go unused, in `CClaws::Fire` and `__MsgFunc_T1Chckd` (`848fd5e`) | Free inline sites: retail's inliner shares need them. In the panel's message function, only the first button group of each menu is then inlined, as in retail. |
-| [`dlls/headcrab.cpp:454-552`](../../../blob/hlze_beta/dlls/headcrab.cpp#L454-L552) | `CHeadCrab::LeapTouch`: `vecRight` written scalar first, both vectors declared before they are assigned, and `gpGlobals` and the end point's `pOther->pev` read through `?:` (`8ebfadc`) | Retail's instruction count (408) and 98.5% of its shape, from 94.9%. The function still differs ([What is left](#what-is-left)). |
+| [`dlls/combat.cpp:1592`](../../../blob/hlze_beta/dlls/combat.cpp#L1592) | Two more locals stored to in `CBaseEntity::FireBulletsPlayer` (`848fd5e`) | The count of stored locals, modulo 8, decides which of the two spread random numbers VC6 calls first. |
+| [`dlls/barney.cpp:605`](../../../blob/hlze_beta/dlls/barney.cpp#L605), [`dlls/hgrunt.cpp:990`](../../../blob/hlze_beta/dlls/hgrunt.cpp#L990), [`dlls/scientist.cpp:311`](../../../blob/hlze_beta/dlls/scientist.cpp#L311) | `( pev ? pev : pev )->origin` in the three `PickupWeapon` functions (`848fd5e`) | Through `?:` VC6 doesn't keep the address of `pev->origin` in a register and reads the components at `pev + 8`, as retail does. An assignment or a direct subtraction is further from retail. |
+| [`dlls/scientist.cpp:440-483`](../../../blob/hlze_beta/dlls/scientist.cpp#L440-L483) | `CScientist::Shotgun`: `EjectBrass` through an inline wrapper, `vecDir.x = vecDir.x * 1`, and two subscripts whose values go unused (`848fd5e`) | One inline level down, the subtraction gets a share of the inliner's budget too small to inline it, so VC6 calls it out of line as retail does. The multiply gives retail's x87 form in the inlined `Normalize()`; the two subscripts give retail's calls of `vecShellVelocity`'s constructors. |
+| [`dlls/func_break.cpp:535-539`](../../../blob/hlze_beta/dlls/func_break.cpp#L535-L539), [`dlls/hlze_babycrab.cpp:119-122`](../../../blob/hlze_beta/dlls/hlze_babycrab.cpp#L119-L122) | Ten and three unused initialised locals in `CBreakable::TakeDamage` and `CBabyCrabGun::PrimaryAttack` (`848fd5e`) | Their IL raises the inliner's budget to what retail's text gave, behind retail's choices of which `Vector` constructors to inline. |
+| [`dlls/hlze_claws.cpp:690-692`](../../../blob/hlze_beta/dlls/hlze_claws.cpp#L690-L692), [`cl_dll/hlze_vgui_zepanel.cpp:649-652`](../../../blob/hlze_beta/cl_dll/hlze_vgui_zepanel.cpp#L649-L652) | Two and three subscripts whose values go unused, in `CClaws::Fire` and `__MsgFunc_T1Chckd` (`848fd5e`) | Free inline sites: retail's inliner shares need them. In the panel's message function, only the first button group of each menu is then inlined, as in retail. |
+| [`dlls/headcrab.cpp:454-557`](../../../blob/hlze_beta/dlls/headcrab.cpp#L454-L557) | `CHeadCrab::LeapTouch`: `vecRight` written scalar first, both vectors declared before they are assigned, and `gpGlobals` and the end point's `pOther->pev` read through `?:` (`8ebfadc`) | Retail's instruction count (408) and 98.5% of its shape, from 94.9%. The function still differs ([What is left](#what-is-left)). |
 
 VC6's inliner works with a budget: twice the caller's size, at least 1000,
 shared among the call sites in evaluation order.
@@ -474,12 +491,13 @@ One line keeps a retail oddity that steers nothing:
 |---|---|
 | [`cl_dll/hud_redraw.cpp:233`](../../../blob/hlze_beta/cl_dll/hud_redraw.cpp#L233) | In software rendering the hallucination effect is replaced by the text "Swtich to OpenGL mode" |
 
-That makes 16 lines that carry `sic` (`git grep -n -w sic hlze_beta`): this
+That makes 20 lines that carry `sic` (`git grep -n -w sic hlze_beta`): this
 one, the comments of five placeholders and of the left-out
-`Game_GetOrientation`, and nine on the steered lines in
-`FireBulletsPlayer`, the three `PickupWeapon` functions, `Shotgun` and
-`LeapTouch`. The other steered functions explain their lines in a comment
-without the word.
+`Game_GetOrientation`, and 13 on the steered lines in `FireBulletsPlayer`,
+the three `PickupWeapon` functions, `Shotgun`, `LeapTouch`,
+`CBreakable::TakeDamage`, `CBabyCrabGun::PrimaryAttack`, `CClaws::Fire` and
+`__MsgFunc_T1Chckd`. The code of the five placeholders and of the 13 steered
+lines is what [`HLZE_NO_SIC`](#building-without-the-stand-ins) leaves out.
 
 ### Preprocessor directives
 
@@ -502,6 +520,9 @@ branch needs a source of its own.
   empty `#if 0` switch in `CZombie::SetYawSpeed`, and the
   `#if defined( CLIENT_WEAPONS )` block in `CBasePlayer::Restore`, which the
   server compiles to nothing either way.
+- `HLZE_NO_SIC` is ours, not retail's: its `#ifndef` blocks in 14 files
+  hold the stand-ins, and no project defines it
+  ([Building without the stand-ins](#building-without-the-stand-ins)).
 - No `#pragma` was added.
 
 ### Build stand-ins
@@ -551,13 +572,14 @@ Then the bytes that differ went down like this:
 | `8ebfadc` | 529,833 | 121,800 | All 237 server objects in retail's order (the seven files' own `.pch`, the `cbase.h` and `plats.cpp` stand-ins); the client's `.reloc` size retail's, and retail's kept copy in 51 of 52 folded groups. |
 | `2f54248` | 529,799 | 121,641 | `9a3d91f`'s names moved `.bss` globals; `78f4c21` and `2f54248` change no code or data. |
 | `5f5c7f1` | 514,486 | 121,641 | `CHeadCrab::Use` and `CRotDoor::RotDoorTouch` without `EXPORT`: the export table is retail's (528 names, not 530), and so are `.rdata`'s size and the export names' places. |
+| `8539a74` | 514,486 | 121,641 | The stand-ins under `#ifndef HLZE_NO_SIC`. With the macro undefined, as the projects leave it, both DLLs are `5f5c7f1`'s byte for byte. |
 
 ## What is left
 
 **Three server functions.** Each has retail's instructions in another
 arrangement:
 
-- `CHeadCrab::LeapTouch` ([`headcrab.cpp:454-552`](../../../blob/hlze_beta/dlls/headcrab.cpp#L454-L552)):
+- `CHeadCrab::LeapTouch` ([`headcrab.cpp:454-557`](../../../blob/hlze_beta/dlls/headcrab.cpp#L454-L557)):
   with the steering lines listed above it has retail's 408 instructions, but
   retail's stack frame is 0x18 bytes bigger. Ours shares stack slots
   between temporary vectors that retail keeps apart, and retail loads

@@ -30,7 +30,7 @@ from a fresh clone of the repository, following
 [their rebuild page](docs/rebuild/survive-in-catacombs.md) as written.
 Gunman Chronicles on 2026-11-26, when its client became identical: both
 DLLs from a fresh clone of its branch. Zombie Edition's open beta on
-2026-12-01: both DLLs from its branch at 5f5c7f1, neither identical yet.
+2026-12-01: both DLLs from its branch at 8539a74, neither identical yet.
 
 | Mod | Branch | Server DLL | Client DLL | Details |
 |---|---|---|---|---|
