@@ -97,7 +97,7 @@ public:
 
 	// Zombie Edition: a headcrab can be picked up as snark ammo, and
 	// zombifies what its leap hits
-	void EXPORT Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
+	void Use( CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value );
 	int IsScientist( void ) { return 1; }
 	int IsBarney( void ) { return 1; }
 	int IsHGrunt( void ) { return 1; }

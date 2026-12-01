@@ -810,7 +810,7 @@ public:
 	void Spawn( void );
 	virtual void SetToggleState( int state );
 	// TODO: unconfirmed name
-	void EXPORT RotDoorTouch( CBaseEntity *pOther );
+	void RotDoorTouch( CBaseEntity *pOther );
 };
 
 LINK_ENTITY_TO_CLASS( func_door_rotating, CRotDoor );
