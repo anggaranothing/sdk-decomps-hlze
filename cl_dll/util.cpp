@@ -133,13 +133,11 @@ HSPRITE LoadSprite(const char *pszName)
 
 #ifndef HLZE_NO_SIC
 // sic: a stand-in that nothing calls (name and body ours). Retail's client
-// had dead code here that the image does not show, but two of its numbers do:
-// the .reloc section's virtual size, which LINK sets before dropping dead
-// functions, says retail's dead code had 35 more absolute fixups than ours;
-// and the copies LINK kept of identical functions say that a dead function
-// of 304 bytes with 15 to 60 relocations sat at the end of util.obj (one
-// such function gives retail's copy in 51 of the 52 folded groups). This
-// one is 304 bytes with 35 absolute fixups and no data of its own.
+// had dead code here that the image does not show, but the .reloc section's
+// virtual size does: LINK sets it before dropping dead functions, and this
+// function's absolute fixups give retail's size. Which dead function retail
+// had also decides the copies LINK keeps of identical functions, which this
+// one does not all reproduce.
 void HLZE_UtilStandIn( int *p )
 {
 	int *q = (int *)&gHUD;
@@ -174,7 +172,5 @@ void HLZE_UtilStandIn( int *p )
 	p[24] = q[24];
 	p[25] = q[25];
 	p[26] = q[26];
-	p[27] = q[27];
-	p[28] = q[28];
 }
 #endif

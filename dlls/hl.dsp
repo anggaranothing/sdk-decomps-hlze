@@ -215,6 +215,19 @@ SOURCE=.\hlze_barnaclegun.cpp
 # Begin Source File
 
 SOURCE=.\barney.cpp
+
+!IF  "$(CFG)" == "hl - Win32 Release"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Debug"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Germany"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Profile"
+
+# ADD CPP /Fp".\Profilehl\barney.pch"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -290,6 +303,19 @@ SOURCE=.\client.cpp
 # Begin Source File
 
 SOURCE=.\combat.cpp
+
+!IF  "$(CFG)" == "hl - Win32 Release"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Debug"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Germany"
+
+!ELSEIF  "$(CFG)" == "hl - Win32 Profile"
+
+# ADD CPP /Fp".\Profilehl\combat.pch"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 

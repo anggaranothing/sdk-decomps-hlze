@@ -103,6 +103,48 @@ typedef void (CBaseEntity::*USEPTR)( CBaseEntity *pActivator, CBaseEntity *pCall
 #define CLASS_ALIEN_BIOWEAPON	13 // hornets and snarks.launched by the alien menace
 #define	CLASS_BARNACLE			14 // special because no one pays attention to it, and it eats a wide cross-section of creatures.
 
+#ifndef HLZE_NO_SIC
+// sic: HLZE_EntityStandIn and its prototypes stand in for text retail's
+// headers had before CBaseEntity (names and bodies ours; nothing uses them).
+// The unused inline compiles to nothing; its IL moves the header inline
+// functions declared after it later in an object whose file creates its
+// .pch: with 20 or 21 blocks aflock.obj, built first, emits CBaseEntity's
+// where retail does. buttons.cpp, client.cpp and effects.cpp, whose .pch
+// states are stand-ins too, offset it with an inline of their own. The
+// prototypes keep the count of symbols the same modulo 64.
+inline void HLZE_EntityStandIn( void ){ { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } }
+void HLZE_EntityStandIn_Sym00( void );
+void HLZE_EntityStandIn_Sym01( void );
+void HLZE_EntityStandIn_Sym02( void );
+void HLZE_EntityStandIn_Sym03( void );
+void HLZE_EntityStandIn_Sym04( void );
+void HLZE_EntityStandIn_Sym05( void );
+void HLZE_EntityStandIn_Sym06( void );
+void HLZE_EntityStandIn_Sym07( void );
+void HLZE_EntityStandIn_Sym08( void );
+void HLZE_EntityStandIn_Sym09( void );
+void HLZE_EntityStandIn_Sym10( void );
+void HLZE_EntityStandIn_Sym11( void );
+void HLZE_EntityStandIn_Sym12( void );
+void HLZE_EntityStandIn_Sym13( void );
+void HLZE_EntityStandIn_Sym14( void );
+void HLZE_EntityStandIn_Sym15( void );
+void HLZE_EntityStandIn_Sym16( void );
+void HLZE_EntityStandIn_Sym17( void );
+void HLZE_EntityStandIn_Sym18( void );
+void HLZE_EntityStandIn_Sym19( void );
+void HLZE_EntityStandIn_Sym20( void );
+void HLZE_EntityStandIn_Sym21( void );
+void HLZE_EntityStandIn_Sym22( void );
+void HLZE_EntityStandIn_Sym23( void );
+void HLZE_EntityStandIn_Sym24( void );
+void HLZE_EntityStandIn_Sym25( void );
+void HLZE_EntityStandIn_Sym26( void );
+void HLZE_EntityStandIn_Sym27( void );
+void HLZE_EntityStandIn_Sym28( void );
+void HLZE_EntityStandIn_Sym29( void );
+#endif
+
 class CBaseEntity;
 class CBaseMonster;
 class CBasePlayerItem;
@@ -714,7 +756,7 @@ char *ButtonSound( int sound );				// get string of button sound number
 // The unused inline compiles to nothing; its IL moves where VC6 emits the
 // header inline functions declared after it, and the prototypes keep the
 // count of symbols the same modulo 64, which register choice depends on.
-inline void HLZE_CBaseStandIn( void ){ { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } }
+inline void HLZE_CBaseStandIn( void ){ { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } { } }
 void HLZE_CBaseStandIn_Sym00( void );
 void HLZE_CBaseStandIn_Sym01( void );
 void HLZE_CBaseStandIn_Sym02( void );

@@ -382,9 +382,9 @@ int __MsgFunc_T1Chckd( const char *pszName, int iSize, void *pbuf )
 
 	g_pZEPanel->setVisible( true );
 #ifndef HLZE_NO_SIC
-	// sic: three free inline sites (no code): retail's inliner shares inline only the first
+	// sic: two free inline sites (no code): retail's inliner shares inline only the first
 	// button group of each menu
-	Vector vUnused; vUnused[0]; vUnused[1];
+	Vector vUnused; vUnused[0];
 #endif
 	return g_iZEClass;
 }

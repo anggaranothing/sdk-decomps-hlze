@@ -30,6 +30,27 @@
 #define SF_SPRITE_ONCE			0x0002
 #define SF_SPRITE_TEMPORARY		0x8000
 
+#ifndef HLZE_NO_SIC
+// sic: a stand-in for text retail had here (name and body ours). An unused
+// inline compiles to nothing; its IL moves where VC6 emits the inline
+// functions declared after it: with 8 to 13 statements effects.obj has
+// CBeam::ObjectCaps after CGlow::Think and CBeam::Center after
+// CSprite::SpriteInit, as retail does.
+inline void HLZE_EffectsStandIn( void )
+{
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+	;
+}
+#endif
+
 class CSprite : public CPointEntity
 {
 public:

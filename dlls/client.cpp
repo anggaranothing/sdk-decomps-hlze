@@ -38,6 +38,43 @@
 #include "usercmd.h"
 #include "netadr.h"
 
+#ifndef HLZE_NO_SIC
+// sic: a stand-in (name and body ours; nothing uses it). Its IL moves this
+// file's functions later against the header inline functions, which offsets
+// HLZE_EntityStandIn in cbase.h for this object (5 to 9 blocks work).
+inline void HLZE_ClientStandIn( void ){ { } { } { } { } { } { } { } }
+void HLZE_ClientStandIn_Sym00( void );
+void HLZE_ClientStandIn_Sym01( void );
+void HLZE_ClientStandIn_Sym02( void );
+void HLZE_ClientStandIn_Sym03( void );
+void HLZE_ClientStandIn_Sym04( void );
+void HLZE_ClientStandIn_Sym05( void );
+void HLZE_ClientStandIn_Sym06( void );
+void HLZE_ClientStandIn_Sym07( void );
+void HLZE_ClientStandIn_Sym08( void );
+void HLZE_ClientStandIn_Sym09( void );
+void HLZE_ClientStandIn_Sym10( void );
+void HLZE_ClientStandIn_Sym11( void );
+void HLZE_ClientStandIn_Sym12( void );
+void HLZE_ClientStandIn_Sym13( void );
+void HLZE_ClientStandIn_Sym14( void );
+void HLZE_ClientStandIn_Sym15( void );
+void HLZE_ClientStandIn_Sym16( void );
+void HLZE_ClientStandIn_Sym17( void );
+void HLZE_ClientStandIn_Sym18( void );
+void HLZE_ClientStandIn_Sym19( void );
+void HLZE_ClientStandIn_Sym20( void );
+void HLZE_ClientStandIn_Sym21( void );
+void HLZE_ClientStandIn_Sym22( void );
+void HLZE_ClientStandIn_Sym23( void );
+void HLZE_ClientStandIn_Sym24( void );
+void HLZE_ClientStandIn_Sym25( void );
+void HLZE_ClientStandIn_Sym26( void );
+void HLZE_ClientStandIn_Sym27( void );
+void HLZE_ClientStandIn_Sym28( void );
+void HLZE_ClientStandIn_Sym29( void );
+#endif
+
 extern DLL_GLOBAL ULONG		g_ulModelIndexPlayer;
 extern DLL_GLOBAL BOOL		g_fGameOver;
 extern DLL_GLOBAL int		g_iSkillLevel;

@@ -1044,6 +1044,11 @@ Vector CBasePlayer :: GetGunPosition( )
 
 // Zombie Edition: a head hit makes the next TakeDamage ignore armor
 int g_iHeadShot = FALSE;
+#ifndef HLZE_NO_SIC
+// sic: nothing uses it (name ours); retail's player.obj has 4 more bytes of
+// zero-initialised data after g_iHeadShot, which every later .bss item follows
+int g_iUnusedPlayerBss = 0;
+#endif
 
 //=========================================================
 // TraceAttack

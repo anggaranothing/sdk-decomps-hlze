@@ -85,6 +85,23 @@ enum sbar_data
 
 #define CHAT_INTERVAL 1.0f
 
+#ifndef HLZE_NO_SIC
+// sic: a stand-in for text retail had here (name and body ours). An unused
+// inline compiles to nothing; its IL moves where VC6 emits the inline
+// functions declared after it: with 3 to 10 statements client.obj has
+// CBasePlayer's BodyTarget, IsAlive, IsPlayer and ObjectCaps where retail
+// does.
+inline void HLZE_PlayerStandIn( void )
+{
+	;
+	;
+	;
+	;
+	;
+	;
+}
+#endif
+
 class CBasePlayer : public CBaseMonster
 {
 public:

@@ -23,6 +23,43 @@
 #include "func_break.h"
 #include "shake.h"
 
+#ifndef HLZE_NO_SIC
+// sic: a stand-in (name and body ours; nothing uses it). Its IL moves this
+// file's functions later against the header inline functions, which offsets
+// HLZE_EntityStandIn in cbase.h for this object (2 or 3 blocks work).
+inline void HLZE_EffectsFileStandIn( void ){ { } { } { } }
+void HLZE_EffectsFileStandIn_Sym00( void );
+void HLZE_EffectsFileStandIn_Sym01( void );
+void HLZE_EffectsFileStandIn_Sym02( void );
+void HLZE_EffectsFileStandIn_Sym03( void );
+void HLZE_EffectsFileStandIn_Sym04( void );
+void HLZE_EffectsFileStandIn_Sym05( void );
+void HLZE_EffectsFileStandIn_Sym06( void );
+void HLZE_EffectsFileStandIn_Sym07( void );
+void HLZE_EffectsFileStandIn_Sym08( void );
+void HLZE_EffectsFileStandIn_Sym09( void );
+void HLZE_EffectsFileStandIn_Sym10( void );
+void HLZE_EffectsFileStandIn_Sym11( void );
+void HLZE_EffectsFileStandIn_Sym12( void );
+void HLZE_EffectsFileStandIn_Sym13( void );
+void HLZE_EffectsFileStandIn_Sym14( void );
+void HLZE_EffectsFileStandIn_Sym15( void );
+void HLZE_EffectsFileStandIn_Sym16( void );
+void HLZE_EffectsFileStandIn_Sym17( void );
+void HLZE_EffectsFileStandIn_Sym18( void );
+void HLZE_EffectsFileStandIn_Sym19( void );
+void HLZE_EffectsFileStandIn_Sym20( void );
+void HLZE_EffectsFileStandIn_Sym21( void );
+void HLZE_EffectsFileStandIn_Sym22( void );
+void HLZE_EffectsFileStandIn_Sym23( void );
+void HLZE_EffectsFileStandIn_Sym24( void );
+void HLZE_EffectsFileStandIn_Sym25( void );
+void HLZE_EffectsFileStandIn_Sym26( void );
+void HLZE_EffectsFileStandIn_Sym27( void );
+void HLZE_EffectsFileStandIn_Sym28( void );
+void HLZE_EffectsFileStandIn_Sym29( void );
+#endif
+
 #define	SF_GIBSHOOTER_REPEATABLE	1 // allows a gibshooter to be refired
 
 #define SF_FUNNEL_REVERSE			1 // funnel effect repels particles instead of attracting them.
