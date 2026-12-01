@@ -687,8 +687,10 @@ int CClaws::Fire( int iUnused )
 		Vector vecSrc = m_pPlayer->GetGunPosition() + gpGlobals->v_forward * 16 + gpGlobals->v_right * 8 + gpGlobals->v_up * -8;
 		Vector vecDir = m_pPlayer->pev->v_angle;
 
-		// two free inline sites (no code): retail's inliner shares for the vecSrc sum need them
+#ifndef HLZE_NO_SIC
+		// sic: two free inline sites (no code): retail's inliner shares for the vecSrc sum need them
 		vecDir[0]; vecDir[1];
+#endif
 		m_pPlayer->FireBulletsPlayer( 1, vecSrc, vecDir, VECTOR_CONE_3DEGREES, 8192, BULLET_PLAYER_MP5, 2, 0, m_pPlayer->pev, m_pPlayer->random_seed );
 
 		Czomspit::Shoot( pev, vecSrc, vecDir, m_flSpitSpeed );

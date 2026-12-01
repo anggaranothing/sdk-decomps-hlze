@@ -116,9 +116,11 @@ void CBabyCrabGun::PrimaryAttack()
 		return;
 	}
 
-	// dead initialised locals (no code): retail's function was bigger by about this much IL,
+#ifndef HLZE_NO_SIC
+	// sic: dead initialised locals (no code): retail's function was bigger by about this much IL,
 	// which sets the inliner budget that gives retail's Vector constructor decisions
 	int iUnused1 = 1; int iUnused2 = 1; int iUnused3 = 1;
+#endif
 	if ( m_pPlayer->m_rgAmmo[ m_iPrimaryAmmoType ] )
 	{
 		UTIL_MakeVectors( m_pPlayer->pev->v_angle );

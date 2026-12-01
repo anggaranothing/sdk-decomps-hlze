@@ -131,6 +131,7 @@ HSPRITE LoadSprite(const char *pszName)
 	return SPR_Load(sz);
 }
 
+#ifndef HLZE_NO_SIC
 // sic: a stand-in that nothing calls (name and body ours). Retail's client
 // had dead code here that the image does not show, but two of its numbers do:
 // the .reloc section's virtual size, which LINK sets before dropping dead
@@ -176,3 +177,4 @@ void HLZE_UtilStandIn( int *p )
 	p[27] = q[27];
 	p[28] = q[28];
 }
+#endif

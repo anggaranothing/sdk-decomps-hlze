@@ -38,6 +38,7 @@ WeaponsResource gWR;
 
 int g_weaponselect = 0;
 
+#ifndef HLZE_NO_SIC
 // sic: a stand-in that nothing calls (name and body ours). ammo.cpp builds
 // the precompiled header itself, so VC6 emits the VGUI headers' implicit
 // members (Image, BitmapTGA, DesktopIcon, Cursor, App) and Dar<char>'s
@@ -84,6 +85,7 @@ inline void HLZE_AmmoStandIn( void )
 	;
 	;
 }
+#endif
 
 void WeaponsResource :: LoadAllWeaponSprites( void )
 {

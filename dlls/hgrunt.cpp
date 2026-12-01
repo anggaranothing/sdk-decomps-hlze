@@ -986,8 +986,12 @@ void CHGrunt :: PickupWeapon( void )
 	if ( m_hWeapon != NULL )
 	{
 		Vector vecTarget = m_hWeapon->pev->origin;
+#ifndef HLZE_NO_SIC
 		Vector vecSrc = ( pev ? pev : pev )->origin;	// sic: a stand-in; through ?: the address of pev->origin is not
 																// kept in a register, and VC6 reads the components at pev + 8 as retail does
+#else
+		Vector vecSrc = pev->origin;
+#endif
 
 		if ( (vecTarget - vecSrc).Length() <= 86 )
 		{

@@ -307,8 +307,12 @@ void CScientist :: PickupWeapon( void )
 	if ( m_hWeapon != NULL )
 	{
 		Vector vecTarget = m_hWeapon->pev->origin;
+#ifndef HLZE_NO_SIC
 		Vector vecSrc = ( pev ? pev : pev )->origin;	// sic: a stand-in; through ?: the address of pev->origin is not
 																// kept in a register, and VC6 reads the components at pev + 8 as retail does
+#else
+		Vector vecSrc = pev->origin;
+#endif
 
 		if ( (vecTarget - vecSrc).Length() <= 86 )
 		{
@@ -432,8 +436,10 @@ void CScientist :: FirePistol( void )
 	m_cAmmoLoaded--;// take away a bullet!
 }
 
+#ifndef HLZE_NO_SIC
 // sic: a stand-in. One inline level down the subtraction gets a small share, so VC6 calls it out of line inside EjectBrass's arguments, like retail; pOwner->pev (not pev) gives retail's registers
 inline void EjectShell( const Vector &vecOrigin, const Vector &vecOff, const Vector &vecVelocity, CBaseEntity *pOwner, const int &model, const int &soundtype ) { EjectBrass( vecOrigin - vecOff, vecVelocity, pOwner->pev->angles.y, model, soundtype ); }
+#endif
 void CScientist :: Shotgun ( void )
 {
 	if (m_hEnemy == NULL)
@@ -447,7 +453,9 @@ void CScientist :: Shotgun ( void )
 	Vector vecDir;
 	Vector vecAim;
 	vecDir = vecShootOrigin - vecHandOrigin;
+#ifndef HLZE_NO_SIC
 	vecDir.x = vecDir.x * 1;	// sic: names x, which gives retail's x87 form in the inlined Normalize()
+#endif
 	vecDir = vecDir.Normalize();
 	vecAim = vecShootOrigin + vecDir * 1024;
 
@@ -461,11 +469,17 @@ void CScientist :: Shotgun ( void )
 	ALERT( at_console, "Blending = %f\n", flBlend );
 
 	Vector	vecShellVelocity = gpGlobals->v_right * RANDOM_FLOAT(40,90) + gpGlobals->v_up * RANDOM_FLOAT(75,200) + gpGlobals->v_forward * RANDOM_FLOAT(-40, 40);
+#ifndef HLZE_NO_SIC
 	EjectShell( vecShootOrigin, vecAim * 24, vecShellVelocity, this, m_iShotgunShell, TE_BOUNCE_SHOTSHELL );
+#else
+	EjectBrass( vecShootOrigin - vecAim * 24, vecShellVelocity, pev->angles.y, m_iShotgunShell, TE_BOUNCE_SHOTSHELL );
+#endif
 	FireBullets(gSkillData.hgruntShotgunPellets, vecShootOrigin, vecAim, VECTOR_CONE_20DEGREES, 2048, BULLET_PLAYER_BUCKSHOT, 0 );
 
 	pev->effects |= EF_MUZZLEFLASH;
+#ifndef HLZE_NO_SIC
 	vecAim[0]; vecAim[1];	// sic: two free inline sites; retail's shares call vecShellVelocity's constructors
+#endif
 }
 
 void CScientist :: Shoot ( void )

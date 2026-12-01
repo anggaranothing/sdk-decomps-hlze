@@ -1159,6 +1159,7 @@ void CFuncTrackTrain :: UpdateSound( void )
 }
 
 
+#ifndef HLZE_NO_SIC
 // sic: a stand-in for text retail had here (name and body ours). An unused
 // inline compiles to nothing; its IL only moves where VC6 emits the header
 // inline functions this file needs (see the commit that added it).
@@ -1205,6 +1206,7 @@ inline void HLZE_PlatsStandIn( int *p )
 	p[38] = p[39] * 2 + p[40];
 	p[39] = p[40] * 2 + p[41];
 }
+#endif
 
 void CFuncTrackTrain :: Next( void )
 {

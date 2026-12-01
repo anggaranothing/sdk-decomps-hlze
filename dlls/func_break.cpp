@@ -532,10 +532,12 @@ void CBreakable::TraceAttack( entvars_t *pevAttacker, float flDamage, Vector vec
 int CBreakable :: TakeDamage( entvars_t* pevInflictor, entvars_t* pevAttacker, float flDamage, int bitsDamageType )
 {
 	Vector	vecTemp;
-	// dead initialised locals (no code): retail's function was ~40 IL units bigger, which
+#ifndef HLZE_NO_SIC
+	// sic: dead initialised locals (no code): retail's function was ~40 IL units bigger, which
 	// sets the inliner budget behind retail's vecTemp and Normalize decisions
 	int iUnused1 = 1; int iUnused2 = 1; int iUnused3 = 1; int iUnused4 = 1; int iUnused5 = 1;
 	int iUnused6 = 1; int iUnused7 = 1; int iUnused8 = 1; int iUnused9 = 1; int iUnused10 = 1;
+#endif
 
 	// if Attacker == Inflictor, the attack was a melee or other instant-hit attack.
 	// (that is, no actual entity projectile was involved in the attack so use the shooter's origin). 

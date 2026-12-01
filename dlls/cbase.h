@@ -708,6 +708,7 @@ char *ButtonSound( int sound );				// get string of button sound number
 //
 // Generic Button
 //
+#ifndef HLZE_NO_SIC
 // sic: HLZE_CBaseStandIn and its prototypes stand in for text retail's
 // cbase.h had before CBaseButton (names and bodies ours; nothing uses them).
 // The unused inline compiles to nothing; its IL moves where VC6 emits the
@@ -744,6 +745,7 @@ void HLZE_CBaseStandIn_Sym26( void );
 void HLZE_CBaseStandIn_Sym27( void );
 void HLZE_CBaseStandIn_Sym28( void );
 void HLZE_CBaseStandIn_Sym29( void );
+#endif
 class CBaseButton : public CBaseToggle
 {
 public:

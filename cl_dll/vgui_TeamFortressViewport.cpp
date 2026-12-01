@@ -66,6 +66,7 @@ extern CMenuPanel *CMessageWindowPanel_Create( const char *szMOTD, const char *s
 
 using namespace vgui;
 
+#ifndef HLZE_NO_SIC
 // sic: a stand-in that nothing calls (name and body ours). Retail's
 // vgui_TeamFortressViewport.obj has FeignButton::IsNotValid before
 // TeamFortressViewport::paintBackground and CMenuPanel::SetNextMenu before
@@ -127,6 +128,7 @@ inline void HLZE_ViewportStandIn( void )
 	;
 	;
 }
+#endif
 
 // Team Colors
 int iTeamColors[5][3] =
