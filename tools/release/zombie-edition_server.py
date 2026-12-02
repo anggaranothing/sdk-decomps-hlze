@@ -1,27 +1,31 @@
 #!/usr/bin/env python3
-"""zombie-edition_server.py PROJECT.dsp OUTDIR ROOT: build Zombie Edition's
-server (hl.dll) as the retail file's build was made, for zombie-edition.sh.
+"""zombie-edition_server.py VERSION PROJECT.dsp OUTDIR ROOT: build Zombie
+Edition's server (hl.dll) as the retail file's build was made, for
+zombie-edition.sh.
 
-PROJECT.dsp is dlls\\hl.dsp in the source tree that zombie-edition.sh lays out
-at retail's PDB path, E:\\SIERRA\\SDKNew; ROOT is the folder mapped to drive
-E: in the Wine prefix copy (VC_WINEPREFIX); OUTDIR is dlls\\Profilehl, deleted
-first. The steps:
+VERSION is beta (the open beta) or 1.0. PROJECT.dsp is dlls\\hl.dsp in the
+source tree that zombie-edition.sh lays out at retail's PDB path,
+E:\\SIERRA\\SDKNew; ROOT is the folder mapped to drive E: in the Wine prefix
+copy (VC_WINEPREFIX); OUTDIR is dlls\\Profilehl, deleted first. The steps:
 
 - a full build of hl.dsp's Profile configuration (retail's CodeView record
   names E:\\SIERRA\\SDKNew\\dlls\\Profilehl\\hl.pdb), linked with the clock
   frozen at 2008-03-29 12:09:03 UTC: that link creates hl.pdb, and its time
-  is the PDB's signature in retail's record (0x47ee315f);
-- the PDB's history. Retail's record has age 1038 (0x40e): hl.pdb was written
-  by 1038 links. LINK 6.00 with /incremental:no creates a PDB at age 1 and
-  adds 1 per link into it, so the full build's link is followed by 1037
-  relinks of the same objects with the clock frozen at retail's link time,
-  2008-10-31 16:50:22 UTC (libfaketime), which also sets the COFF, export and
-  debug directory time stamps (all equal in retail). Only the two times and
-  the count are known; the relinks stand in for the PDB's unknown history.
+  is the PDB's signature in retail's record (0x47ee315f; both releases have
+  the same PDB);
+- the PDB's history. The open beta's record has age 1038 (0x40e), 1.0's age
+  1127 (0x467): hl.pdb was written by that many links. LINK 6.00 with
+  /incremental:no creates a PDB at age 1 and adds 1 per link into it, so the
+  full build's link is followed by 1037 or 1126 relinks of the same objects
+  with the clock frozen at the release's link time, 2008-10-31 16:50:22 UTC
+  or 2008-11-21 17:01:44 UTC (libfaketime), which also sets the COFF, export
+  and debug directory time stamps (all equal in retail). Only the two times
+  and the count are known; the relinks stand in for the PDB's unknown history.
 
-Uses build_dsp.py (from the folder above this one); VC_TOOLCHAINS and
-VC_WINEPREFIX come from the environment. HLZE_PDB_LINKS overrides the number
-of links (for a quick check of the steps; the image then has another age).
+Uses build_dsp.py (from the folder above this one); VC_TOOLCHAINS,
+VC_WINEPREFIX and VC6_CRT come from the environment. HLZE_PDB_LINKS overrides
+the number of links (for a quick check of the steps; the image then has
+another age).
 """
 import os
 import re
@@ -35,16 +39,20 @@ sys.dont_write_bytecode = True  # no __pycache__ in the checkout
 sys.path.insert(0, TOOLS)
 import build_dsp  # noqa: E402
 
-LINK_TIME = "2008-10-31 16:50:22"
+VERSIONS = {  # VERSION: retail's link time (UTC), the PDB's age
+    "beta": ("2008-10-31 16:50:22", 1038),
+    "1.0": ("2008-11-21 17:01:44", 1127),
+}
 PDB_CREATED = "2008-03-29 12:09:03"
-PDB_LINKS = int(os.environ.get("HLZE_PDB_LINKS") or 1038)
 CONFIG = "hl - Win32 Profile"
 
 
 def main():
-    if len(sys.argv) != 4:
+    if len(sys.argv) != 5 or sys.argv[1] not in VERSIONS:
         sys.exit(__doc__.split("\n\n")[0])
-    dsp, out, root = (os.path.abspath(p) for p in sys.argv[1:])
+    LINK_TIME, PDB_LINKS = VERSIONS[sys.argv[1]]
+    PDB_LINKS = int(os.environ.get("HLZE_PDB_LINKS") or PDB_LINKS)
+    dsp, out, root = (os.path.abspath(p) for p in sys.argv[2:])
     if not os.environ.get("VC_WINEPREFIX"):
         sys.exit("zombie-edition_server.py: set VC_WINEPREFIX to the prefix copy that maps E: to ROOT")
     shutil.rmtree(out, ignore_errors=True)

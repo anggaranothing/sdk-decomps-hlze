@@ -1,30 +1,60 @@
 #!/bin/sh
-# Build Half-Life: Zombie Edition's DLLs (open beta, October 2008) the way the
-# retail files were built.
+# Build a Half-Life: Zombie Edition release's DLLs (the open beta, October
+# 2008, or 1.0, November 2008) the way the retail files were built.
 #
-#   VC_TOOLCHAINS=/path/to/toolchains tools/release/zombie-edition.sh SRC OUT [server|client|both]
+#   VC_TOOLCHAINS=/path/to/toolchains tools/release/zombie-edition.sh VERSION SRC OUT [server|client|both]
 #
-# SRC: a checkout of branch hlze_beta. OUT: a build folder.
-# Compiler: Visual C++ 6.0 Professional as on the CD (tree vc6), its LINK
-# running on the CD's MSVCRT.DLL (vc6.sh's default).
+# VERSION: beta or 1.0. SRC: a checkout of the version's branch, hlze_beta or
+# hlze_1.0.0. OUT: a build folder.
+# Compiler: Visual C++ 6.0 Professional as on the CD (tree vc6). The client's
+# LINK runs on the CD's MSVCRT.DLL (vc6.sh's default), and so does the open
+# beta's server. 1.0's server build runs on Wine's builtin msvcrt
+# (VC6_CRT=wine): LINK orders the KERNEL32 import thunks with qsort, and only
+# that runtime's order is retail 1.0's (on the CD's runtime CreateDirectoryA
+# and TlsGetValue trade places). Which runtime the retail linker ran on is not
+# known; Wine's builtin is a stand-in, as for Survive in Catacombs 2.
 #
-# Server (hl.dll): not yet identical to retail (code layout and three
-# functions; docs/zombie-edition.md). The build environment is reproduced:
+# Server (hl.dll): not yet identical to retail (docs/zombie-edition.md and
+# docs/zombie-edition-1.0.md). The build environment is reproduced:
 #  - the source tree at retail's PDB path, E:\SIERRA\SDKNew (the CodeView
 #    record names ...\dlls\Profilehl\hl.pdb, the Profile configuration): a
 #    symlink tree in OUT/root, which is drive E: of a copy of the Wine prefix
 #    in OUT/wineprefix;
 #  - a full build into dlls\Profilehl, deleted first, whose link creates the
-#    PDB at 2008-03-29 12:09:03 UTC (its signature), then 1037 relinks at
-#    retail's link time, 2008-10-31 16:50:22 UTC, for the PDB's age 1038
-#    (zombie-edition_server.py has the details). The relinks take a while.
+#    PDB at 2008-03-29 12:09:03 UTC (its signature), then relinks at the
+#    release's link time for the PDB's age: 1037 for the open beta (age 1038,
+#    2008-10-31 16:50:22 UTC), 1126 for 1.0 (age 1127, 2008-11-21 17:01:44
+#    UTC); zombie-edition_server.py has the details. The relinks take a while.
 # Client (client.dll): not yet identical to retail (code layout). No debug
-# directory, so only the link time matters, 2008-10-30 11:06:39 UTC. A full
-# build of the Release configuration into OUT/client in the toolchain's own
-# Wine prefix.
+# directory, so only the link time matters (the open beta 2008-10-30 11:06:39
+# UTC, 1.0 2008-11-20 14:53:07 UTC). A full build of the Release configuration
+# into OUT/client in the toolchain's own Wine prefix.
 set -eu
 TOOLS=$(cd "$(dirname "$0")/.." && pwd)
 . "$TOOLS/release/common.sh"
+
+release_usage() {
+	echo "usage: VC_TOOLCHAINS=/path/to/toolchains $0 VERSION SRC OUT [server|client|both]" >&2
+	echo "  VERSION beta (branch hlze_beta) or 1.0 (branch hlze_1.0.0)" >&2
+	echo "  SRC     a checkout of that version's branch" >&2
+	echo "  OUT     a build folder, created if missing" >&2
+	echo "  RETAIL  (optional) the release's zombie folder: also cmp with RETAIL/dlls/hl.dll and RETAIL/cl_dlls/client.dll" >&2
+	exit 2
+}
+
+[ $# -ge 3 ] && [ $# -le 4 ] || release_usage
+VERSION=$1
+shift
+# VERSION: the server's runtime, the client's link time, retail hl.dll's and client.dll's SHA-256
+case "$VERSION" in
+beta) CRT=native CTIME='2008-10-30 11:06:39'
+	SH=cc5392d7f5b575965e1e53b69545d60361078a677bc634ec577eca5b9aab9011
+	CH=03f074b91af4bcb7b03f446949eeac801b0580622df2eb4501a546916971d4cc ;;
+1.0) CRT=wine CTIME='2008-11-20 14:53:07'
+	SH=5b18fefea3d95e1ce916e6d4cee7ff8749a20a60ce8b04c6b25e8fa4484da4b1
+	CH=31678997b999fd796ae2ec5f4b2e817b22543362fb9d1d9225343f542dda5dc7 ;;
+*) release_usage ;;
+esac
 release_init "$@"
 release_need vc6
 
@@ -34,13 +64,12 @@ if [ "$WHAT" != client ]; then
 	ln -sfn "$OUT/root" "$OUT/wineprefix/dosdevices/e:"
 	T=$OUT/root/SIERRA/SDKNew
 	release_tree "$T"
-	if ! env VC_WINEPREFIX="$OUT/wineprefix" \
-		python3 "$TOOLS/release/zombie-edition_server.py" "$T/dlls/hl.dsp" "$T/dlls/Profilehl" "$OUT/root"; then
+	if ! env VC_WINEPREFIX="$OUT/wineprefix" VC6_CRT="$CRT" \
+		python3 "$TOOLS/release/zombie-edition_server.py" "$VERSION" "$T/dlls/hl.dsp" "$T/dlls/Profilehl" "$OUT/root"; then
 		echo "$0: server build failed; the logs are in $T/dlls/Profilehl" >&2
 		exit 1
 	fi
-	release_report server "$T/dlls/Profilehl/hl.dll" \
-		cc5392d7f5b575965e1e53b69545d60361078a677bc634ec577eca5b9aab9011 dlls/hl.dll
+	release_report server "$T/dlls/Profilehl/hl.dll" "$SH" dlls/hl.dll
 fi
 
 if [ "$WHAT" != server ]; then
@@ -48,12 +77,11 @@ if [ "$WHAT" != server ]; then
 	rm -rf "$O"
 	mkdir -p "$O"
 	: > "$OUT/client.log"
-	echo "client: full build, LINK at 2008-10-30 11:06:39 UTC"
+	echo "client: full build, LINK at $CTIME UTC"
 	release_run "$OUT/client.log" \
 		python3 "$TOOLS/build_dsp.py" "$SRC/cl_dll/cl_dll.dsp" "cl_dll - Win32 Release" "$O" \
-		--name client --link-time '2008-10-30 11:06:39' --full
+		--name client --link-time "$CTIME" --full
 	release_summary "$OUT/client.log"
-	release_report client "$O/client.dll" \
-		03f074b91af4bcb7b03f446949eeac801b0580622df2eb4501a546916971d4cc cl_dlls/client.dll
+	release_report client "$O/client.dll" "$CH" cl_dlls/client.dll
 fi
 exit $RC
