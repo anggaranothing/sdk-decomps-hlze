@@ -199,7 +199,7 @@ commits:
 
 | Commit | Server: game functions matching | Client | Server: bytes differing | Client: bytes differing |
 |---|---|---|---|---|
-| `8539a74` (the open beta's head, against 1.0) | 3,361 of its 3,492 (measured on `2f54248`, the same code) | | | |
+| `8539a74` (the open beta where this branch starts, against 1.0) | 3,361 of its 3,492 (measured on `2f54248`, the same code) | | | |
 | `d843559` | 3,443 of 3,445 (not `LeapTouch`, `Jump`); 3,436 with `HLZE_NO_SIC` | all but `__MsgFunc_T1Chckd` | 552,220 | 262,958 |
 | `597ff8c` | 3,444 of 3,445 (not `Jump`) | all | 244 | 207,848 |
 | `9fe6b74` | 3,445 of 3,445 | all | 0 | 207,848 |
@@ -219,6 +219,11 @@ temporaries move the round-robin cursor of C2's pass for late
 temporaries by two ([vc6-notes](vc6-notes.md#late-temporaries-round-robin)).
 No spelling of a single if/else, no declaration and no compiler switch
 moves that cursor. The behaviour is the same either way.
+
+The open beta has the same `Jump` and `LeapTouch` as retail 1.0, and both
+forms went back to `hlze_beta` on 2026-12-02 (`81e3ee5`, `36b4a9b`).
+There only `CBarney::FindWeapon` is left
+([the open beta's page](zombie-edition.md#what-is-left)).
 
 ## What is left
 

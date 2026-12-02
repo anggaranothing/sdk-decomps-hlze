@@ -1,6 +1,6 @@
 # Rebuilding Half-Life: Zombie Edition (open beta)
 
-Neither DLL rebuilds identical to retail yet: 514,486 of the server's
+Neither DLL rebuilds identical to retail yet: 788,273 of the server's
 1,114,167 bytes differ, and 121,641 of the client's 413,696. Needs the
 [shared steps](README.md) with the tree `vc6`, and `bsdtar` for the retail
 archive. Background: [zombie-edition.md](../zombie-edition.md).
@@ -52,8 +52,8 @@ git clone https://github.com/anggaranothing/sdk-decomps-hlze "$MODS"
    0.9.10 we needed it.
 
 4. Expected: `differs from retail` for both DLLs, the server with SHA-256
-   `60562bb920104c386af4a9090cfdb07b0aa48ac1a6ad7a946d1d995477876973` and
-   `514486 of 1114167 bytes differ`, the client with SHA-256
+   `3d9480520b6172f2906ae6104c30b6c9d6b8aecda32aab0de69db843dcb1885e` and
+   `788273 of 1114167 bytes differ`, the client with SHA-256
    `455a9e8342a08b9fb5ef5c045edc2108e883b3bee1d74795ade6a372469a32c6` and
    `121641 of 413696 bytes differ`. Exit code 1, because neither is
    identical.

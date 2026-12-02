@@ -419,6 +419,19 @@ The two calls merge into one block, but only after the first copy's two
 temporaries moved the cursor: the scream block gets `edx`, `eax` and
 `ecx`, and the copy after it starts at `edx`, as in retail.
 
+The pass walks the function's code in list order (0x107335c3), so the
+picks follow the order the blocks have at that point. C2's layout pass
+(0x10738b9f) runs later and can still move code: where a `jmp L` stands
+before a label and the code at `L` lies further down, after an
+unconditional jump or `ret`, it moves that code up behind the `jmp` and
+deletes the `jmp`. So a block can have registers picked after those of a
+block that ends up behind it. The open beta's `CBarney::FindWeapon` looks
+like such a case (`hlze_beta` `36b4a9b`): its `ALERT` block has the
+rotation it would get if it were walked before the success block that
+precedes it in the code. In about 300 source forms we built, the two
+blocks were walked in the order they were emitted, and none gave retail's
+registers.
+
 ### Reloads at a loop end: symbol numbers
 
 **Exact** as a black-box rule (They Hunger `0ffe1b9`, `2b0dedb`). The

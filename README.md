@@ -30,7 +30,7 @@ from a fresh clone of the repository, following
 [their rebuild page](docs/rebuild/survive-in-catacombs.md) as written.
 Gunman Chronicles on 2026-11-26, when its client became identical: both
 DLLs from a fresh clone of its branch. Zombie Edition's open beta on
-2026-12-01: both DLLs from its branch at 8539a74, neither identical yet;
+2026-12-02: both DLLs from its branch at 36b4a9b, neither identical yet;
 1.0 on 2026-12-02: both DLLs from its branch at 597ff8c, neither identical
 yet.
 
@@ -44,7 +44,7 @@ yet.
 | Counter-Strike, Beta 1.0 to 1.5 (27 tags) | [`counter-strike`](../../tree/counter-strike) | `mp.dll`: **all 23 identical** | `client.dll`: **15 of 17 identical**; 1.4 and 1.5 not | [docs/counter-strike.md](docs/counter-strike.md) |
 | Scientist Slaughterhouse 1.0 | [`scientist-slaughterhouse`](../../tree/scientist-slaughterhouse) | `hl.dll`: **identical** | `client.dll`: **identical** | [docs/scientist-slaughterhouse.md](docs/scientist-slaughterhouse.md) |
 | Survive in Catacombs 1 and 2 (one tree) | [`sic`](../../tree/sic) | `sic.dll`, `bloodbath.dll`: **both identical** | `client.dll`: **both identical** | [docs/survive-in-catacombs.md](docs/survive-in-catacombs.md) |
-| Zombie Edition (open beta) | [`hlze_beta`](../../tree/hlze_beta) | `hl.dll`: 514,486 of 1,114,167 bytes differ | `client.dll`: 121,641 of 413,696 bytes differ | [docs/zombie-edition.md](docs/zombie-edition.md) |
+| Zombie Edition (open beta) | [`hlze_beta`](../../tree/hlze_beta) | `hl.dll`: 788,273 of 1,114,167 bytes differ | `client.dll`: 121,641 of 413,696 bytes differ | [docs/zombie-edition.md](docs/zombie-edition.md) |
 | Zombie Edition 1.0 | [`hlze_1.0.0`](../../tree/hlze_1.0.0) | `hl.dll`: **identical** | `client.dll`: 207,848 of 417,792 bytes differ | [docs/zombie-edition-1.0.md](docs/zombie-edition-1.0.md) |
 
 SHA-256 of the retail files of the first five mods, Scientist
@@ -83,17 +83,16 @@ What the six remaining DLLs still lack:
   are not identical. The work on them stopped there.
 - **Zombie Edition `hl.dll` and `client.dll`:** the time stamps, the
   CodeView record and the Rich headers are retail's; the code is not yet in
-  retail's places. In the server, 3,489 of 3,492 functions are identical:
-  `CBarney::FindWeapon` and `CBasePlayer::Jump` differ in register choice,
-  `CHeadCrab::LeapTouch` in its stack frame. Every object is in retail's
-  order, but a few small inline functions sit elsewhere inside theirs, so
-  the code behind them moves. In the client, every function compiles to
-  retail's code, but LINK folds identical functions and keeps other copies
-  of VGUI's `Dar<T>` templates than retail's link did, which moves the code
-  around them. The order inside the import lists suggests that retail's
-  LINK ran on a later C runtime than the VC6 CD's, such as Windows XP's,
-  whose sort also picks the kept copies; fitted again for that sort, the
-  client comes closer but still keeps other copies
+  retail's places. In the server, 3,491 of 3,492 functions are identical;
+  `CBarney::FindWeapon` differs in register choice. Every object is in
+  retail's order, but a few small inline functions sit elsewhere inside
+  theirs, so the code behind them moves. In the client, every function
+  compiles to retail's code, but LINK folds identical functions and keeps
+  other copies of VGUI's `Dar<T>` templates than retail's link did, which
+  moves the code around them. The order inside the import lists suggests
+  that retail's LINK ran on a later C runtime than the VC6 CD's, such as
+  Windows XP's, whose sort also picks the kept copies; fitted again for
+  that sort, the client comes closer but still keeps other copies
   ([details](docs/zombie-edition.md#what-is-left)).
 - **Zombie Edition 1.0 `client.dll`:** the open beta's case: every
   function compiles to retail's code, but LINK keeps other copies of

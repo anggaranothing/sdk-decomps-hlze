@@ -17,15 +17,15 @@ the 1.01 hotfix and 1.1 have other DLLs and are not covered yet.
 
 The branch [`hlze_beta`](../../../tree/hlze_beta) holds the reconstructed
 source of both. It is Valve's Half-Life SDK history up to the tag `v2.1`
-(`e84d041`, 2000-11-07), plus 16 commits without merges: seven that take in
-Valve code of later SDK releases which the mod has, then nine of the mod's
+(`e84d041`, 2000-11-07), plus 19 commits without merges: seven that take in
+Valve code of later SDK releases which the mod has, then twelve of the mod's
 own. Each commit message says what the change matched and why. This page
-describes commit `8539a74`, the head of the branch.
+describes commit `36b4a9b`, the head of the branch.
 
 ## Status
 
 Neither DLL rebuilds byte for byte yet. Every client function and all but
-three server functions compile to retail's code, and the build reproduces
+one server function compile to retail's code, and the build reproduces
 what the images record about how they were built: the time stamps, the
 debug record and the Rich headers. What differs is where code sits, so
 addresses move.
@@ -37,21 +37,21 @@ addresses move.
 | Linked (PE time stamp, UTC) | 2008-10-31 16:50:22 | 2008-10-30 11:06:39 |
 | Project | `dlls/hl.dsp`, "hl - Win32 Profile" | `cl_dll/cl_dll.dsp`, "cl_dll - Win32 Release" |
 | Retail SHA-256 | `cc5392d7f5b575965e1e53b69545d60361078a677bc634ec577eca5b9aab9011` | `03f074b91af4bcb7b03f446949eeac801b0580622df2eb4501a546916971d4cc` |
-| Rebuilt SHA-256 | `60562bb920104c386af4a9090cfdb07b0aa48ac1a6ad7a946d1d995477876973` | `455a9e8342a08b9fb5ef5c045edc2108e883b3bee1d74795ade6a372469a32c6` |
-| Result | 514,486 bytes differ | 121,641 bytes differ |
+| Rebuilt SHA-256 | `3d9480520b6172f2906ae6104c30b6c9d6b8aecda32aab0de69db843dcb1885e` | `455a9e8342a08b9fb5ef5c045edc2108e883b3bee1d74795ade6a372469a32c6` |
+| Result | 788,273 bytes differ | 121,641 bytes differ |
 | First identical at | not yet | not yet |
 
-Verified on 2026-12-01 with a release build of `8539a74`, by SHA-256 and
+Verified on 2026-12-02 with a release build of `36b4a9b`, by SHA-256 and
 `cmp`.
 
 Equal to retail in both files: the size, every time stamp, the Rich header,
 the position of the PE header, the section sizes in the file and the export
-table, and in the server the debug record. The differing bytes:
+table, and in the server the debug record and the size of the relocation
+directory. The differing bytes:
 
-- **Server, 514,486:** 3 in the headers (the entry point, the size of the
-  relocation directory, the virtual size of `.text`), 415,189 in `.text`,
-  10,022 in `.rdata`, 19,969 in `.data`, 8 in `.idata` and 69,295 in
-  `.reloc`.
+- **Server, 788,273:** 2 in the headers (the entry point and the virtual
+  size of `.text`), 716,979 in `.text`, 15,037 in `.rdata`, 19,985 in
+  `.data`, 8 in `.idata` and 36,262 in `.reloc`.
 - **Client, 121,641:** 2 in the headers (the entry point and the size of
   the relocation directory), 103,805 in `.text`, 3,563 in `.rdata`, 104 in
   `.data` and 14,167 in `.reloc`.
@@ -233,7 +233,7 @@ macro in both projects: add `/D "HLZE_NO_SIC"` to the configuration's
 `--cpp-add=/DHLZE_NO_SIC` to `tools/build_dsp.py`.
 
 Such a build is for playing and changing the code, not for matching: both
-DLLs move further from retail, and the server's `.text` grows by 192 bytes
+DLLs move further from retail, and the server's `.text` grows by 256 bytes
 and the client's by 16. The [`// sic` line that keeps retail's
 behaviour](#-sic-lines-that-keep-retails-behaviour) stays, and so do the
 other things that steer the build: file and definition order, the seven
@@ -416,7 +416,7 @@ retail's instructions, and none changes behaviour.
 | [`dlls/scientist.cpp:440-483`](../../../blob/hlze_beta/dlls/scientist.cpp#L440-L483) | `CScientist::Shotgun`: `EjectBrass` through an inline wrapper, `vecDir.x = vecDir.x * 1`, and two subscripts whose values go unused (`848fd5e`) | One inline level down, the subtraction gets a share of the inliner's budget too small to inline it, so VC6 calls it out of line as retail does. The multiply gives retail's x87 form in the inlined `Normalize()`; the two subscripts give retail's calls of `vecShellVelocity`'s constructors. |
 | [`dlls/func_break.cpp:535-539`](../../../blob/hlze_beta/dlls/func_break.cpp#L535-L539), [`dlls/hlze_babycrab.cpp:119-122`](../../../blob/hlze_beta/dlls/hlze_babycrab.cpp#L119-L122) | Ten and three unused initialised locals in `CBreakable::TakeDamage` and `CBabyCrabGun::PrimaryAttack` (`848fd5e`) | Their IL raises the inliner's budget to what retail's text gave, behind retail's choices of which `Vector` constructors to inline. |
 | [`dlls/hlze_claws.cpp:690-692`](../../../blob/hlze_beta/dlls/hlze_claws.cpp#L690-L692), [`cl_dll/hlze_vgui_zepanel.cpp:649-652`](../../../blob/hlze_beta/cl_dll/hlze_vgui_zepanel.cpp#L649-L652) | Two and three subscripts whose values go unused, in `CClaws::Fire` and `__MsgFunc_T1Chckd` (`848fd5e`) | Free inline sites: retail's inliner shares need them. In the panel's message function, only the first button group of each menu is then inlined, as in retail. |
-| [`dlls/headcrab.cpp:454-557`](../../../blob/hlze_beta/dlls/headcrab.cpp#L454-L557) | `CHeadCrab::LeapTouch`: `vecRight` written scalar first, both vectors declared before they are assigned, and `gpGlobals` and the end point's `pOther->pev` read through `?:` (`8ebfadc`) | Retail's instruction count (408) and 98.5% of its shape, from 94.9%. The function still differs ([What is left](#what-is-left)). |
+| [`dlls/headcrab.cpp:456-464`](../../../blob/hlze_beta/dlls/headcrab.cpp#L456-L464) | 17 unused initialised locals at the start of `CHeadCrab::LeapTouch` (`36b4a9b`) | Their IL raises the inliner's budget so that the `Vector` calls of the blood trace stay out of line, as in retail. Only 17 works (13 to 16 and 18 to 20 don't), the count 1.0's `LeapTouch` needs too. |
 
 VC6's inliner works with a budget: twice the caller's size, at least 1000,
 shared among the call sites in evaluation order.
@@ -491,12 +491,12 @@ One line keeps a retail oddity that steers nothing:
 |---|---|
 | [`cl_dll/hud_redraw.cpp:233`](../../../blob/hlze_beta/cl_dll/hud_redraw.cpp#L233) | In software rendering the hallucination effect is replaced by the text "Swtich to OpenGL mode" |
 
-That makes 20 lines that carry `sic` (`git grep -n -w sic hlze_beta`): this
+That makes 19 lines that carry `sic` (`git grep -n -w sic hlze_beta`): this
 one, the comments of five placeholders and of the left-out
-`Game_GetOrientation`, and 13 on the steered lines in `FireBulletsPlayer`,
+`Game_GetOrientation`, and 12 on the steered lines in `FireBulletsPlayer`,
 the three `PickupWeapon` functions, `Shotgun`, `LeapTouch`,
 `CBreakable::TakeDamage`, `CBabyCrabGun::PrimaryAttack`, `CClaws::Fire` and
-`__MsgFunc_T1Chckd`. The code of the five placeholders and of the 13 steered
+`__MsgFunc_T1Chckd`. The code of the five placeholders and of the 12 steered
 lines is what [`HLZE_NO_SIC`](#building-without-the-stand-ins) leaves out.
 
 ### Preprocessor directives
@@ -543,8 +543,9 @@ and linker builds and the object counts (from the Rich header).
 ## How far it got
 
 The work went in this order: the base, then functions, then the layout,
-then the names. It was done from 2026-11-27 to 2026-12-01, and the branch's
-history is a curated copy of it. [vc6-notes.md](vc6-notes.md) has the
+then the names. It was done from 2026-11-27 to 2026-12-01, with two more
+functions on 2026-12-02 from what [1.0](zombie-edition-1.0.md) showed, and
+the branch's history is a curated copy of it. [vc6-notes.md](vc6-notes.md) has the
 compiler and linker rules this needed.
 
 **Functions.** The mod's changes were written from the disassembly and
@@ -558,11 +559,13 @@ runtime; "matching" means byte for byte with addresses masked.
 | `848fd5e` | 3,488 of 3,491 | all | the stand-ins for code generation and in-object layout |
 | `c7c1238` | 3,489 of 3,492 | all | the mod's functions in retail's object order; the barnacle gun's uncalled `FindHullIntersection`, which retail has |
 | `8ebfadc` | 3,489 of 3,492 | all | the seven files' own `.pch`, the stand-ins in `cbase.h`, `plats.cpp` and `util.cpp`, `LeapTouch` at 98.5% |
+| `81e3ee5` | 3,490 of 3,492 | all | `CBasePlayer::Jump` with 1.0's form of the scream test: `leap1.wav` played in both of its branches |
+| `36b4a9b` | 3,491 of 3,492 | all | `CHeadCrab::LeapTouch` as in 1.0: the blood trace's direction in one statement (`65d58de`), and 17 unused locals |
 
 **The files.** Release builds of each commit (the tree at
 `E:\SIERRA\SDKNew`, the PDB's 1,038 links, retail's link times) had
 retail's sizes, time stamps, Rich headers and debug record from the first.
-Then the bytes that differ went down like this:
+Then the bytes that differ changed like this:
 
 | Commit | Server: bytes differing | Client: bytes differing | What changed |
 |---|---|---|---|
@@ -573,39 +576,32 @@ Then the bytes that differ went down like this:
 | `2f54248` | 529,799 | 121,641 | `9a3d91f`'s names moved `.bss` globals; `78f4c21` and `2f54248` change no code or data. |
 | `5f5c7f1` | 514,486 | 121,641 | `CHeadCrab::Use` and `CRotDoor::RotDoorTouch` without `EXPORT`: the export table is retail's (528 names, not 530), and so are `.rdata`'s size and the export names' places. |
 | `8539a74` | 514,486 | 121,641 | The stand-ins under `#ifndef HLZE_NO_SIC`. With the macro undefined, as the projects leave it, both DLLs are `5f5c7f1`'s byte for byte. |
+| `36b4a9b` | 788,273 | 121,641 | `Jump` and `LeapTouch` match. `LeapTouch`'s old form was 16 bytes shorter and made up for the small inline functions placed elsewhere before it, so the 980 functions from `headcrab.obj` to `squeakgrenade.obj` sat at retail's addresses. At retail's size it puts them 16 bytes behind, and the server differs in more bytes. |
 
 ## What is left
 
-**Three server functions.** Each has retail's instructions in another
-arrangement:
+**One server function.** `CBarney::FindWeapon`
+([`barney.cpp:540-582`](../../../blob/hlze_beta/dlls/barney.cpp#L540-L582))
+has retail's instructions, but six of them, in the `else` block that
+reports a weapon as too high or too low with `ALERT`, get `eax`, `ecx` and
+`edx` in another rotation. VC6 hands out those registers round robin in
+the order it walks the blocks
+([vc6-notes](vc6-notes.md#late-temporaries-round-robin)). Retail's
+rotation is the one the `ALERT` block would get if it were walked before
+the block that runs when `BuildRoute` succeeds, which comes before it in
+the code. In each of
+about 300 forms built (spellings, dead locals, block orders, other tests),
+the two blocks are walked in the order they are emitted. The branch keeps
+the closest form, which differs from retail in those six instructions
+only.
 
-- `CHeadCrab::LeapTouch` ([`headcrab.cpp:454-557`](../../../blob/hlze_beta/dlls/headcrab.cpp#L454-L557)):
-  with the steering lines listed above it has retail's 408 instructions, but
-  retail's stack frame is 0x18 bytes bigger. Ours shares stack slots
-  between temporary vectors that retail keeps apart, and retail loads
-  `gpGlobals` after the `RANDOM_FLOAT` call, which suggests the member form
-  `v * f` with an out-of-line constructor inside it. Nothing tried gave
-  that.
-- `CBasePlayer::Jump` ([`player.cpp:2133-2189`](../../../blob/hlze_beta/dlls/player.cpp#L2133-L2189)):
-  the same 128 instructions, with `eax`, `ecx` and `edx` rotated in the
-  scream block and the operands of one floating-point add swapped. One more
-  integer temporary before the long-jump block gives retail's registers,
-  but only as real code, which retail doesn't have; more than 150 source
-  variants (dead code, symbol counts, shadowing locals, other spellings)
-  leave it as it is. 1.0 has the same function, and there retail's form of
-  the scream test gives retail's code
-  ([1.0](zombie-edition-1.0.md#how-far-it-got)); this branch doesn't have
-  it yet.
-- `CBarney::FindWeapon` ([`barney.cpp:540-582`](../../../blob/hlze_beta/dlls/barney.cpp#L540-L582)):
-  a register rotation around one `ALERT` call, 30 bytes. About 50 spellings
-  and dead locals don't move it.
-
-**Server layout.** Every object is in retail's order, but `.text` is 16
-bytes longer than retail's: `LeapTouch`'s size, and a few small inline
-functions (one to six bytes, for example `CGib::ObjectCaps` in `combat.obj`
-and `CSqueak::SecondaryAttack` in `squeakgrenade.obj`) placed elsewhere
-inside their objects, which changes the padding between functions.
-Everything behind each of them shifts.
+**Server layout.** Every object is in retail's order, but `.text` is 32
+bytes longer than retail's (16 at `8539a74`, where `LeapTouch` was shorter
+than retail's): a few small inline functions (one to six bytes, for
+example `CGib::ObjectCaps` in `combat.obj` and `CSqueak::SecondaryAttack`
+in `squeakgrenade.obj`) placed elsewhere inside their objects, which
+changes the padding between functions. Everything behind each of them
+shifts.
 
 **The client's kept copies.** Every client function compiles to retail's
 code, and every object's own functions sit in retail's order. But LINK
@@ -659,8 +655,9 @@ functions closer, and what retail's dead code was is still not found. The
 build stays on the CD's runtime, on which its stand-ins were fitted: on
 Wine's builtin the client differs in 232,469 bytes.
 
-The work on the open beta stopped on 2026-12-01; it went on with
-[1.0](zombie-edition-1.0.md).
+The work on the open beta stopped on 2026-12-01 and went on with
+[1.0](zombie-edition-1.0.md), whose `Jump` and `LeapTouch` came back to
+this branch on 2026-12-02.
 
 ## Check it yourself
 
@@ -682,7 +679,7 @@ The work on the open beta stopped on 2026-12-01; it went on with
    ```
 
    Expected: `differs from retail` for both DLLs, with the rebuilt SHA-256
-   of [Status](#status), `cmp` reporting `514486 of 1114167 bytes differ`
+   of [Status](#status), `cmp` reporting `788273 of 1114167 bytes differ`
    and `121641 of 413696 bytes differ`, and exit code 1. The server part
    prints a full build of 105 sources, link 1 of 1038 at 2008-03-29
    12:09:03 UTC and links 2 to 1038 at 2008-10-31 16:50:22 UTC.
@@ -708,8 +705,8 @@ The work on the open beta stopped on 2026-12-01; it went on with
        END { for (s in n) print s, n[s] }'
    ```
 
-   Expected, in some order: for `hl.dll` headers 3, `.text` 415189,
-   `.rdata` 10022, `.data` 19969, `.idata` 8, `.reloc` 69295, and no line
+   Expected, in some order: for `hl.dll` headers 2, `.text` 716979,
+   `.rdata` 15037, `.data` 19985, `.idata` 8, `.reloc` 36262, and no line
    for the debug record; for `client.dll` headers 2, `.text` 103805,
    `.rdata` 3563, `.data` 104, `.reloc` 14167. `cmp` counts from 1, hence
    `$1 - 1`; the bounds are the sections' file offsets.
