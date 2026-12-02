@@ -41,12 +41,15 @@ stamps its objects as Standard edition objects.
 | Scientist Slaughterhouse `client.dll` | the same | | | | | the CD's `LIBCMTD.LIB` (a Debug build) | the same | the same |
 | Zombie Edition `hl.dll` | the same | | | | | the CD's `LIBCMT.LIB` | not pinned; the build uses the CD's `MSVCRT.DLL` (see below) | `vc6` |
 | Zombie Edition `client.dll` | the same | | | | | the same | the same | `vc6` |
+| Zombie Edition 1.0 `hl.dll` | the same | | | | | the CD's `LIBCMT.LIB` | not pinned; the build uses Wine's builtin `msvcrt.dll` (see below) | `vc6` |
+| Zombie Edition 1.0 `client.dll` | the same | | | | | the same | not pinned; the build uses the CD's `MSVCRT.DLL` | `vc6` |
 
-All but three of these DLLs rebuild byte for byte with the tree named. The
+All but five of these DLLs rebuild byte for byte with the tree named. The
 Wanted! server doesn't yet; its remaining difference is in the code, not
-in the toolchain ([wanted](wanted.md)). Nor do Zombie Edition's two
-([zombie-edition](zombie-edition.md)): their code is retail's but for three
-server functions, and what differs is where it sits.
+in the toolchain ([wanted](wanted.md)). Nor do Zombie Edition's four
+([zombie-edition](zombie-edition.md), [1.0](zombie-edition-1.0.md)): their
+code is retail's but for three server functions in the open beta and one
+in 1.0, and elsewhere than in 1.0's server what differs is where it sits.
 
 What the evidence pins and what it doesn't:
 - The Rich header (next section) records the back end's edition and build,
@@ -98,7 +101,7 @@ inside a C runtime library carry the stamp of the compiler Microsoft built
 that library with: 8168 in the VC6 CD's `LIBCMT.LIB`, 8797 in SP4's. That is
 how the C runtime library is identified.
 
-The fourteen retail files (read from the files themselves; product ID,
+The sixteen retail files (read from the files themselves; product ID,
 build, count):
 
 | DLL | Compiler objects | C runtime and libraries | Linker |
@@ -117,9 +120,11 @@ build, count):
 | Scientist Slaughterhouse `client.dll` | C 8168 ×139, C++ 8168 ×105 | MASM ×33, AliasObj ×3, Linker 6.00 **8447** ×2, Linker 5.12 ×9, Import0 ×646 | 6.00 8168 ×1 |
 | Zombie Edition `hl.dll` | C 8168 ×122, C++ 8168 ×105 | MASM ×30, AliasObj ×3, Linker 5.12 ×3, Import0 ×74 | 6.00 8168 ×1 |
 | Zombie Edition `client.dll` | C 8168 ×128, C++ 8168 ×68 | MASM ×31, AliasObj ×2, Linker 5.12 ×9, Import0 ×638 | 6.00 8168 ×3 |
+| Zombie Edition 1.0 `hl.dll` | C 8168 ×122, C++ 8168 ×103 | MASM ×30, AliasObj ×3, Linker 5.12 ×3, Import0 ×74 | 6.00 8168 ×1 |
+| Zombie Edition 1.0 `client.dll` | C 8168 ×128, C++ 8168 ×68 | MASM ×31, AliasObj ×2, Linker 5.12 ×9, Import0 ×638 | 6.00 8168 ×3 |
 
 How to read it:
-- **Edition.** Twelve DLLs have only Professional stamps (0x0a, 0x0b). In the
+- **Edition.** Fourteen DLLs have only Professional stamps (0x0a, 0x0b). In the
   T2DEF DLLs the mod's own sources carry Standard stamps (0x15, 0x16); the
   Professional-stamped objects there (C 8168 ×127 and C++ 8168 ×3 in the
   server) are the C runtime library's, which Microsoft compiled with the
@@ -148,7 +153,8 @@ How to read it:
   renderer files), which shows that the mod added no source file. Zombie
   Edition needs none either: its counts are 2.2b's `hl.dsp` list without
   `voice_gamemgr.cpp` plus five files of the mod's own, and 2.1's full
-  `cl_dll.dsp` list plus four.
+  `cl_dll.dsp` list plus four. 1.0's server has two C++ objects fewer, the
+  satchel charge's and the tripmine's.
 
 ### The code
 
@@ -161,9 +167,10 @@ How to read it:
   function has a frame pointer, no optimisation) although `hl.dsp` says
   `/O2`. With the Standard back end the project's own flags give it.
 - **Rebuilding.** Each variant was confirmed by rebuilding: eleven of
-  the fourteen DLLs are byte-identical. The Wanted! server differs inside
-  one function only. Zombie Edition's DLLs compile to retail's code in
-  every function but three of the server's, at other addresses.
+  the sixteen DLLs are byte-identical. The Wanted! server and Zombie
+  Edition 1.0's server differ inside one function only. The other Zombie
+  Edition DLLs compile to retail's code in every function but three of the
+  open beta server's, at other addresses.
 
 ### The runtime LINK ran on
 
@@ -193,6 +200,8 @@ objects come out identical with either runtime.
 | Scientist Slaughterhouse `client.dll` | VC6 CD's | Rebuilds identical on it (linked incrementally, so no folding). Whether the builtin gives the same is not recorded. |
 | Zombie Edition `hl.dll` | not pinned; probably a later `msvcrt.dll`, such as Windows XP's | On the CD's runtime 2 of KERNEL32's 74 imports change places; on Wine 10.0's builtin the list is retail's and 11 fewer bytes differ (`/debug`, so no folding). The build still uses the CD's runtime, as the client's does. |
 | Zombie Edition `client.dll` | not pinned; probably a later `msvcrt.dll`, such as Windows XP's | On Wine 10.0's builtin the USER32, WINMM and KERNEL32 lists are retail's (on the CD's runtime 2, 2 and 11 of their thunks change places), and 47 of `vgui.dll`'s 544 thunks are out of place (57 on the CD's). Windows XP SP3's `qsort` (7.0.2600.5512) orders like the builtin's. The client's stand-ins were fitted on the CD's runtime: the build differs from retail in 121,641 bytes on it and in 232,469 on the builtin. Fitted again for the later sort, a model of LINK's folding gets 52 of the 59 kept copies the image identifies, against 49 for the CD's ([zombie-edition.md](zombie-edition.md#what-is-left)). |
+| Zombie Edition 1.0 `hl.dll` | not pinned; Wine 10.0's builtin stands in | On the CD's runtime `CreateDirectoryA` and `TlsGetValue` change places in KERNEL32's list; on the builtin the import table is retail's, and the file differs from retail only inside one function (`/debug`, so no folding). The build uses the builtin. |
+| Zombie Edition 1.0 `client.dll` | not pinned | The open beta's client's objects and imports. Its stand-ins were fitted on the CD's runtime, and the build uses that. |
 
 ## Survive in Catacombs
 
@@ -432,7 +441,7 @@ only in `C2.DLL`; `OLDNAMES.LIB`, `KERNEL32.LIB`, `USER32.LIB`,
 
 The copies that actually run (`nativecrt`, `msvcrt.dll` imports renamed to
 `MSVCRX.dll`). The T2DEF server runs `vc6std/VC98/BIN` unpatched instead
-(`VC6_CRT=wine`).
+(`VC6_CRT=wine`), and Zombie Edition 1.0's server `vc6/VC98/BIN`.
 
 | File | `vc6/nativecrt` | `vc6sp4std/nativecrt` |
 |---|---|---|

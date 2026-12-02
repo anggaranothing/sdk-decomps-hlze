@@ -24,8 +24,9 @@ in [rebuild/](rebuild/README.md).
 - 7-Zip (`7z`), to unpack the downloads and read the disc images, and
   `cabextract` for the two Service Pack 5 downloads (tested: 1.11).
 - libarchive's `bsdtar`, only to unpack Survive in Catacombs' and Zombie
-  Edition's retail files: they come in RAR archives, which not every build
-  of 7-Zip can unpack (tested: 3.8.10, and 3.7.4 for Zombie Edition).
+  Edition's retail files: most come in RAR archives, which not every build
+  of 7-Zip can unpack, and Zombie Edition 1.0 in a ZIP archive (tested:
+  3.8.10, and 3.7.4 for Zombie Edition).
 - GNU coreutils (`cp`, `sha256sum`, `timeout`), `cmp`, `git`, and a POSIX
   shell for the scripts. Counter-Strike's script takes earlier releases'
   sources from the repository by tag, so it needs `git` and a clone with the
@@ -42,7 +43,7 @@ is in that mod's page ([Point of View](point-of-view.md), [T2DEF](t2def.md),
 [They Hunger](they-hunger.md), [Scientist
 Slaughterhouse](scientist-slaughterhouse.md),
 [Survive in Catacombs](survive-in-catacombs.md),
-[Zombie Edition](zombie-edition.md)).
+[Zombie Edition](zombie-edition.md) and its [1.0](zombie-edition-1.0.md)).
 
 ## The toolchain folder
 
@@ -68,7 +69,7 @@ $VC_TOOLCHAINS/
 
 | Tree | Builds |
 |---|---|
-| `vc6` | Point of View, Wanted!, Gunman Chronicles, They Hunger, Scientist Slaughterhouse, Survive in Catacombs 1 and 2 and Zombie Edition's open beta, server and client; Counter-Strike Beta 5.0 (leak) to 7.1 |
+| `vc6` | Point of View, Wanted!, Gunman Chronicles, They Hunger, Scientist Slaughterhouse, Survive in Catacombs 1 and 2 and Zombie Edition's open beta and 1.0, server and client; Counter-Strike Beta 5.0 (leak) to 7.1 |
 | `vc6std` | the T2DEF server |
 | `vc6sp4std` | the T2DEF client |
 | `vc6sp4` | Counter-Strike 1.0, 1.0b and 1.1 |
@@ -480,13 +481,15 @@ other scripts work the same way: `t2def.sh`, `wanted.sh`,
 identical yet, so its script ends with `differs from retail` and exit code
 1 (its page gives the hash it produces). They Hunger's server takes longer than the others, about five
 minutes here: its script replays 102 more compiles and 73 links.
-`zombie-edition.sh` works the same way too. Neither of Zombie Edition's
-DLLs is identical yet, so it always ends with exit code 1, and its server
-takes about a quarter of an hour: 1,038 links.
+Neither of Zombie Edition's DLLs is identical yet, so its script always
+ends with exit code 1, and its server takes about a quarter of an hour:
+1,038 links for the open beta, 1,127 for 1.0.
 
 Survive in Catacombs' script takes the game first, `1` or `2`: one
 checkout of branch `sic` builds both games (`sic.sh 1 ../sic ../build-sic1`,
-`sic.sh 2 ../sic ../build-sic2`).
+`sic.sh 2 ../sic ../build-sic2`). Zombie Edition's takes the release
+first, `beta` or `1.0`, with a checkout of its branch, `hlze_beta` or
+`hlze_1.0.0` (`zombie-edition.sh beta ../zombie ../build-zombie`).
 
 Counter-Strike's script takes the release's tag first, because some
 releases continue an earlier release's build and the script takes that
@@ -652,6 +655,13 @@ page's checks printed what it says, in 14 minutes. LINK under that
 libfaketime stopped at the server's first link until
 `FAKETIME_DISABLE_SHM=1` was set.
 
+Zombie Edition 1.0 was added on 2026-12-02 the same way, with the same
+tools: its page in [rebuild/](rebuild/README.md) followed as written from a
+fresh clone of `main` with these pages and the branch gave both DLLs with
+the page's hashes and byte counts, and the page's checks printed what it
+says, in 14 minutes. The open beta, rebuilt from the same clone with the
+release argument the script now takes, came out as before.
+
 Not tested:
 - **Other Wine versions.** The T2DEF server and Survive in Catacombs 2's
   two DLLs are linked on Wine's builtin `msvcrt.dll`, and their import
@@ -659,7 +669,8 @@ Not tested:
   functions) depend on how that `qsort` orders equal elements. Only Wine 11.0's was tested; another version could order
   them differently. The other DLLs link on the discs' own runtime and
   shouldn't depend on Wine's, but were not tested elsewhere either. Zombie
-  Edition's were built with Debian's Wine 10.0 only.
+  Edition's were built with Debian's Wine 10.0 only, and 1.0's server links
+  on that Wine's builtin `msvcrt.dll`.
 - A Wine that is not a WoW64 build, other libfaketime versions, Windows.
 
 ## Older compilers (optional)

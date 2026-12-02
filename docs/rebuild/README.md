@@ -10,7 +10,8 @@ the retail builds had. Do these shared steps once, then follow a mod's page:
 [Counter-Strike](counter-strike.md) ·
 [Scientist Slaughterhouse](scientist-slaughterhouse.md) ·
 [Survive in Catacombs 1 and 2](survive-in-catacombs.md) ·
-[Zombie Edition (open beta)](zombie-edition.md)
+[Zombie Edition (open beta)](zombie-edition.md) ·
+[Zombie Edition 1.0](zombie-edition-1.0.md)
 
 Background (why each step is needed): [setup.md](../setup.md),
 [compilers.md](../compilers.md), [reproducing.md](../reproducing.md).
@@ -20,7 +21,8 @@ Background (why each step is needed): [setup.md](../setup.md),
 Wine (tested: 11.0, a WoW64 build), libfaketime's `faketime` (0.9.12),
 Python 3 (3.14), 7-Zip's `7z`, `cabextract`, `git`, `curl` and GNU
 coreutils; for Survive in Catacombs' and Zombie Edition's retail files
-also libarchive's `bsdtar` (3.8.10), which unpacks their RAR archives.
+also libarchive's `bsdtar` (3.8.10), which unpacks their RAR and ZIP
+archives.
 Package names vary by distribution.
 
 ## 2. Set the folders and get the repository

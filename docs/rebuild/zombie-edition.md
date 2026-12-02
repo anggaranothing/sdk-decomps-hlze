@@ -42,7 +42,7 @@ git clone https://github.com/anggaranothing/sdk-decomps-hlze "$MODS"
 
    ```sh
    cd "$MODS"
-   RETAIL=$WORK/retail/zombie-edition/zombie tools/release/zombie-edition.sh "$WORK/src/zombie-edition" "$WORK/build/zombie-edition"
+   RETAIL=$WORK/retail/zombie-edition/zombie tools/release/zombie-edition.sh beta "$WORK/src/zombie-edition" "$WORK/build/zombie-edition"
    ```
 
    The server's sources sit at `E:\SIERRA\SDKNew`, retail's path: drive

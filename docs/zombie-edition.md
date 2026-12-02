@@ -12,8 +12,8 @@ with Visual C++ 6.0 (VC6):
 - `cl_dlls/client.dll`, the client: the HUD, the class and mutation menus
   and the screen effects.
 
-The releases that followed (1.0, the 1.01 hotfix and 1.1) have other DLLs
-and are not covered here.
+The first full release, 1.0, has [its own page](zombie-edition-1.0.md);
+the 1.01 hotfix and 1.1 have other DLLs and are not covered yet.
 
 The branch [`hlze_beta`](../../../tree/hlze_beta) holds the reconstructed
 source of both. It is Valve's Half-Life SDK history up to the tag `v2.1`
@@ -199,7 +199,7 @@ From a checkout of `main`:
 
 ```sh
 git worktree add ../zombie hlze_beta    # or: git clone -b hlze_beta <repo> zombie
-VC_TOOLCHAINS=/path/to/toolchains tools/release/zombie-edition.sh ../zombie ../zombie-build
+VC_TOOLCHAINS=/path/to/toolchains tools/release/zombie-edition.sh beta ../zombie ../zombie-build
 ```
 
 - The third argument picks `server`, `client` or `both` (the default).
@@ -211,7 +211,7 @@ VC_TOOLCHAINS=/path/to/toolchains tools/release/zombie-edition.sh ../zombie ../z
 
   ```sh
   RETAIL=/path/to/zombie VC_TOOLCHAINS=/path/to/toolchains \
-      tools/release/zombie-edition.sh ../zombie ../zombie-build
+      tools/release/zombie-edition.sh beta ../zombie ../zombie-build
   ```
 
 For each DLL the script prints the path of the built file, its SHA-256,
@@ -656,8 +656,8 @@ functions closer, and what retail's dead code was is still not found. The
 build stays on the CD's runtime, on which its stand-ins were fitted: on
 Wine's builtin the client differs in 232,469 bytes.
 
-The work on the open beta stopped on 2026-12-01; the releases that followed
-come next.
+The work on the open beta stopped on 2026-12-01; it went on with
+[1.0](zombie-edition-1.0.md).
 
 ## Check it yourself
 
@@ -674,7 +674,7 @@ come next.
 
    ```sh
    RETAIL=$PWD/zombie VC_TOOLCHAINS=/path/to/toolchains \
-       tools/release/zombie-edition.sh ../zombie ../zombie-build
+       tools/release/zombie-edition.sh beta ../zombie ../zombie-build
    echo $?
    ```
 
