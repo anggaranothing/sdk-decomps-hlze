@@ -590,7 +590,11 @@ TYPEDESCRIPTION	CBaseEntity::m_SaveData[] =
 int CBaseEntity::Save( CSave &save )
 {
 	if ( save.WriteEntVars( "ENTVARS", pev ) )
+	{
+		ALERT( at_console, "Saving entity %s\n", STRING( pev->classname ) );
+
 		return save.WriteFields( "BASE", this, m_SaveData, ARRAYSIZE(m_SaveData) );
+	}
 
 	return 0;
 }

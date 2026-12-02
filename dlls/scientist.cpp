@@ -1236,7 +1236,7 @@ void CScientist :: Spawn( void )
 	m_bloodColor		= BLOOD_COLOR_RED;
 	pev->health			= gSkillData.scientistHealth;
 	pev->view_ofs		= Vector ( 0, 0, 50 );// position of the eyes relative to monster's origin.
-	m_flFieldOfView		= VIEW_FIELD_WIDE; // NOTE: we need a wide field of view so scientists will notice player and say hello
+	m_flFieldOfView		= VIEW_FIELD_NARROW; // 1.01: the wide field of view made NPCs notice the player from behind
 	m_MonsterState		= MONSTERSTATE_NONE;
 
 //	m_flDistTooFar		= 256.0;

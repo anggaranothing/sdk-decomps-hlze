@@ -75,11 +75,11 @@ public:
 			}
 			else if ( g > b )
 			{
-				r += 60; g += 130; b += 60;
+				r = r + 60; g = g + 130; b = b + 60;
 			}
 			else
 			{
-				r += 60; g += 60; b += 130;
+				r = r + 60; g = g + 60; b = b + 130;
 			}
 			setBgColor( r, g, b, a );
 			setFgColor( 0, 0, 0, 0 );
@@ -286,9 +286,7 @@ public:
 	void ShowRusherMenu()
 	{
 		gEngfuncs.Con_Printf( "Rusher menu\n" );
-		m_pClass[0]->setVisible( false );
-		m_pClass[1]->setVisible( false );
-		m_pClass[2]->setVisible( false );
+		HideClassButtons();
 		HideCrasherButtons();
 		ShowRusherButtons();
 		HideBreederButtons();

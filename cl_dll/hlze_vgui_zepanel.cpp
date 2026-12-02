@@ -70,14 +70,38 @@ int __MsgFunc_BuyKey( const char *pszName, int iSize, void *pbuf )
 			case 1:
 				g_pZEPanel->ShowTier3( 0 );
 				g_pZEPanel->m_pCrasher[1]->Highlight();
+				g_pZEPanel->m_pCrasher[2]->Dim();
+				g_pZEPanel->m_pCrasher[3]->Dim();
+				g_pZEPanel->m_pRusher[1]->Dim();
+				g_pZEPanel->m_pRusher[2]->Dim();
+				g_pZEPanel->m_pRusher[3]->Dim();
+				g_pZEPanel->m_pBreeder[1]->Dim();
+				g_pZEPanel->m_pBreeder[2]->Dim();
+				g_pZEPanel->m_pBreeder[3]->Dim();
 				break;
 			case 2:
 				g_pZEPanel->m_pRusher[1]->Highlight();
+				g_pZEPanel->m_pCrasher[1]->Dim();
+				g_pZEPanel->m_pCrasher[2]->Dim();
+				g_pZEPanel->m_pCrasher[3]->Dim();
+				g_pZEPanel->m_pRusher[2]->Dim();
+				g_pZEPanel->m_pRusher[3]->Dim();
+				g_pZEPanel->m_pBreeder[1]->Dim();
+				g_pZEPanel->m_pBreeder[2]->Dim();
+				g_pZEPanel->m_pBreeder[3]->Dim();
 				break;
 			case 3:
 				g_pZEPanel->ShowTier3( 6 );
 				g_pZEPanel->ShowTier3( 7 );
 				g_pZEPanel->m_pBreeder[1]->Highlight();
+				g_pZEPanel->m_pCrasher[1]->Dim();
+				g_pZEPanel->m_pCrasher[2]->Dim();
+				g_pZEPanel->m_pCrasher[3]->Dim();
+				g_pZEPanel->m_pRusher[1]->Dim();
+				g_pZEPanel->m_pRusher[2]->Dim();
+				g_pZEPanel->m_pRusher[3]->Dim();
+				g_pZEPanel->m_pBreeder[2]->Dim();
+				g_pZEPanel->m_pBreeder[3]->Dim();
 				break;
 			}
 			break;
@@ -87,13 +111,37 @@ int __MsgFunc_BuyKey( const char *pszName, int iSize, void *pbuf )
 			case 1:
 				g_pZEPanel->ShowTier3( 1 );
 				g_pZEPanel->m_pCrasher[2]->Highlight();
+				g_pZEPanel->m_pCrasher[1]->Dim();
+				g_pZEPanel->m_pCrasher[3]->Dim();
+				g_pZEPanel->m_pRusher[1]->Dim();
+				g_pZEPanel->m_pRusher[2]->Dim();
+				g_pZEPanel->m_pRusher[3]->Dim();
+				g_pZEPanel->m_pBreeder[1]->Dim();
+				g_pZEPanel->m_pBreeder[2]->Dim();
+				g_pZEPanel->m_pBreeder[3]->Dim();
 				break;
 			case 2:
 				g_pZEPanel->ShowTier3( 4 );
 				g_pZEPanel->m_pRusher[2]->Highlight();
+				g_pZEPanel->m_pCrasher[1]->Dim();
+				g_pZEPanel->m_pCrasher[2]->Dim();
+				g_pZEPanel->m_pCrasher[3]->Dim();
+				g_pZEPanel->m_pRusher[1]->Dim();
+				g_pZEPanel->m_pRusher[3]->Dim();
+				g_pZEPanel->m_pBreeder[1]->Dim();
+				g_pZEPanel->m_pBreeder[2]->Dim();
+				g_pZEPanel->m_pBreeder[3]->Dim();
 				break;
 			case 3:
 				g_pZEPanel->m_pBreeder[2]->Highlight();
+				g_pZEPanel->m_pCrasher[1]->Dim();
+				g_pZEPanel->m_pCrasher[2]->Dim();
+				g_pZEPanel->m_pCrasher[3]->Dim();
+				g_pZEPanel->m_pRusher[1]->Dim();
+				g_pZEPanel->m_pRusher[2]->Dim();
+				g_pZEPanel->m_pRusher[3]->Dim();
+				g_pZEPanel->m_pBreeder[1]->Dim();
+				g_pZEPanel->m_pBreeder[3]->Dim();
 				break;
 			}
 			break;
@@ -102,13 +150,37 @@ int __MsgFunc_BuyKey( const char *pszName, int iSize, void *pbuf )
 			{
 			case 1:
 				g_pZEPanel->m_pCrasher[3]->Highlight();
+				g_pZEPanel->m_pCrasher[1]->Dim();
+				g_pZEPanel->m_pCrasher[2]->Dim();
+				g_pZEPanel->m_pRusher[1]->Dim();
+				g_pZEPanel->m_pRusher[2]->Dim();
+				g_pZEPanel->m_pRusher[3]->Dim();
+				g_pZEPanel->m_pBreeder[1]->Dim();
+				g_pZEPanel->m_pBreeder[2]->Dim();
+				g_pZEPanel->m_pBreeder[3]->Dim();
 				break;
 			case 2:
 				g_pZEPanel->ShowTier3( 5 );
 				g_pZEPanel->m_pRusher[3]->Highlight();
+				g_pZEPanel->m_pCrasher[1]->Dim();
+				g_pZEPanel->m_pCrasher[2]->Dim();
+				g_pZEPanel->m_pCrasher[3]->Dim();
+				g_pZEPanel->m_pRusher[1]->Dim();
+				g_pZEPanel->m_pRusher[2]->Dim();
+				g_pZEPanel->m_pBreeder[1]->Dim();
+				g_pZEPanel->m_pBreeder[2]->Dim();
+				g_pZEPanel->m_pBreeder[3]->Dim();
 				break;
 			case 3:
 				g_pZEPanel->m_pBreeder[3]->Highlight();
+				g_pZEPanel->m_pCrasher[1]->Dim();
+				g_pZEPanel->m_pCrasher[2]->Dim();
+				g_pZEPanel->m_pCrasher[3]->Dim();
+				g_pZEPanel->m_pRusher[1]->Dim();
+				g_pZEPanel->m_pRusher[2]->Dim();
+				g_pZEPanel->m_pRusher[3]->Dim();
+				g_pZEPanel->m_pBreeder[1]->Dim();
+				g_pZEPanel->m_pBreeder[2]->Dim();
 				break;
 			}
 			break;
@@ -120,17 +192,38 @@ int __MsgFunc_BuyKey( const char *pszName, int iSize, void *pbuf )
 				g_pZEPanel->ShowTier3( 1 );
 				g_pZEPanel->m_pCrasher[1]->Highlight();
 				g_pZEPanel->m_pCrasher[2]->Highlight();
+				g_pZEPanel->m_pCrasher[3]->Dim();
+				g_pZEPanel->m_pRusher[1]->Dim();
+				g_pZEPanel->m_pRusher[2]->Dim();
+				g_pZEPanel->m_pRusher[3]->Dim();
+				g_pZEPanel->m_pBreeder[1]->Dim();
+				g_pZEPanel->m_pBreeder[2]->Dim();
+				g_pZEPanel->m_pBreeder[3]->Dim();
 				break;
 			case 2:
 				g_pZEPanel->ShowTier3( 4 );
 				g_pZEPanel->m_pRusher[1]->Highlight();
 				g_pZEPanel->m_pRusher[2]->Highlight();
+				g_pZEPanel->m_pCrasher[1]->Dim();
+				g_pZEPanel->m_pCrasher[2]->Dim();
+				g_pZEPanel->m_pCrasher[3]->Dim();
+				g_pZEPanel->m_pRusher[3]->Dim();
+				g_pZEPanel->m_pBreeder[1]->Dim();
+				g_pZEPanel->m_pBreeder[2]->Dim();
+				g_pZEPanel->m_pBreeder[3]->Dim();
 				break;
 			case 3:
 				g_pZEPanel->ShowTier3( 6 );
 				g_pZEPanel->ShowTier3( 7 );
 				g_pZEPanel->m_pBreeder[1]->Highlight();
 				g_pZEPanel->m_pBreeder[2]->Highlight();
+				g_pZEPanel->m_pCrasher[1]->Dim();
+				g_pZEPanel->m_pCrasher[2]->Dim();
+				g_pZEPanel->m_pCrasher[3]->Dim();
+				g_pZEPanel->m_pRusher[1]->Dim();
+				g_pZEPanel->m_pRusher[2]->Dim();
+				g_pZEPanel->m_pRusher[3]->Dim();
+				g_pZEPanel->m_pBreeder[3]->Dim();
 				break;
 			}
 			break;
@@ -141,17 +234,38 @@ int __MsgFunc_BuyKey( const char *pszName, int iSize, void *pbuf )
 				g_pZEPanel->ShowTier3( 0 );
 				g_pZEPanel->m_pCrasher[1]->Highlight();
 				g_pZEPanel->m_pCrasher[3]->Highlight();
+				g_pZEPanel->m_pCrasher[2]->Dim();
+				g_pZEPanel->m_pRusher[1]->Dim();
+				g_pZEPanel->m_pRusher[2]->Dim();
+				g_pZEPanel->m_pRusher[3]->Dim();
+				g_pZEPanel->m_pBreeder[1]->Dim();
+				g_pZEPanel->m_pBreeder[2]->Dim();
+				g_pZEPanel->m_pBreeder[3]->Dim();
 				break;
 			case 2:
 				g_pZEPanel->ShowTier3( 5 );
 				g_pZEPanel->m_pRusher[1]->Highlight();
 				g_pZEPanel->m_pRusher[3]->Highlight();
+				g_pZEPanel->m_pCrasher[1]->Dim();
+				g_pZEPanel->m_pCrasher[2]->Dim();
+				g_pZEPanel->m_pCrasher[3]->Dim();
+				g_pZEPanel->m_pRusher[2]->Dim();
+				g_pZEPanel->m_pBreeder[1]->Dim();
+				g_pZEPanel->m_pBreeder[2]->Dim();
+				g_pZEPanel->m_pBreeder[3]->Dim();
 				break;
 			case 3:
 				g_pZEPanel->ShowTier3( 6 );
 				g_pZEPanel->ShowTier3( 7 );
 				g_pZEPanel->m_pBreeder[1]->Highlight();
 				g_pZEPanel->m_pBreeder[3]->Highlight();
+				g_pZEPanel->m_pCrasher[1]->Dim();
+				g_pZEPanel->m_pCrasher[2]->Dim();
+				g_pZEPanel->m_pCrasher[3]->Dim();
+				g_pZEPanel->m_pRusher[1]->Dim();
+				g_pZEPanel->m_pRusher[2]->Dim();
+				g_pZEPanel->m_pRusher[3]->Dim();
+				g_pZEPanel->m_pBreeder[2]->Dim();
 				break;
 			}
 			break;
@@ -162,16 +276,37 @@ int __MsgFunc_BuyKey( const char *pszName, int iSize, void *pbuf )
 				g_pZEPanel->ShowTier3( 1 );
 				g_pZEPanel->m_pCrasher[2]->Highlight();
 				g_pZEPanel->m_pCrasher[3]->Highlight();
+				g_pZEPanel->m_pCrasher[1]->Dim();
+				g_pZEPanel->m_pRusher[1]->Dim();
+				g_pZEPanel->m_pRusher[2]->Dim();
+				g_pZEPanel->m_pRusher[3]->Dim();
+				g_pZEPanel->m_pBreeder[1]->Dim();
+				g_pZEPanel->m_pBreeder[2]->Dim();
+				g_pZEPanel->m_pBreeder[3]->Dim();
 				break;
 			case 2:
 				g_pZEPanel->ShowTier3( 4 );
 				g_pZEPanel->ShowTier3( 5 );
 				g_pZEPanel->m_pRusher[2]->Highlight();
 				g_pZEPanel->m_pRusher[3]->Highlight();
+				g_pZEPanel->m_pCrasher[1]->Dim();
+				g_pZEPanel->m_pCrasher[2]->Dim();
+				g_pZEPanel->m_pCrasher[3]->Dim();
+				g_pZEPanel->m_pRusher[1]->Dim();
+				g_pZEPanel->m_pBreeder[1]->Dim();
+				g_pZEPanel->m_pBreeder[2]->Dim();
+				g_pZEPanel->m_pBreeder[3]->Dim();
 				break;
 			case 3:
 				g_pZEPanel->m_pBreeder[2]->Highlight();
 				g_pZEPanel->m_pBreeder[3]->Highlight();
+				g_pZEPanel->m_pCrasher[1]->Dim();
+				g_pZEPanel->m_pCrasher[2]->Dim();
+				g_pZEPanel->m_pCrasher[3]->Dim();
+				g_pZEPanel->m_pRusher[1]->Dim();
+				g_pZEPanel->m_pRusher[2]->Dim();
+				g_pZEPanel->m_pRusher[3]->Dim();
+				g_pZEPanel->m_pBreeder[1]->Dim();
 				break;
 			}
 			break;
@@ -184,6 +319,12 @@ int __MsgFunc_BuyKey( const char *pszName, int iSize, void *pbuf )
 				g_pZEPanel->m_pCrasher[1]->Highlight();
 				g_pZEPanel->m_pCrasher[2]->Highlight();
 				g_pZEPanel->m_pCrasher[3]->Highlight();
+				g_pZEPanel->m_pRusher[1]->Dim();
+				g_pZEPanel->m_pRusher[2]->Dim();
+				g_pZEPanel->m_pRusher[3]->Dim();
+				g_pZEPanel->m_pBreeder[1]->Dim();
+				g_pZEPanel->m_pBreeder[2]->Dim();
+				g_pZEPanel->m_pBreeder[3]->Dim();
 				break;
 			case 2:
 				g_pZEPanel->ShowTier3( 4 );
@@ -191,6 +332,12 @@ int __MsgFunc_BuyKey( const char *pszName, int iSize, void *pbuf )
 				g_pZEPanel->m_pRusher[1]->Highlight();
 				g_pZEPanel->m_pRusher[2]->Highlight();
 				g_pZEPanel->m_pRusher[3]->Highlight();
+				g_pZEPanel->m_pCrasher[1]->Dim();
+				g_pZEPanel->m_pCrasher[2]->Dim();
+				g_pZEPanel->m_pCrasher[3]->Dim();
+				g_pZEPanel->m_pBreeder[1]->Dim();
+				g_pZEPanel->m_pBreeder[2]->Dim();
+				g_pZEPanel->m_pBreeder[3]->Dim();
 				break;
 			case 3:
 				g_pZEPanel->ShowTier3( 6 );
@@ -198,6 +345,12 @@ int __MsgFunc_BuyKey( const char *pszName, int iSize, void *pbuf )
 				g_pZEPanel->m_pBreeder[1]->Highlight();
 				g_pZEPanel->m_pBreeder[2]->Highlight();
 				g_pZEPanel->m_pBreeder[3]->Highlight();
+				g_pZEPanel->m_pCrasher[1]->Dim();
+				g_pZEPanel->m_pCrasher[2]->Dim();
+				g_pZEPanel->m_pCrasher[3]->Dim();
+				g_pZEPanel->m_pRusher[1]->Dim();
+				g_pZEPanel->m_pRusher[2]->Dim();
+				g_pZEPanel->m_pRusher[3]->Dim();
 				break;
 			}
 			break;
@@ -206,19 +359,18 @@ int __MsgFunc_BuyKey( const char *pszName, int iSize, void *pbuf )
 			break;
 		}
 
+		g_pZEPanel->m_pTier3[0]->Dim();
+		g_pZEPanel->m_pTier3[1]->Dim();
+		g_pZEPanel->m_pTier3[2]->Dim();
+		g_pZEPanel->m_pTier3[3]->Dim();
+		g_pZEPanel->m_pTier3[4]->Dim();
+		g_pZEPanel->m_pTier3[5]->Dim();
+		g_pZEPanel->m_pTier3[6]->Dim();
+		g_pZEPanel->m_pTier3[7]->Dim();
+		g_pZEPanel->m_pTier3[8]->Dim();
+
 		switch ( iTier3 )
 		{
-		case 0:
-			g_pZEPanel->m_pTier3[0]->Dim();
-			g_pZEPanel->m_pTier3[1]->Dim();
-			g_pZEPanel->m_pTier3[2]->Dim();
-			g_pZEPanel->m_pTier3[3]->Dim();
-			g_pZEPanel->m_pTier3[4]->Dim();
-			g_pZEPanel->m_pTier3[5]->Dim();
-			g_pZEPanel->m_pTier3[6]->Dim();
-			g_pZEPanel->m_pTier3[7]->Dim();
-			g_pZEPanel->m_pTier3[8]->Dim();
-			break;
 		case 1:
 			switch ( g_iZEClass )
 			{

@@ -420,6 +420,8 @@ public:
 	float flShieldTime;
 	bool bShieldOn;
 	bool bCanGalluc;
+	int t2;							// weapon rows sent to the client (1.01)
+	int t3;
 };
 
 #define AUTOAIM_2DEGREES  0.0348994967025

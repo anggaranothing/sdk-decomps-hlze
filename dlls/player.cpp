@@ -109,6 +109,8 @@ TYPEDESCRIPTION	CBasePlayer::m_playerSaveData[] =
 	DEFINE_FIELD( CBasePlayer, flShieldTime, FIELD_TIME ),
 	DEFINE_FIELD( CBasePlayer, bShieldOn, FIELD_BOOLEAN ),
 	DEFINE_FIELD( CBasePlayer, bCanGalluc, FIELD_INTEGER ),
+	DEFINE_FIELD( CBasePlayer, t2, FIELD_INTEGER ),
+	DEFINE_FIELD( CBasePlayer, t3, FIELD_INTEGER ),
 
 	DEFINE_FIELD( CBasePlayer, m_flFlashLightTime, FIELD_TIME ),
 	DEFINE_FIELD( CBasePlayer, m_iFlashBattery, FIELD_INTEGER ),
@@ -1665,7 +1667,7 @@ void CBasePlayer::SetAnimation( PLAYER_ANIM playerAnim )
 
 					if ( pEntity->pev->skin != 3 )
 					{
-						pEntity->pev->iuser4 = pEntity->pev->skin;
+						pEntity->pev->iuser3 = pEntity->pev->skin;
 						pEntity->pev->skin = 3;
 					}
 				}
@@ -1677,7 +1679,7 @@ void CBasePlayer::SetAnimation( PLAYER_ANIM playerAnim )
 					pEntity->pev->rendercolor.z = 0;
 
 					if ( pEntity->pev->skin == 3 )
-						pEntity->pev->skin = pEntity->pev->iuser4;
+						pEntity->pev->skin = pEntity->pev->iuser3;
 				}
 
 				pEntity->pev->renderamt = 125;
@@ -3605,6 +3607,8 @@ void CBasePlayer::Spawn( void )
 	BrBabyCrab			= FALSE;
 	BrRessurect			= FALSE;
 	BrDummy				= FALSE;
+	t2					= 0;
+	t3					= 0;
 
 	m_flScreamTime			= gpGlobals->time;
 	HPRegenTime				= gpGlobals->time + 10;
@@ -4733,23 +4737,24 @@ void CBasePlayer::ItemPostFrame()
 
 		if ( (pev->weapons & (1<<WEAPON_CRABSUIT)) && !IsHeadCrabNow )
 		{
-			int iTier1, iTier2;
+			t2 = 0;
+			t3 = 0;
 
 			if ( !CrRegeneration && !RuLongJump && !BrAmmoUp )
 			{
 				if ( !CrArmorUp && !RuSilentWalk && !BrBarnacle )
 				{
 					if ( !CrAcidThrow && !RuIgnoreArmor && !BrZomFollow )
-						iTier1 = 0;
+						t2 = 0;
 					else
-						iTier1 = 3;
+						t2 = 3;
 				}
 				else
 				{
 					if ( !CrAcidThrow && !RuIgnoreArmor && !BrZomFollow )
-						iTier1 = 2;
+						t2 = 2;
 					else
-						iTier1 = 6;
+						t2 = 6;
 				}
 			}
 			else
@@ -4757,16 +4762,16 @@ void CBasePlayer::ItemPostFrame()
 				if ( !CrArmorUp && !RuSilentWalk && !BrBarnacle )
 				{
 					if ( !CrAcidThrow && !RuIgnoreArmor && !BrZomFollow )
-						iTier1 = 1;
+						t2 = 1;
 					else
-						iTier1 = 5;
+						t2 = 5;
 				}
 				else
 				{
 					if ( !CrAcidThrow && !RuIgnoreArmor && !BrZomFollow )
-						iTier1 = 4;
+						t2 = 4;
 					else
-						iTier1 = 7;
+						t2 = 7;
 				}
 			}
 
@@ -4775,16 +4780,16 @@ void CBasePlayer::ItemPostFrame()
 				if ( !Cr30Percent && !RuStealth && !BrRessurect )
 				{
 					if ( !CrRockets && !RuCriticalStrike && !BrDummy )
-						iTier2 = 0;
+						t3 = 0;
 					else
-						iTier2 = 3;
+						t3 = 3;
 				}
 				else
 				{
 					if ( !CrRockets && !RuCriticalStrike && !BrDummy )
-						iTier2 = 2;
+						t3 = 2;
 					else
-						iTier2 = 6;
+						t3 = 6;
 				}
 			}
 			else
@@ -4792,24 +4797,24 @@ void CBasePlayer::ItemPostFrame()
 				if ( !Cr30Percent && !RuStealth && !BrRessurect )
 				{
 					if ( !CrRockets && !RuCriticalStrike && !BrDummy )
-						iTier2 = 1;
+						t3 = 1;
 					else
-						iTier2 = 5;
+						t3 = 5;
 				}
 				else
 				{
 					if ( !CrRockets && !RuCriticalStrike && !BrDummy )
-						iTier2 = 4;
+						t3 = 4;
 					else
-						iTier2 = 7;
+						t3 = 7;
 				}
 			}
 
 			MESSAGE_BEGIN( MSG_ONE, gmsgBuyKey, NULL, pev );
 				WRITE_BYTE( Experience );
 				WRITE_BYTE( zombieclass );
-				WRITE_BYTE( iTier1 );
-				WRITE_BYTE( iTier2 );
+				WRITE_BYTE( t2 );
+				WRITE_BYTE( t3 );
 			MESSAGE_END();
 		}
 	}

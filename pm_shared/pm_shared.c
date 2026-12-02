@@ -310,6 +310,10 @@ void PM_PlayStepSound( int step, float fvol )
 	if ( pmove->multiplayer && ( !g_onladder && Length( hvel ) <= 220 ) )
 		return;
 
+	// Zombie Edition 1.01: headcrabs and the silent walkers make no step sound
+	if ( pmove->iuser4 == 1 || pmove->iuser4 == 5 || pmove->iuser4 == 6 )
+		return;
+
 	// irand - 0,1 for right foot, 2,3 for left foot
 	// used to alternate left and right foot
 	// FIXME, move to player state
@@ -622,6 +626,9 @@ void PM_UpdateStepSound( void )
 		{
 			fvol *= 0.35;
 		}
+
+		if ( pmove->iuser4 == 1 || pmove->iuser4 == 5 || pmove->iuser4 == 6 )
+			fvol = 0;
 
 		PM_PlayStepSound( step, fvol );
 	}

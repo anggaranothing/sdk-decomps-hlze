@@ -725,8 +725,7 @@ void CBarney :: Shoot ( void )
 
 	UTIL_MakeVectors ( pev->angles );
 
-	// sic: 1.00 works out a shell velocity here, but fires nothing
-	Vector	vecShellVelocity = gpGlobals->v_right * RANDOM_FLOAT(40,90) + gpGlobals->v_up * RANDOM_FLOAT(75,200) + gpGlobals->v_forward * RANDOM_FLOAT(-40, 40);
+	FireBullets( 1, vecShootOrigin, vecShootDir, VECTOR_CONE_15DEGREES, 2048, BULLET_MONSTER_MP5, 4, 0, 0 );
 
 	pev->effects |= EF_MUZZLEFLASH;
 
@@ -972,7 +971,8 @@ void CBarney :: Shotgun ( void )
 		return;
 	}
 
-	Vector vecShootOrigin;	// sic: never set
+	Vector vecShootOrigin, vecShootAngles;
+	GetAttachment( 2, vecShootOrigin, vecShootAngles );
 	Vector vecShootDir = ShootAtEnemy( vecShootOrigin );
 
 	UTIL_MakeVectors ( pev->angles );
@@ -1103,7 +1103,7 @@ void CBarney :: Spawn()
 	pev->health			= gSkillData.barneyHealth;
 	pev->view_ofs		= Vector ( 0, 0, 50 );// position of the eyes relative to monster's origin.
 	// Zombie Edition
-	m_flFieldOfView		= VIEW_FIELD_WIDE; // NOTE: we need a wide field of view so npc will notice player and say hello
+	m_flFieldOfView		= VIEW_FIELD_NARROW; // 1.01: the wide field of view made NPCs notice the player from behind
 	m_MonsterState		= MONSTERSTATE_NONE;
 
 	pev->body			= 0; // gun in holster

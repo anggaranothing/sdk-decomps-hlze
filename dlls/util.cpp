@@ -1988,7 +1988,7 @@ void CSave :: WriteFunction( const char *pname, const int *data, int count )
 	if ( functionName )
 		BufferField( pname, strlen(functionName) + 1, functionName );
 	else
-		ALERT( at_error, "Invalid function pointer in entity!" );
+		ALERT( at_error, "Invalid function pointer in %s!", STRING( 0 ) );
 }
 
 
