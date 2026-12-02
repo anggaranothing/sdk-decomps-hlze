@@ -479,17 +479,8 @@ void CHeadCrab :: LeapTouch ( CBaseEntity *pOther )
 
 			SpawnBlood( pev->origin, BLOOD_COLOR_RED, 50 );
 
-			Vector vecForward;
-			vecForward = RANDOM_FLOAT( -1, 1 ) * 0.6 * gpGlobals->v_forward;
-			Vector vecRight;
-#ifndef HLZE_NO_SIC
-			vecRight = RANDOM_FLOAT( -1, 1 ) * 0.6 * ( gpGlobals ? gpGlobals : gpGlobals )->v_right;	// sic: a stand-in; through ?: VC6 reads v_right off gpGlobals directly, like retail
-			UTIL_TraceLine( pOther->pev->origin + Vector( 0, 0, 64 ), ( pOther->pev ? pOther->pev : pOther->pev )->origin + ( vecForward + ( vecRight - Vector( 0, 0, 1 ) ) ) * 256, ignore_monsters, ENT(pev), &tr );
-			// sic: the ?: stand-in above keeps the address of pOther->pev->origin out of a register, like retail
-#else
-			vecRight = RANDOM_FLOAT( -1, 1 ) * 0.6 * gpGlobals->v_right;
-			UTIL_TraceLine( pOther->pev->origin + Vector( 0, 0, 64 ), pOther->pev->origin + ( vecForward + ( vecRight - Vector( 0, 0, 1 ) ) ) * 256, ignore_monsters, ENT(pev), &tr );
-#endif
+			Vector vecDir = ( RANDOM_FLOAT( -1, 1 ) * 0.6 * gpGlobals->v_right - Vector( 0, 0, 1 ) ) + RANDOM_FLOAT( -1, 1 ) * 0.6 * gpGlobals->v_forward;
+			UTIL_TraceLine( pOther->pev->origin + Vector( 0, 0, 64 ), pOther->pev->origin + vecDir * 256, ignore_monsters, ENT(pev), &tr );
 
 			if ( tr.flFraction != 1.0 )
 				UTIL_BloodDecalTrace( &tr, BLOOD_COLOR_RED );
