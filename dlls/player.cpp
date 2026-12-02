@@ -2169,7 +2169,9 @@ void CBasePlayer::Jump()
 		pev->velocity.Length() > 50 && RuLongJump )
 	{
 		// Zombie Edition: a scream one time in four
-		if ( !RANDOM_LONG( 0, 3 ) && m_flScreamTime < gpGlobals->time )
+		if ( RANDOM_LONG( 0, 3 ) )
+			EMIT_SOUND( ENT(pev), CHAN_BODY, "player/leap1.wav", 1, ATTN_NORM );
+		else if ( m_flScreamTime < gpGlobals->time )
 		{
 			EMIT_SOUND( ENT(pev), CHAN_VOICE, "player/fz_scream1.wav", 1, ATTN_NORM );
 			m_flScreamTime = gpGlobals->time + 6.0;
