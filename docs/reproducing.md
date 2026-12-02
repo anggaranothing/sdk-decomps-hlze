@@ -479,7 +479,11 @@ header inlines where VC6 emits them when the file creates the `.pch` from
 its own list. Its PDB (age 1038) records a long build history, but not
 which builds. 1.0's server adds `barney` and `combat` (`597ff8c`), and
 1.01's keeps four of the nine (`barney`, `client`, `effects`,
-`hlze_babycrab`; `b866876`).
+`hlze_babycrab`; `b866876`). 1.01's client project has no `/YX`, but
+gives it to four files (`hl_baseentity`, `hl_weapons`, `hl_wpn_glock`,
+`ammo`; `edf98e8`): retail has their header inlines where a build with a
+`.pch` puts them, and every other object's where 1.0's full build
+without one does.
 
 Point of View needs neither: a full build gives every object, including
 `ammo.obj`, whose file creates the client's `.pch`.
@@ -747,5 +751,6 @@ lines).
 | Zombie Edition 1.01 server | 1,157 links at the final time between the first and the last | only the count and the two end times are known; 1.0's PDB with 32 more links |
 | Zombie Edition 1.01 server | per-file `/Fp` for four files in `hl.dsp` | four objects show `.pch` states a full build doesn't give, and five of 1.0's nine the shared one again; the history that gave them is not known |
 | Zombie Edition 1.01 server | Wine 10.0 (Debian's) and its builtin `msvcrt.dll` | as for 1.0 |
+| Zombie Edition 1.01 client | per-file `/YX` for four files in `cl_dll.dsp` | four objects show a `.pch` build's header inline order, the others 1.0's full build without one; the history that gave them is not known |
 | Zombie Edition open beta, both, and 1.0 and 1.01 clients | Wine 10.0 (Debian's) and LINK on the VC6 CD's `MSVCRT.DLL` | the import lists point to a later runtime whose `qsort` breaks ties like Wine's builtin, as Windows XP SP3's does; the client's stand-ins were fitted with the CD's, and none found with the later sort gives retail's kept copies |
 | Scientist Slaughterhouse, both | the compiler at `C:\Microsoft Visual Studio\VC98` and `TMP` at `C:\DOCUME~1\ADMINI~1\LOCALS~1\Temp` | the install root fits the source tree's path (`...\MyProjects\Source Code`), the `TMP` path is a guess (Windows 2000's and XP's for the Administrator); only the lengths reach the image, through the client's RTTI order, and the source's stand-in pads are tuned to them |

@@ -9,23 +9,27 @@ build covers both.
 
 The branch [`hlze_1.0.1`](../../../tree/hlze_1.0.1) holds the reconstructed
 source of both. It is [`hlze_1.0.0`](../../../tree/hlze_1.0.0) at `9fe6b74`
-plus four commits, in two pairs. Each pair is a code commit followed by a
+plus six commits, in three pairs. Each pair is a code commit followed by a
 `// sic` commit with the stand-ins that place the code:
 
 - `1f205e2` and `5898170`: the 1.01 code, and the stand-in that places its
   last client function;
 - `1738f2f` and `b866876`: two exports and one function that retail 1.01's
-  server shows, and the stand-ins that place the server's code.
+  server shows, and the stand-ins that place the server's code;
+- `c9841d6` and `edf98e8`: the client's panel constructor where retail's
+  object shows it, and the `.pch` states and stand-ins that place the
+  client's code.
 
-This page describes `b866876`, the head of the branch, and only what
+This page describes `edf98e8`, the head of the branch, and only what
 differs from 1.0. The rest is on [1.0's page](zombie-edition-1.0.md) and
 [the open beta's page](zombie-edition.md).
 
 ## Status
 
 The server rebuilds identical to retail. The client doesn't yet: every
-function compiles to retail's code, but 261,567 of its 421,888 bytes
-differ, for 1.0's reason ([What is left](#what-is-left)).
+function compiles to retail's code and every object has its functions in
+retail's order, but 157,218 of its 421,888 bytes differ, for 1.0's reason
+([What is left](#what-is-left)).
 
 | | Server | Client |
 |---|---|---|
@@ -34,20 +38,21 @@ differ, for 1.0's reason ([What is left](#what-is-left)).
 | Linked (PE time stamp, UTC) | 2008-11-22 14:59:50 | 2008-11-22 11:43:50 |
 | Project | `dlls/hl.dsp`, "hl - Win32 Profile" | `cl_dll/cl_dll.dsp`, "cl_dll - Win32 Release" |
 | Retail SHA-256 | `0b1cbc9788f513626b3e45c5e9ca1d1bf5148f77d90665b85b868919deb506d7` | `3eac040e7096ce7b1a51fc76c4b44e1fcbb36b38135e37fea8de4d547a1e6925` |
-| Rebuilt SHA-256 | the same | `b1a27cf1719f973537cff90b2c40c2adf29471e092a2414660dee2a92b7e3964` |
-| Result | **identical** | 261,567 bytes differ |
+| Rebuilt SHA-256 | the same | `818874f88f7879d970baf0dbb4c660ecd7c5e2cbadd4e2fe129174edb2dc2194` |
+| Result | **identical** | 157,218 bytes differ |
 | First identical at | `b866876` | not yet |
 
-Verified on 2026-12-02 with a release build of `b866876`, by SHA-256 and
+Verified on 2026-12-03 with a release build of `edf98e8`, by SHA-256 and
 `cmp`.
 
 Equal to retail in the client: the size, the time stamp, the Rich header,
-the position of the PE header and the section sizes. The differing bytes:
+the entry point, the position of the PE header and the sections' sizes in
+the file. The differing bytes:
 
-- **Client, 261,567:** 2 in the headers (the entry point, 32 bytes before
-  retail's, and the size of the relocation directory, 16 bytes more than
-  retail's), 232,913 in `.text`, 2,425 in `.rdata`, 2,060 in `.data` and
-  24,167 in `.reloc`. Nearly all are addresses of code that sits elsewhere
+- **Client, 157,218:** 2 in the headers (the size of the relocation
+  directory, 8 bytes more than retail's, and `.text`'s virtual size, 16
+  bytes more), 135,869 in `.text`, 1,600 in `.rdata`, 850 in `.data` and
+  18,897 in `.reloc`. Nearly all are addresses of code that sits elsewhere
   than in retail ([What is left](#what-is-left)).
 
 ## What changed from 1.0
@@ -124,21 +129,24 @@ is as for the open beta. The script does 1.0's steps with 1.01's values:
   1.01's PDB is 1.0's file (same path and signature) with 32 more links,
   made within a day. The server's LINK runs on Wine's builtin
   `msvcrt.dll`, as for 1.0 ([why](zombie-edition-1.0.md#rebuilding)).
-- **Client:** a full build of 60 sources without `/YX`, LINK at
-  2008-11-22 11:43:50 UTC, on the CD's runtime.
+- **Client:** a full build of 60 sources, LINK at 2008-11-22 11:43:50
+  UTC, on the CD's runtime. Four sources compile with `/YX`, which
+  `cl_dll.dsp` gives them; the rest without, as for 1.0
+  ([below](#what-in-the-source-is-not-known-from-retail)).
 
 Both DLLs take about 16 minutes on our machine, most of it the server's
 links. Expected output: the server `identical to retail`, SHA-256
 `0b1cbc9788f513626b3e45c5e9ca1d1bf5148f77d90665b85b868919deb506d7`; the
 client `differs from retail`, SHA-256
-`b1a27cf1719f973537cff90b2c40c2adf29471e092a2414660dee2a92b7e3964`, and
-`261567 of 421888 bytes differ`. Exit code 1, because the client is not
+`818874f88f7879d970baf0dbb4c660ecd7c5e2cbadd4e2fe129174edb2dc2194`, and
+`157218 of 421888 bytes differ`. Exit code 1, because the client is not
 identical.
 
 [Building without the stand-ins](zombie-edition.md#building-without-the-stand-ins)
 works the same way: `HLZE_NO_SIC` leaves out the open beta's, 1.0's and
 1.01's stand-ins. The server then matches 3,437 of its 3,445 game
-functions, and the code around them moves.
+functions, and the code around them moves. The client's four `/YX`
+sources and the left-out `Game_GetOrientation` stay, as in the open beta.
 
 ## What in the source is not known from retail
 
@@ -163,10 +171,40 @@ replaces here:
 - **`CWeaponCycler::UseDecrement`** is defined in the class above
   `iItemSlot`, not at the end of `h_cycler.cpp` as in 1.0: retail 1.01
   emits it there (`1738f2f`). Its code is the same.
-- **The client's stand-in.** `5898170` gives `__MsgFunc_T1Chckd` one free
-  inline site instead of 1.0's two: with the Rusher menu going through
-  `HideClassButtons`, that is what makes VC6 inline the first two button
-  groups of each menu, as retail does.
+- **The client's inliner stand-in.** `5898170` gives `__MsgFunc_T1Chckd`
+  one free inline site instead of 1.0's two: with the Rusher menu going
+  through `HideClassButtons`, that is what makes VC6 inline the first two
+  button groups of each menu, as retail does.
+- **The client's `.pch` states.** 1.0's client is a full build without
+  `/YX`. In 1.01, `cl_dll.dsp` gives four files `/YX` in the Release
+  configuration: `hl_baseentity.cpp`, `hl_weapons.cpp`, `hl_wpn_glock.cpp`
+  and `ammo.cpp` (`edf98e8`). Retail 1.01's objects for these four have
+  their header inline functions where VC6 emits them in a build with a
+  `.pch`, and every other object has them where 1.0's build does. The
+  first three are the client files that include `player.h`, which 1.01
+  changed; why `ammo.cpp` was built that way, and which builds they were,
+  is not known. `/YX` for the whole project puts the VGUI
+  objects out of order (14 of `vgui_TeamFortressViewport.obj`'s
+  functions).
+- **The client's layout stand-ins.** With those states, two of the open
+  beta's stand-ins return (`edf98e8`): `HLZE_AmmoStandIn`, 37 empty
+  statements in `ammo.cpp` (35 to 38 give retail's order; compiling
+  `ammo.cpp` twice, against the `.pch` its first compile made, puts 8 of
+  its functions out of place instead), and SDK 2.1's
+  `Game_GetOrientation`, which 1.0 had back, left out of `hl_weapons.cpp`
+  again, so that `CBaseEntity::BodyTarget` and `Illumination` come after
+  `HUD_PostRunCmd`. Leaving out `Game_GetSequence` instead gives that
+  order too, but then LINK keeps fewer of retail's copies of identical
+  functions (about 57,000 more bytes differ). `HLZE_UtilStandIn` has the
+  open beta's two more copy lines again, 35 absolute fixups: LINK counts
+  dead functions in `.reloc`'s virtual size, and without
+  `Game_GetOrientation`'s two fixups these keep it at retail's 0x8fa4.
+- **`CZEPanel`'s constructor** is defined in its class in
+  `hlze_vgui_zepanel.h`, not out of line in `vgui_TeamFortressViewport.cpp`
+  (`c9841d6`). Retail emits `CViewPortInputHandler::mousePressed` after
+  the panel's functions, and VC6 does so only when the constructor is a
+  header inline function. Its code is the same. Retail 1.0's object has
+  the same order ([What is left](#what-is-left)).
 - **`CZEButton::Highlight` is written long-hand** (`r = r + 60`), like
   `Dim`. It compiles to the same code as `r += 60`, but it makes the
   function bigger to VC6's inliner, and only then does `BuyKey` inline the
@@ -189,7 +227,8 @@ whose results are not used (`dlls/player.cpp`, `dlls/zombie.cpp`).
 ## How far it got
 
 1.01's code was ported from 1.0's reconstruction function by function,
-against retail 1.01, then placed (2026-12-02). Bytes from release builds:
+against retail 1.01, then placed (2026-12-02 and 03). Bytes from release
+builds:
 
 | Commit | Server: game functions matching | Client functions | Server: bytes differing | Client: bytes differing |
 |---|---|---|---|---|
@@ -198,11 +237,20 @@ against retail 1.01, then placed (2026-12-02). Bytes from release builds:
 | `5898170` | 3,445 of 3,445 | all | 87,001 | 261,567 |
 | `1738f2f` | 3,445 of 3,445, export table complete | all | 70,239 | 261,567 |
 | `b866876` | 3,445 of 3,445 | all | **0** | 261,567 |
+| `c9841d6` | 3,445 of 3,445 | all | **0** | 260,346 |
+| `edf98e8` | 3,445 of 3,445 | all | **0** | 157,218 |
 
 After `5898170` every server function matched, yet 87,001 bytes differed.
 The two missing exports made `.rdata` 0x68 bytes short, and 87 functions in
 seven objects sat at other places inside their objects: small header inline
 functions emitted before or after a neighbour.
+
+The client had the same kind of misplaced functions: at `b866876`, 59 in six
+objects, 30 of them in `ammo.obj` and 24 in `hl_weapons.obj`, the rest in
+`hl_baseentity.obj`, `hl_wpn_glock.obj`, `vgui_TeamFortressViewport.obj`
+and the C runtime's `frame.obj`. `c9841d6` places the viewport's and
+`edf98e8` the others. 528 client functions then sit at retail's address,
+against 94 before.
 
 The last client function, `__MsgFunc_BuyKey` (11,344 bytes), took the
 longest: retail inlines 37 of its 182 `Dim` and `Highlight` calls and two
@@ -212,8 +260,20 @@ that ([above](#what-in-the-source-is-not-known-from-retail)).
 ## What is left
 
 **The client's kept copies.** As in 1.0: every client function compiles
-to retail's code, but LINK keeps other copies of identical functions than
-retail's, and the code around them moves.
+to retail's code, and every object has its functions in retail's order,
+but LINK keeps other copies of identical functions than retail's, and the
+code around them moves. As for the open beta, the copies follow from
+LINK's sort of all identical functions, dead ones included, so they depend
+on dead code the image doesn't show. Searches for one dead function, like
+`HLZE_UtilStandIn`'s, found none that gives retail's copies in both 1.01
+and 1.0.
+
+**1.0's client.** Retail 1.0's viewport object has the same constructor
+order. 1.0's tree with the constructor in its class and without
+`Game_GetOrientation` also has every object in retail 1.0's order, but its
+release build moves further from retail (237,886 bytes differ instead of
+207,848) because LINK keeps other copies. So `hlze_1.0.0` doesn't have
+these changes yet.
 
 ## Check it yourself
 
@@ -250,8 +310,8 @@ retail's, and the code around them moves.
        END { for (s in n) print s, n[s] }'
    ```
 
-   Expected, in some order: headers 2, `.text` 232913, `.rdata` 2425,
-   `.data` 2060, `.reloc` 24167. `cmp` counts from 1, hence
+   Expected, in some order: headers 2, `.text` 135869, `.rdata` 1600,
+   `.data` 850, `.reloc` 18897. `cmp` counts from 1, hence
    `$1 - 1`; the bounds are the sections' file offsets.
 
 4. The parts besides code:

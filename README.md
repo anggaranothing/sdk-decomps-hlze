@@ -32,7 +32,7 @@ Gunman Chronicles on 2026-11-26, when its client became identical: both
 DLLs from a fresh clone of its branch. Zombie Edition's open beta on
 2026-12-02: both DLLs from its branch at 36b4a9b, neither identical yet;
 1.0 on 2026-12-02: both DLLs from its branch at 9fe6b74, the server
-identical. 1.01 on 2026-12-02: both DLLs from its branch at b866876, the server
+identical. 1.01 on 2026-12-03: both DLLs from its branch at edf98e8, the server
 identical.
 
 | Mod | Branch | Server DLL | Client DLL | Details |
@@ -47,7 +47,7 @@ identical.
 | Survive in Catacombs 1 and 2 (one tree) | [`sic`](../../tree/sic) | `sic.dll`, `bloodbath.dll`: **both identical** | `client.dll`: **both identical** | [docs/survive-in-catacombs.md](docs/survive-in-catacombs.md) |
 | Zombie Edition (open beta) | [`hlze_beta`](../../tree/hlze_beta) | `hl.dll`: 788,273 of 1,114,167 bytes differ | `client.dll`: 121,641 of 413,696 bytes differ | [docs/zombie-edition.md](docs/zombie-edition.md) |
 | Zombie Edition 1.0 | [`hlze_1.0.0`](../../tree/hlze_1.0.0) | `hl.dll`: **identical** | `client.dll`: 207,848 of 417,792 bytes differ | [docs/zombie-edition-1.0.md](docs/zombie-edition-1.0.md) |
-| Zombie Edition 1.01 (and 1.1) | [`hlze_1.0.1`](../../tree/hlze_1.0.1) | `hl.dll`: **identical** | `client.dll`: 261,567 of 421,888 bytes differ | [docs/zombie-edition-1.01.md](docs/zombie-edition-1.01.md) |
+| Zombie Edition 1.01 (and 1.1) | [`hlze_1.0.1`](../../tree/hlze_1.0.1) | `hl.dll`: **identical** | `client.dll`: 157,218 of 421,888 bytes differ | [docs/zombie-edition-1.01.md](docs/zombie-edition-1.01.md) |
 
 SHA-256 of the retail files of the first five mods, Scientist
 Slaughterhouse, Survive in Catacombs and Zombie Edition 1.0's and 1.01's
