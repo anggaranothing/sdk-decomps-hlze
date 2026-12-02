@@ -172,5 +172,7 @@ void HLZE_UtilStandIn( int *p )
 	p[24] = q[24];
 	p[25] = q[25];
 	p[26] = q[26];
+	p[27] = q[27];
+	p[28] = q[28];
 }
 #endif

@@ -122,6 +122,15 @@ SOURCE=.\hlze_hud_exp.cpp
 # Begin Source File
 
 SOURCE=.\hl\hl_baseentity.cpp
+
+!IF  "$(CFG)" == "cl_dll - Win32 Release"
+
+# ADD CPP /YX
+
+!ELSEIF  "$(CFG)" == "cl_dll - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
@@ -134,15 +143,42 @@ SOURCE=.\hl\hl_objects.cpp
 # Begin Source File
 
 SOURCE=.\hl\hl_weapons.cpp
+
+!IF  "$(CFG)" == "cl_dll - Win32 Release"
+
+# ADD CPP /YX
+
+!ELSEIF  "$(CFG)" == "cl_dll - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
 SOURCE=..\dlls\wpn_shared\hl_wpn_glock.cpp
+
+!IF  "$(CFG)" == "cl_dll - Win32 Release"
+
+# ADD CPP /YX
+
+!ELSEIF  "$(CFG)" == "cl_dll - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # End Group
 # Begin Source File
 
 SOURCE=.\ammo.cpp
+
+!IF  "$(CFG)" == "cl_dll - Win32 Release"
+
+# ADD CPP /YX
+
+!ELSEIF  "$(CFG)" == "cl_dll - Win32 Debug"
+
+!ENDIF 
+
 # End Source File
 # Begin Source File
 
