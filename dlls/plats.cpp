@@ -1159,54 +1159,6 @@ void CFuncTrackTrain :: UpdateSound( void )
 }
 
 
-#ifndef HLZE_NO_SIC
-// sic: a stand-in for text retail had here (name and body ours). An unused
-// inline compiles to nothing; its IL only moves where VC6 emits the header
-// inline functions this file needs (see the commit that added it).
-inline void HLZE_PlatsStandIn( int *p )
-{
-	p[0] = p[1] * 2 + p[2];
-	p[1] = p[2] * 2 + p[3];
-	p[2] = p[3] * 2 + p[4];
-	p[3] = p[4] * 2 + p[5];
-	p[4] = p[5] * 2 + p[6];
-	p[5] = p[6] * 2 + p[7];
-	p[6] = p[7] * 2 + p[8];
-	p[7] = p[8] * 2 + p[9];
-	p[8] = p[9] * 2 + p[10];
-	p[9] = p[10] * 2 + p[11];
-	p[10] = p[11] * 2 + p[12];
-	p[11] = p[12] * 2 + p[13];
-	p[12] = p[13] * 2 + p[14];
-	p[13] = p[14] * 2 + p[15];
-	p[14] = p[15] * 2 + p[16];
-	p[15] = p[16] * 2 + p[17];
-	p[16] = p[17] * 2 + p[18];
-	p[17] = p[18] * 2 + p[19];
-	p[18] = p[19] * 2 + p[20];
-	p[19] = p[20] * 2 + p[21];
-	p[20] = p[21] * 2 + p[22];
-	p[21] = p[22] * 2 + p[23];
-	p[22] = p[23] * 2 + p[24];
-	p[23] = p[24] * 2 + p[25];
-	p[24] = p[25] * 2 + p[26];
-	p[25] = p[26] * 2 + p[27];
-	p[26] = p[27] * 2 + p[28];
-	p[27] = p[28] * 2 + p[29];
-	p[28] = p[29] * 2 + p[30];
-	p[29] = p[30] * 2 + p[31];
-	p[30] = p[31] * 2 + p[32];
-	p[31] = p[32] * 2 + p[33];
-	p[32] = p[33] * 2 + p[34];
-	p[33] = p[34] * 2 + p[35];
-	p[34] = p[35] * 2 + p[36];
-	p[35] = p[36] * 2 + p[37];
-	p[36] = p[37] * 2 + p[38];
-	p[37] = p[38] * 2 + p[39];
-	p[38] = p[39] * 2 + p[40];
-	p[39] = p[40] * 2 + p[41];
-}
-#endif
 
 void CFuncTrackTrain :: Next( void )
 {

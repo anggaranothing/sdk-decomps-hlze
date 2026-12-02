@@ -198,19 +198,6 @@ SOURCE=.\barnacle.cpp
 # Begin Source File
 
 SOURCE=.\hlze_barnaclegun.cpp
-
-!IF  "$(CFG)" == "hl - Win32 Release"
-
-!ELSEIF  "$(CFG)" == "hl - Win32 Debug"
-
-!ELSEIF  "$(CFG)" == "hl - Win32 Germany"
-
-!ELSEIF  "$(CFG)" == "hl - Win32 Profile"
-
-# ADD CPP /Fp".\Profilehl\hlze_barnaclegun.pch"
-
-!ENDIF 
-
 # End Source File
 # Begin Source File
 
@@ -248,19 +235,6 @@ SOURCE=.\bullsquid.cpp
 # Begin Source File
 
 SOURCE=.\buttons.cpp
-
-!IF  "$(CFG)" == "hl - Win32 Release"
-
-!ELSEIF  "$(CFG)" == "hl - Win32 Debug"
-
-!ELSEIF  "$(CFG)" == "hl - Win32 Germany"
-
-!ELSEIF  "$(CFG)" == "hl - Win32 Profile"
-
-# ADD CPP /Fp".\Profilehl\buttons.pch"
-
-!ENDIF 
-
 # End Source File
 # Begin Source File
 
@@ -269,19 +243,6 @@ SOURCE=.\cbase.cpp
 # Begin Source File
 
 SOURCE=.\hlze_claws.cpp
-
-!IF  "$(CFG)" == "hl - Win32 Release"
-
-!ELSEIF  "$(CFG)" == "hl - Win32 Debug"
-
-!ELSEIF  "$(CFG)" == "hl - Win32 Germany"
-
-!ELSEIF  "$(CFG)" == "hl - Win32 Profile"
-
-# ADD CPP /Fp".\Profilehl\hlze_claws.pch"
-
-!ENDIF 
-
 # End Source File
 # Begin Source File
 
@@ -303,19 +264,6 @@ SOURCE=.\client.cpp
 # Begin Source File
 
 SOURCE=.\combat.cpp
-
-!IF  "$(CFG)" == "hl - Win32 Release"
-
-!ELSEIF  "$(CFG)" == "hl - Win32 Debug"
-
-!ELSEIF  "$(CFG)" == "hl - Win32 Germany"
-
-!ELSEIF  "$(CFG)" == "hl - Win32 Profile"
-
-# ADD CPP /Fp".\Profilehl\combat.pch"
-
-!ENDIF 
-
 # End Source File
 # Begin Source File
 
@@ -433,19 +381,6 @@ SOURCE=.\h_export.cpp
 # Begin Source File
 
 SOURCE=.\handgrenade.cpp
-
-!IF  "$(CFG)" == "hl - Win32 Release"
-
-!ELSEIF  "$(CFG)" == "hl - Win32 Debug"
-
-!ELSEIF  "$(CFG)" == "hl - Win32 Germany"
-
-!ELSEIF  "$(CFG)" == "hl - Win32 Profile"
-
-# ADD CPP /Fp".\Profilehl\handgrenade.pch"
-
-!ENDIF 
-
 # End Source File
 # Begin Source File
 
