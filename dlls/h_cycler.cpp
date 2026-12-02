@@ -309,6 +309,7 @@ class CWeaponCycler : public CBasePlayerWeapon
 {
 public:
 	void Spawn( void );
+	BOOL UseDecrement( void ) { return FALSE; }
 	int iItemSlot( void ) { return 1; }
 	int GetItemInfo(ItemInfo *p) {return 0; }
 
@@ -316,7 +317,6 @@ public:
 	void SecondaryAttack( void );
 	BOOL Deploy( void );
 	void Holster( int skiplocal = 0 );
-	BOOL UseDecrement( void );
 	int m_iszModel;
 	int m_iModel;
 };
@@ -471,8 +471,3 @@ void CWreckage::Think( void )
 	MESSAGE_END();
 }
 
-
-BOOL CWeaponCycler::UseDecrement( void )
-{
-	return FALSE;
-}

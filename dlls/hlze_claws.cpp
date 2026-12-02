@@ -60,7 +60,7 @@ public:
 	void SetSpeed( int iSpeed );
 	static Czomspit *Shoot( Vector vecStart, Vector vecVelocity, CBasePlayer *pOwner );
 	static void Shoot( entvars_t *pevOwner, Vector vecStart, Vector vecVelocity, float flSpeed );
-	void Touch( CBaseEntity *pOther );
+	void EXPORT Touch( CBaseEntity *pOther );
 	void EXPORT Animate( void );
 
 	virtual int		Save( CSave &save );
