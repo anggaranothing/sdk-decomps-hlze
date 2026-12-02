@@ -20,11 +20,12 @@ compiler's own paths; its page,
 those. Survive in Catacombs 1 and 2 need browse information in all four
 DLLs ([below](#browse-information-fr-fr)) and add one tree that builds two
 games ([survive-in-catacombs.md](survive-in-catacombs.md)). Zombie
-Edition's open beta and 1.0, of whose four DLLs only 1.0's server is
+Edition's open beta, 1.0 and 1.01, of whose six DLLs 1.0's and 1.01's servers are
 identical so far, add source files of the mod's own and PDBs written by
-1,038 and 1,127 links
+1,038, 1,127 and 1,159 links
 ([zombie-edition.md](zombie-edition.md),
-[zombie-edition-1.0.md](zombie-edition-1.0.md)).
+[zombie-edition-1.0.md](zombie-edition-1.0.md),
+[zombie-edition-1.01.md](zombie-edition-1.01.md)).
 How the code itself was matched is in
 [vc6-notes.md](vc6-notes.md). The compilers are described in
 [compilers.md](compilers.md), the toolchain folder and Wine prefix in
@@ -34,8 +35,9 @@ How the code itself was matched is in
 [they-hunger.md](they-hunger.md), [counter-strike.md](counter-strike.md),
 [scientist-slaughterhouse.md](scientist-slaughterhouse.md),
 [survive-in-catacombs.md](survive-in-catacombs.md),
-[zombie-edition.md](zombie-edition.md) and
-[zombie-edition-1.0.md](zombie-edition-1.0.md).
+[zombie-edition.md](zombie-edition.md),
+[zombie-edition-1.0.md](zombie-edition-1.0.md) and
+[zombie-edition-1.01.md](zombie-edition-1.01.md).
 
 Terms used below:
 
@@ -321,12 +323,14 @@ linker had:
 | Zombie Edition server | 2 of KERNEL32's 74 thunks at other places | retail's order (Wine 10.0), 11 fewer bytes differ | probably a later `msvcrt`, such as XP's |
 | Zombie Edition client | 2 of USER32's 3, 2 of WINMM's 3, 57 of `vgui.dll`'s 544 and 11 of KERNEL32's 65 thunks at other places | USER32, WINMM and KERNEL32 in retail's order, 47 of `vgui.dll`'s thunks still not; more bytes differ, because the client's stand-ins were fitted on the CD's runtime | probably a later `msvcrt`, such as XP's |
 | Zombie Edition 1.0 server | `CreateDirectoryA` and `TlsGetValue` of KERNEL32's 74 swapped | retail's order (Wine 10.0) | the same |
+| Zombie Edition 1.01 server | not built; its import lists are 1.0's | retail's order (Wine 10.0) | the same |
 
 So T2DEF's server and Survive in Catacombs 2's two DLLs build with their
 tools' LINK on Wine's builtin runtime, T2DEF's client on Service Pack 4's
 `MSVCRT.DLL` (6.00.8797), and the other ten DLLs on the VC6 CD's. Zombie
-Edition 1.0's server builds on Wine's builtin too. The open beta's two DLLs
-and 1.0's client build on the CD's for now, although their import lists
+Edition 1.0's and 1.01's servers build on Wine's builtin too. The open
+beta's two DLLs and 1.0's and 1.01's clients build on the CD's for now,
+although their import lists
 point to a later runtime: Windows XP SP3's `msvcrt.dll` sorts like Wine's
 builtin, but no stand-in found under that sort gives the client retail's
 kept copies ([zombie-edition.md](zombie-edition.md#what-is-left)).
@@ -473,7 +477,9 @@ the same for seven objects (`client`, `effects`, `buttons`, `handgrenade`
 and three weapon files of the mod's own; `8ebfadc`): retail has their
 header inlines where VC6 emits them when the file creates the `.pch` from
 its own list. Its PDB (age 1038) records a long build history, but not
-which builds. 1.0's server adds `barney` and `combat` (`597ff8c`).
+which builds. 1.0's server adds `barney` and `combat` (`597ff8c`), and
+1.01's keeps four of the nine (`barney`, `client`, `effects`,
+`hlze_babycrab`; `b866876`).
 
 Point of View needs neither: a full build gives every object, including
 `ammo.obj`, whose file creates the client's `.pch`.
@@ -738,5 +744,8 @@ lines).
 | Zombie Edition 1.0 server | 1,125 links at the final time between the first and the last | only the count and the two end times are known |
 | Zombie Edition 1.0 server | per-file `/Fp` for nine files in `hl.dsp` | the open beta's seven and two more objects show `.pch` states a full build doesn't give; the history that gave them is not known |
 | Zombie Edition 1.0 server | Wine 10.0 (Debian's) and its builtin `msvcrt.dll` | only that `qsort` gives retail's import order; which runtime the original linker ran on is unknown |
-| Zombie Edition open beta, both, and 1.0 client | Wine 10.0 (Debian's) and LINK on the VC6 CD's `MSVCRT.DLL` | the import lists point to a later runtime whose `qsort` breaks ties like Wine's builtin, as Windows XP SP3's does; the client's stand-ins were fitted with the CD's, and none found with the later sort gives retail's kept copies |
+| Zombie Edition 1.01 server | 1,157 links at the final time between the first and the last | only the count and the two end times are known; 1.0's PDB with 32 more links |
+| Zombie Edition 1.01 server | per-file `/Fp` for four files in `hl.dsp` | four objects show `.pch` states a full build doesn't give, and five of 1.0's nine the shared one again; the history that gave them is not known |
+| Zombie Edition 1.01 server | Wine 10.0 (Debian's) and its builtin `msvcrt.dll` | as for 1.0 |
+| Zombie Edition open beta, both, and 1.0 and 1.01 clients | Wine 10.0 (Debian's) and LINK on the VC6 CD's `MSVCRT.DLL` | the import lists point to a later runtime whose `qsort` breaks ties like Wine's builtin, as Windows XP SP3's does; the client's stand-ins were fitted with the CD's, and none found with the later sort gives retail's kept copies |
 | Scientist Slaughterhouse, both | the compiler at `C:\Microsoft Visual Studio\VC98` and `TMP` at `C:\DOCUME~1\ADMINI~1\LOCALS~1\Temp` | the install root fits the source tree's path (`...\MyProjects\Source Code`), the `TMP` path is a guess (Windows 2000's and XP's for the Administrator); only the lengths reach the image, through the client's RTTI order, and the source's stand-in pads are tuned to them |

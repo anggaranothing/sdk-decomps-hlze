@@ -12,8 +12,9 @@ with Visual C++ 6.0 (VC6):
 - `cl_dlls/client.dll`, the client: the HUD, the class and mutation menus
   and the screen effects.
 
-The first full release, 1.0, has [its own page](zombie-edition-1.0.md);
-the 1.01 hotfix and 1.1 have other DLLs and are not covered yet.
+The first full release, 1.0, has [its own page](zombie-edition-1.0.md),
+and so do the 1.01 hotfix's DLLs, which 1.1 ships unchanged
+([1.01 and 1.1](zombie-edition-1.01.md)).
 
 The branch [`hlze_beta`](../../../tree/hlze_beta) holds the reconstructed
 source of both. It is Valve's Half-Life SDK history up to the tag `v2.1`

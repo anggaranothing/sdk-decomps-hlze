@@ -43,7 +43,8 @@ is in that mod's page ([Point of View](point-of-view.md), [T2DEF](t2def.md),
 [They Hunger](they-hunger.md), [Scientist
 Slaughterhouse](scientist-slaughterhouse.md),
 [Survive in Catacombs](survive-in-catacombs.md),
-[Zombie Edition](zombie-edition.md) and its [1.0](zombie-edition-1.0.md)).
+[Zombie Edition](zombie-edition.md), its [1.0](zombie-edition-1.0.md) and
+its [1.01](zombie-edition-1.01.md)).
 
 ## The toolchain folder
 
@@ -483,13 +484,14 @@ identical yet, so its script ends with `differs from retail` and exit code
 minutes here: its script replays 102 more compiles and 73 links.
 Neither of Zombie Edition's DLLs is identical yet, so its script always
 ends with exit code 1, and its server takes about a quarter of an hour:
-1,038 links for the open beta, 1,127 for 1.0.
+1,038 links for the open beta, 1,127 for 1.0, 1,159 for 1.01.
 
 Survive in Catacombs' script takes the game first, `1` or `2`: one
 checkout of branch `sic` builds both games (`sic.sh 1 ../sic ../build-sic1`,
 `sic.sh 2 ../sic ../build-sic2`). Zombie Edition's takes the release
-first, `beta` or `1.0`, with a checkout of its branch, `hlze_beta` or
-`hlze_1.0.0` (`zombie-edition.sh beta ../zombie ../build-zombie`).
+first, `beta`, `1.0` or `1.01`, with a checkout of its branch,
+`hlze_beta`, `hlze_1.0.0` or `hlze_1.0.1`
+(`zombie-edition.sh beta ../zombie ../build-zombie`).
 
 Counter-Strike's script takes the release's tag first, because some
 releases continue an earlier release's build and the script takes that
@@ -669,8 +671,8 @@ Not tested:
   functions) depend on how that `qsort` orders equal elements. Only Wine 11.0's was tested; another version could order
   them differently. The other DLLs link on the discs' own runtime and
   shouldn't depend on Wine's, but were not tested elsewhere either. Zombie
-  Edition's were built with Debian's Wine 10.0 only, and 1.0's server links
-  on that Wine's builtin `msvcrt.dll`.
+  Edition's were built with Debian's Wine 10.0 only, and 1.0's and 1.01's
+  servers link on that Wine's builtin `msvcrt.dll`.
 - A Wine that is not a WoW64 build, other libfaketime versions, Windows.
 
 ## Older compilers (optional)

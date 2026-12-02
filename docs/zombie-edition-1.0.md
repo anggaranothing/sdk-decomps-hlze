@@ -4,7 +4,8 @@ Zombie Edition 1.0 is the first full release of the mod, three weeks after
 the [open beta](zombie-edition.md): ModDB added it on 21 November 2008. It
 ships the same two VC6 DLLs, `dlls/hl.dll` and `cl_dlls/client.dll`, built
 from the same tree and with the same PDB as the open beta's. The 1.01 hotfix
-and 1.1 have other DLLs and are not covered here.
+has other DLLs, which 1.1 ships unchanged; they have [their own
+page](zombie-edition-1.01.md).
 
 The branch [`hlze_1.0.0`](../../../tree/hlze_1.0.0) holds the reconstructed
 source of both. It is [`hlze_beta`](../../../tree/hlze_beta) at `8539a74`
@@ -113,8 +114,8 @@ RETAIL=/path/to/zombie VC_TOOLCHAINS=/path/to/toolchains \
     tools/release/zombie-edition.sh 1.0 ../zombie-1.0 ../zombie-1.0-build
 ```
 
-The first argument picks the release (`beta` or `1.0`); the rest is as for
-the open beta. The script does the same steps with 1.0's values:
+The first argument picks the release (`beta`, `1.0` or `1.01`); the rest is
+as for the open beta. The script does the same steps with 1.0's values:
 
 - **Server:** the tree at `E:\SIERRA\SDKNew` again, a full build of 103
   sources (100 C++, 3 C), the link that creates `hl.pdb` at

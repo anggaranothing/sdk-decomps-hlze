@@ -11,7 +11,8 @@ the retail builds had. Do these shared steps once, then follow a mod's page:
 [Scientist Slaughterhouse](scientist-slaughterhouse.md) ·
 [Survive in Catacombs 1 and 2](survive-in-catacombs.md) ·
 [Zombie Edition (open beta)](zombie-edition.md) ·
-[Zombie Edition 1.0](zombie-edition-1.0.md)
+[Zombie Edition 1.0](zombie-edition-1.0.md) ·
+[Zombie Edition 1.01 and 1.1](zombie-edition-1.01.md)
 
 Background (why each step is needed): [setup.md](../setup.md),
 [compilers.md](../compilers.md), [reproducing.md](../reproducing.md).
