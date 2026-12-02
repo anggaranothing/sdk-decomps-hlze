@@ -45,11 +45,11 @@ yet.
 | Scientist Slaughterhouse 1.0 | [`scientist-slaughterhouse`](../../tree/scientist-slaughterhouse) | `hl.dll`: **identical** | `client.dll`: **identical** | [docs/scientist-slaughterhouse.md](docs/scientist-slaughterhouse.md) |
 | Survive in Catacombs 1 and 2 (one tree) | [`sic`](../../tree/sic) | `sic.dll`, `bloodbath.dll`: **both identical** | `client.dll`: **both identical** | [docs/survive-in-catacombs.md](docs/survive-in-catacombs.md) |
 | Zombie Edition (open beta) | [`hlze_beta`](../../tree/hlze_beta) | `hl.dll`: 514,486 of 1,114,167 bytes differ | `client.dll`: 121,641 of 413,696 bytes differ | [docs/zombie-edition.md](docs/zombie-edition.md) |
-| Zombie Edition 1.0 | [`hlze_1.0.0`](../../tree/hlze_1.0.0) | `hl.dll`: 244 of 1,093,687 bytes differ | `client.dll`: 207,848 of 417,792 bytes differ | [docs/zombie-edition-1.0.md](docs/zombie-edition-1.0.md) |
+| Zombie Edition 1.0 | [`hlze_1.0.0`](../../tree/hlze_1.0.0) | `hl.dll`: **identical** | `client.dll`: 207,848 of 417,792 bytes differ | [docs/zombie-edition-1.0.md](docs/zombie-edition-1.0.md) |
 
 SHA-256 of the retail files of the first five mods, Scientist
-Slaughterhouse and Survive in Catacombs, which the identical builds
-reproduce (Counter-Strike's 40 are in [its page](docs/counter-strike.md#status)):
+Slaughterhouse, Survive in Catacombs and Zombie Edition 1.0's server, which
+the identical builds reproduce (Counter-Strike's 40 are in [its page](docs/counter-strike.md#status)):
 
 | File | SHA-256 |
 |---|---|
@@ -68,8 +68,9 @@ reproduce (Counter-Strike's 40 are in [its page](docs/counter-strike.md#status))
 | Survive in Catacombs `client.dll` | `0cb9fd2beed7c6ed327545a280826ecaaa5269ae3539c9a0602522cca3e6527a` |
 | Survive in Catacombs 2 `bloodbath.dll` | `673f7e4ef7c75fdf551c87470f6e4f8a5a66f16fe98bfb44ca6436d14c88ba57` |
 | Survive in Catacombs 2 `client.dll` | `76cc187b538b7fa0ae6bea5842e1484369fb64c6d7184851fb77de96cedbe21a` |
+| Zombie Edition 1.0 `hl.dll` | `5b18fefea3d95e1ce916e6d4cee7ff8749a20a60ce8b04c6b25e8fa4484da4b1` |
 
-What the seven remaining DLLs still lack:
+What the six remaining DLLs still lack:
 
 - **Wanted! `wanted.dll`:** every function but one is identical at retail's
   address. In `CBot::Wander` the compiler emits one floating-point multiply
@@ -94,13 +95,9 @@ What the seven remaining DLLs still lack:
   whose sort also picks the kept copies; fitted again for that sort, the
   client comes closer but still keeps other copies
   ([details](docs/zombie-edition.md#what-is-left)).
-- **Zombie Edition 1.0 `hl.dll` and `client.dll`:** in the server every
-  byte is retail's but 239 inside `CBasePlayer::Jump`, which differs in
-  register choice, and five in the relocations for its page. Its build
-  links on Wine's builtin C runtime, whose sort gives retail's import
-  order. The client is the open beta's case: every function compiles to
-  retail's code, but LINK keeps other copies of identical functions than
-  retail's link did
+- **Zombie Edition 1.0 `client.dll`:** the open beta's case: every
+  function compiles to retail's code, but LINK keeps other copies of
+  identical functions than retail's link did
   ([details](docs/zombie-edition-1.0.md#what-is-left)).
 
 One identical DLL comes with a caveat. Gunman Chronicles' `client.dll`

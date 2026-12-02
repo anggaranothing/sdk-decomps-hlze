@@ -20,8 +20,9 @@ compiler's own paths; its page,
 those. Survive in Catacombs 1 and 2 need browse information in all four
 DLLs ([below](#browse-information-fr-fr)) and add one tree that builds two
 games ([survive-in-catacombs.md](survive-in-catacombs.md)). Zombie
-Edition's open beta and 1.0, not identical yet, add source files of the
-mod's own and PDBs written by 1,038 and 1,127 links
+Edition's open beta and 1.0, of whose four DLLs only 1.0's server is
+identical so far, add source files of the mod's own and PDBs written by
+1,038 and 1,127 links
 ([zombie-edition.md](zombie-edition.md),
 [zombie-edition-1.0.md](zombie-edition-1.0.md)).
 How the code itself was matched is in

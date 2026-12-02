@@ -44,12 +44,12 @@ stamps its objects as Standard edition objects.
 | Zombie Edition 1.0 `hl.dll` | the same | | | | | the CD's `LIBCMT.LIB` | not pinned; the build uses Wine's builtin `msvcrt.dll` (see below) | `vc6` |
 | Zombie Edition 1.0 `client.dll` | the same | | | | | the same | not pinned; the build uses the CD's `MSVCRT.DLL` | `vc6` |
 
-All but five of these DLLs rebuild byte for byte with the tree named. The
+All but four of these DLLs rebuild byte for byte with the tree named. The
 Wanted! server doesn't yet; its remaining difference is in the code, not
-in the toolchain ([wanted](wanted.md)). Nor do Zombie Edition's four
-([zombie-edition](zombie-edition.md), [1.0](zombie-edition-1.0.md)): their
-code is retail's but for three server functions in the open beta and one
-in 1.0, and elsewhere than in 1.0's server what differs is where it sits.
+in the toolchain ([wanted](wanted.md)). Nor do three of Zombie Edition's
+four, all but 1.0's server ([zombie-edition](zombie-edition.md),
+[1.0](zombie-edition-1.0.md)): their code is retail's but for three
+server functions in the open beta, and what differs is where it sits.
 
 What the evidence pins and what it doesn't:
 - The Rich header (next section) records the back end's edition and build,

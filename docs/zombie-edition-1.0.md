@@ -8,18 +8,17 @@ and 1.1 have other DLLs and are not covered here.
 
 The branch [`hlze_1.0.0`](../../../tree/hlze_1.0.0) holds the reconstructed
 source of both. It is [`hlze_beta`](../../../tree/hlze_beta) at `8539a74`
-plus two commits: `d843559`, the 1.0 code, and `597ff8c`, the stand-ins
-that place 1.0's objects (`// sic`), 18 commits after the tag `v2.1` in
-all. This page describes `597ff8c`, the head of the branch, and only what
+plus three commits: `d843559`, the 1.0 code, `597ff8c`, the stand-ins
+that place 1.0's objects (`// sic`), and `9fe6b74`, retail's form of the
+long jump's scream test, 19 commits after the tag `v2.1` in all. This
+page describes `9fe6b74`, the head of the branch, and only what
 differs from the open beta; the rest is on [the open beta's
 page](zombie-edition.md).
 
 ## Status
 
-Neither DLL rebuilds byte for byte yet. All but one server function and
-every client function compile to retail's code. In the server everything
-else is in retail's place too: the file differs from retail in `CBasePlayer::Jump`'s
-code and in five bytes of the relocations for its page, and nowhere else. In the client, LINK keeps
+The server rebuilds byte for byte; the client doesn't yet. Every function
+of both compiles to retail's code. In the client, LINK keeps
 other copies of identical functions than retail's link did, which moves the
 code around them.
 
@@ -30,21 +29,17 @@ code around them.
 | Linked (PE time stamp, UTC) | 2008-11-21 17:01:44 | 2008-11-20 14:53:07 |
 | Project | `dlls/hl.dsp`, "hl - Win32 Profile" | `cl_dll/cl_dll.dsp`, "cl_dll - Win32 Release" |
 | Retail SHA-256 | `5b18fefea3d95e1ce916e6d4cee7ff8749a20a60ce8b04c6b25e8fa4484da4b1` | `31678997b999fd796ae2ec5f4b2e817b22543362fb9d1d9225343f542dda5dc7` |
-| Rebuilt SHA-256 | `601d0a22b3ae55b5404de6e5bec9a77964ac84bd6ef7ebc84789d5a9599842aa` | `79ada438f39cfcd545d3d77c70e0616cc2b386d7e475284a708f4a4874c5170c` |
-| Result | 244 bytes differ | 207,848 bytes differ |
-| First identical at | not yet | not yet |
+| Rebuilt SHA-256 | `5b18fefea3d95e1ce916e6d4cee7ff8749a20a60ce8b04c6b25e8fa4484da4b1` | `79ada438f39cfcd545d3d77c70e0616cc2b386d7e475284a708f4a4874c5170c` |
+| Result | **identical** | 207,848 bytes differ |
+| First identical at | `9fe6b74` | not yet |
 
-Verified on 2026-12-01 with a release build of `597ff8c`, by SHA-256 and
+Verified on 2026-12-02 with a release build of `9fe6b74`, by SHA-256 and
 `cmp`.
 
-Equal to retail in both files: the size, every time stamp, the Rich header,
+Equal to retail in the client: the size, the time stamp, the Rich header,
 the entry point, the position of the PE header, the section sizes and the
-export table, and in the server the import table and the debug record. The
-differing bytes:
+export table. The differing bytes:
 
-- **Server, 244:** 239 in `.text`, all inside `CBasePlayer::Jump`, and 5 in
-  `.reloc`, in the block for the page Jump sits on. Jump has retail's size,
-  so nothing after it moves.
 - **Client, 207,848:** 1 in the headers (the size of the relocation
   directory, 12 bytes more than retail's), 180,855 in `.text`, 1,788 in
   `.rdata`, 1,973 in `.data` and 23,231 in `.reloc`. Nearly all are
@@ -142,9 +137,9 @@ the open beta. The script does the same steps with 1.0's values:
   client's stand-ins were fitted under that runtime's sort.
 
 The server takes about 15 minutes on our machine, most of it the
-links. Expected output: `differs from retail` for both DLLs with the
-rebuilt SHA-256 of [Status](#status), `cmp` reporting
-`244 of 1093687 bytes differ` and
+links. Expected output: `identical to retail` for the server and
+`differs from retail` for the client with the rebuilt SHA-256 of
+[Status](#status), `cmp` reporting `no difference` and
 `207848 of 417792 bytes differ`, and exit code 1.
 
 [Building without the stand-ins](zombie-edition.md#building-without-the-stand-ins)
@@ -199,7 +194,7 @@ like mistakes:
 ## How far it got
 
 1.0's code was ported from the open beta's reconstruction function by
-function, against retail 1.0 (2026-12-01). The branch has it as two
+function, against retail 1.0 (2026-12-01). The branch has it as three
 commits:
 
 | Commit | Server: game functions matching | Client | Server: bytes differing | Client: bytes differing |
@@ -207,20 +202,25 @@ commits:
 | `8539a74` (the open beta's head, against 1.0) | 3,361 of its 3,492 (measured on `2f54248`, the same code) | | | |
 | `d843559` | 3,443 of 3,445 (not `LeapTouch`, `Jump`); 3,436 with `HLZE_NO_SIC` | all but `__MsgFunc_T1Chckd` | 552,220 | 262,958 |
 | `597ff8c` | 3,444 of 3,445 (not `Jump`) | all | 244 | 207,848 |
+| `9fe6b74` | 3,445 of 3,445 | all | 0 | 207,848 |
 
 Two of the open beta's three unmatched functions match in 1.0:
 `CBarney::FindWeapon` is the scientist's function, text and all, and
 `LeapTouch` sums its spread in one statement (with the dead locals above).
 
-## What is left
+**`CBasePlayer::Jump`** (`9fe6b74`, 2026-12-02) had retail's instructions
+with `eax`, `ecx` and `edx` rotated in the scream block and in the copy of
+the conveyor velocity. Retail tests `RANDOM_LONG( 0, 3 )` first and plays
+`leap1.wav` in two places: when the number is not zero, and when it is
+but the scream's six seconds have not passed. VC6 merges the two calls
+into one block, so the code has the shape of a single if/else, but it
+gives registers to both copies first, and the first copy's two
+temporaries move the round-robin cursor of C2's pass for late
+temporaries by two ([vc6-notes](vc6-notes.md#late-temporaries-round-robin)).
+No spelling of a single if/else, no declaration and no compiler switch
+moves that cursor. The behaviour is the same either way.
 
-**`CBasePlayer::Jump`.** As in the open beta ([its
-page](zombie-edition.md#what-is-left)): retail's instructions, with `eax`,
-`ecx` and `edx` rotated in the scream block, and here also the conveyor
-velocity's copy stored in another order. A named local, `== 0`, `edict()`,
-`EMIT_SOUND_DYN`, symbol counts before the function and unused `extern`s
-after the `#include`s don't move it. It is the only server code that differs from retail
-(239 bytes), and it has retail's size, so nothing after it moves.
+## What is left
 
 **The client's kept copies.** As in the open beta: every client function
 compiles to retail's code, but LINK keeps other copies of identical
@@ -271,8 +271,7 @@ beta: 180,855 differing `.text` bytes against 103,805.
        END { for (s in n) print s, n[s] }'
    ```
 
-   Expected, in some order: for `hl.dll` `.text` 239 and `.reloc` 5,
-   and no line for the headers, the other sections or the debug record; for
+   Expected, in some order: no line at all for `hl.dll`, and for
    `client.dll` headers 1, `.text` 180855, `.rdata` 1788, `.data` 1973,
    `.reloc` 23231. `cmp` counts from 1, hence `$1 - 1`; the bounds are the
    sections' file offsets.

@@ -381,6 +381,44 @@ the register choice of everything after it. Gunman's
 `ELOF_FAIL` copy that merges away (`e992bea`); Wanted's `StartRound` ends
 both branches with their own copy of the same two statements (`f9d9a24`).
 
+### Late temporaries: round robin
+
+**Exact** for C2 12.00.8168: read from `C2.DLL` and traced in a running
+compile with gdb (Zombie Edition 1.0, `9fe6b74`).
+
+Temporaries that only appear while C2 lowers the code are not colouring
+candidates: a pointer loaded to reach a member (a reloaded `pev`, the
+value of `gpGlobals`), a value loaded to be pushed, the halves of a struct
+copy. A later pass gives each of them a register from a cursor over `eax`,
+`ecx` and `edx`: the next free one, skipping busy ones and wrapping
+(cursor 0x1079d710, list 0x107adff4, picker 0x10734e4b). The cursor is
+reset once per function; a temporary with a preferred register, such as
+a call's result in `eax`, takes it without moving the cursor.
+
+So such a temporary's register follows the number of round-robin picks
+before it in the function, modulo 3. When a block has retail's
+instructions with `eax`, `ecx` and `edx` rotated by one step, retail made
+one or two picks more or fewer before it. Declarations, names, dead
+locals, symbol counts and the nesting of an `if` don't touch the cursor;
+code that C2 allocates and then merges away does
+([above](#registers-are-chosen-before-tails-merge)). Zombie Edition 1.0's
+`CBasePlayer::Jump` plays the leap sound in two branches:
+
+```cpp
+if ( RANDOM_LONG( 0, 3 ) )
+	EMIT_SOUND( ENT(pev), CHAN_BODY, "player/leap1.wav", 1, ATTN_NORM );
+else if ( m_flScreamTime < gpGlobals->time )
+{
+	// the scream
+}
+else
+	EMIT_SOUND( ENT(pev), CHAN_BODY, "player/leap1.wav", 1, ATTN_NORM );
+```
+
+The two calls merge into one block, but only after the first copy's two
+temporaries moved the cursor: the scream block gets `edx`, `eax` and
+`ecx`, and the copy after it starts at `edx`, as in retail.
+
 ### Reloads at a loop end: symbol numbers
 
 **Exact** as a black-box rule (They Hunger `0ffe1b9`, `2b0dedb`). The

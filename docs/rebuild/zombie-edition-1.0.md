@@ -1,8 +1,7 @@
 # Rebuilding Half-Life: Zombie Edition 1.0
 
-Neither DLL rebuilds identical to retail yet: 244 of the server's
-1,093,687 bytes differ, all in one function, and 207,848 of the client's
-417,792. Needs the [shared steps](README.md) with the tree `vc6`, and
+The server rebuilds identical to retail; the client doesn't yet: 207,848
+of its 417,792 bytes differ. Needs the [shared steps](README.md) with the tree `vc6`, and
 `bsdtar` (or any unzip) for the retail archive. Background:
 [zombie-edition-1.0.md](../zombie-edition-1.0.md).
 
@@ -51,9 +50,9 @@ git clone https://github.com/anggaranothing/sdk-decomps-hlze "$MODS"
    uses no CPU, stop it and run the command again with
    `FAKETIME_DISABLE_SHM=1` in front.
 
-4. Expected: `differs from retail` for both DLLs, the server with SHA-256
-   `601d0a22b3ae55b5404de6e5bec9a77964ac84bd6ef7ebc84789d5a9599842aa` and
-   `244 of 1093687 bytes differ`, the client with SHA-256
-   `79ada438f39cfcd545d3d77c70e0616cc2b386d7e475284a708f4a4874c5170c` and
-   `207848 of 417792 bytes differ`. Exit code 1, because neither is
-   identical.
+4. Expected: the server `identical to retail`, SHA-256
+   `5b18fefea3d95e1ce916e6d4cee7ff8749a20a60ce8b04c6b25e8fa4484da4b1`, and
+   `cmp` reporting `no difference`; the client `differs from retail`,
+   SHA-256 `79ada438f39cfcd545d3d77c70e0616cc2b386d7e475284a708f4a4874c5170c`,
+   and `207848 of 417792 bytes differ`. Exit code 1, because the client is
+   not identical.

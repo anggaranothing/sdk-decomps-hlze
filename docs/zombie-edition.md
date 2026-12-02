@@ -592,7 +592,10 @@ arrangement:
   integer temporary before the long-jump block gives retail's registers,
   but only as real code, which retail doesn't have; more than 150 source
   variants (dead code, symbol counts, shadowing locals, other spellings)
-  leave it as it is.
+  leave it as it is. 1.0 has the same function, and there retail's form of
+  the scream test gives retail's code
+  ([1.0](zombie-edition-1.0.md#how-far-it-got)); this branch doesn't have
+  it yet.
 - `CBarney::FindWeapon` ([`barney.cpp:540-582`](../../../blob/hlze_beta/dlls/barney.cpp#L540-L582)):
   a register rotation around one `ALERT` call, 30 bytes. About 50 spellings
   and dead locals don't move it.
