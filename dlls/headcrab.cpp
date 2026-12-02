@@ -453,6 +453,15 @@ void CHeadCrab :: RunTask ( Task_t *pTask )
 //=========================================================
 void CHeadCrab :: LeapTouch ( CBaseEntity *pOther )
 {
+#ifndef HLZE_NO_SIC
+	// sic: dead initialised locals (no code): retail's function was bigger by about this much IL
+	// (exactly 17 of these give retail's code, as in 1.00's LeapTouch), which sets the inliner
+	// budget behind retail's Vector calls in the blood trace
+	int iUnused1 = 1; int iUnused2 = 1; int iUnused3 = 1; int iUnused4 = 1; int iUnused5 = 1;
+	int iUnused6 = 1; int iUnused7 = 1; int iUnused8 = 1; int iUnused9 = 1; int iUnused10 = 1;
+	int iUnused11 = 1; int iUnused12 = 1; int iUnused13 = 1; int iUnused14 = 1; int iUnused15 = 1;
+	int iUnused16 = 1; int iUnused17 = 1;
+#endif
 	UTIL_MakeVectors( pev->angles );
 
 	if ( !pOther || !pOther->pev->takedamage )
