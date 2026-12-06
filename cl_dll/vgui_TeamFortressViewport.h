@@ -254,7 +254,7 @@ public:
 // Zombie Edition: a mod panel owned by the viewport, see hlze_vgui_zepanel.h
 class CZEButton;
 class CZEPanel;
-extern CZEPanel *g_pZEPanel;
+extern CZEPanel *g_pZeMenu;
 
 class TeamFortressViewport : public Panel
 {

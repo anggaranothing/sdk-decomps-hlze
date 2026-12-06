@@ -171,7 +171,7 @@ public:
 };
 
 // Zombie Edition: the description line of the mod's buy panel
-extern Label *g_pZELabel;
+extern Label *g_pZeMenuLabel;
 
 // Zombie Edition: the mod's buy panel, owned by the viewport
 class CZEPanel : public Panel, public ActionSignal
@@ -179,17 +179,17 @@ class CZEPanel : public Panel, public ActionSignal
 public:
 	CZEPanel() : Panel( XRES(100), YRES(100), XRES(300), YRES(150) )
 	{
-		g_pZELabel = new Label( "", 0, 0 );
-		g_pZELabel->setParent( this );
-		g_pZELabel->setPaintBackgroundEnabled( false );
-		g_pZELabel->setFgColor( 255, 255, 255, 0 );
-		g_pZELabel->setPos( XRES(10), getTall() - YRES(10) - g_pZELabel->getTall() );
+		g_pZeMenuLabel = new Label( "", 0, 0 );
+		g_pZeMenuLabel->setParent( this );
+		g_pZeMenuLabel->setPaintBackgroundEnabled( false );
+		g_pZeMenuLabel->setFgColor( 255, 255, 255, 0 );
+		g_pZeMenuLabel->setPos( XRES(10), getTall() - YRES(10) - g_pZeMenuLabel->getTall() );
 
 		int iY = YRES(10);
 
 		CZEButton *pCrasher = new CZEButton( "Crasher", XRES(10), iY );
 		pCrasher->setParent( this );
-		pCrasher->addInputSignal( new CZEHandler_Info( "Strong, solid and... slow (20 gp)", g_pZELabel ) );
+		pCrasher->addInputSignal( new CZEHandler_Info( "Strong, solid and... slow (20 gp)", g_pZeMenuLabel ) );
 		pCrasher->setBgColor( 60, 20, 20, 100 );
 		pCrasher->setFgColor( 255, 255, 255, 0 );
 		iY += pCrasher->getTall() + YRES(5);
@@ -197,7 +197,7 @@ public:
 
 		CZEButton *pRusher = new CZEButton( "Rusher", XRES(10), iY );
 		pRusher->setParent( this );
-		pRusher->addInputSignal( new CZEHandler_Info( "Fastest and deadliest (20 gp)", g_pZELabel ) );
+		pRusher->addInputSignal( new CZEHandler_Info( "Fastest and deadliest (20 gp)", g_pZeMenuLabel ) );
 		pRusher->setBgColor( 20, 20, 60, 100 );
 		pRusher->setFgColor( 255, 255, 255, 0 );
 		iY += pRusher->getTall() + YRES(5);
@@ -205,7 +205,7 @@ public:
 
 		CZEButton *pBreeder = new CZEButton( "Breeder", XRES(10), iY );
 		pBreeder->setParent( this );
-		pBreeder->addInputSignal( new CZEHandler_Info( "Incubator for parasites (20 gp)", g_pZELabel ) );
+		pBreeder->addInputSignal( new CZEHandler_Info( "Incubator for parasites (20 gp)", g_pZeMenuLabel ) );
 		pBreeder->setBgColor( 20, 60, 20, 100 );
 		pBreeder->setFgColor( 255, 255, 255, 0 );
 		pBreeder->addActionSignal( new CZEHandler_Buy( 2, pBreeder ) );
@@ -217,7 +217,7 @@ public:
 
 		CZEButton *pClose = new CZEButton( "Close", XRES(10), iY );
 		pClose->setParent( this );
-		pClose->addInputSignal( new CZEHandler_Info( "Close this menu", g_pZELabel ) );
+		pClose->addInputSignal( new CZEHandler_Info( "Close this menu", g_pZeMenuLabel ) );
 		pClose->setBgColor( 100, 100, 40, 0 );
 		pClose->setFgColor( 255, 255, 255, 0 );
 		iY += pClose->getTall() + YRES(5);
@@ -228,7 +228,7 @@ public:
 
 		CZEButton *pHealth = new CZEButton( "Health Upgrade", iX, iY );
 		pHealth->setParent( this );
-		pHealth->addInputSignal( new CZEHandler_Info( "+5 headcrab healthpoint (30 gp)", g_pZELabel ) );
+		pHealth->addInputSignal( new CZEHandler_Info( "+5 headcrab healthpoint (30 gp)", g_pZeMenuLabel ) );
 		pHealth->setBgColor( 100, 40, 40, 100 );
 		pHealth->setFgColor( 255, 255, 255, 0 );
 		iY += pHealth->getTall() + YRES(5);
@@ -237,14 +237,14 @@ public:
 
 		CZEButton *pCrasherName = new CZEButton( "Crasher", XRES(10), iY );
 		pCrasherName->setParent( this );
-		pCrasherName->addInputSignal( new CZEHandler_Info( "That is your class", g_pZELabel ) );
+		pCrasherName->addInputSignal( new CZEHandler_Info( "That is your class", g_pZeMenuLabel ) );
 		pCrasherName->setBgColor( 200, 80, 80, 100 );
 		pCrasherName->setFgColor( 40, 10, 10, 0 );
 		pCrasherName->setVisible( false );
 
 		CZEButton *pArmor = new CZEButton( "Armor Upgrade ", iX, iY );
 		pArmor->setParent( this );
-		pArmor->addInputSignal( new CZEHandler_Info( "+0.5 host healthpoints from eating (30 gp)", g_pZELabel ) );
+		pArmor->addInputSignal( new CZEHandler_Info( "+0.5 host healthpoints from eating (30 gp)", g_pZeMenuLabel ) );
 		pArmor->setBgColor( 80, 30, 30, 100 );
 		pArmor->setFgColor( 255, 255, 255, 0 );
 		iY += pArmor->getTall() + YRES(5);
@@ -253,7 +253,7 @@ public:
 
 		CZEButton *pAcid = new CZEButton( "  Acid Throw  ", iX, iY );
 		pAcid->setParent( this );
-		pAcid->addInputSignal( new CZEHandler_Info( "Ability to throw acid (30 gp)", g_pZELabel ) );
+		pAcid->addInputSignal( new CZEHandler_Info( "Ability to throw acid (30 gp)", g_pZeMenuLabel ) );
 		pAcid->setBgColor( 60, 20, 20, 100 );
 		pAcid->setFgColor( 255, 255, 255, 0 );
 		pAcid->addActionSignal( new CZEHandler_Buy( 12, pAcid ) );
@@ -268,7 +268,7 @@ public:
 
 		CZEButton *pLongJump = new CZEButton( " Long Jump  ", iX, iY );
 		pLongJump->setParent( this );
-		pLongJump->addInputSignal( new CZEHandler_Info( "Ability to jump faster and longer (30 gp)", g_pZELabel ) );
+		pLongJump->addInputSignal( new CZEHandler_Info( "Ability to jump faster and longer (30 gp)", g_pZeMenuLabel ) );
 		pLongJump->setBgColor( 40, 40, 100, 100 );
 		pLongJump->setFgColor( 255, 255, 255, 0 );
 		iY += pLongJump->getTall() + YRES(5);
@@ -277,14 +277,14 @@ public:
 
 		CZEButton *pRusherName = new CZEButton( "Rusher", XRES(10), iY );
 		pRusherName->setParent( this );
-		pRusherName->addInputSignal( new CZEHandler_Info( "That is your class", g_pZELabel ) );
+		pRusherName->addInputSignal( new CZEHandler_Info( "That is your class", g_pZeMenuLabel ) );
 		pRusherName->setBgColor( 80, 80, 200, 100 );
 		pRusherName->setFgColor( 10, 10, 40, 0 );
 		pRusherName->setVisible( false );
 
 		CZEButton *pSilent = new CZEButton( "Silent Walk ", iX, iY );
 		pSilent->setParent( this );
-		pSilent->addInputSignal( new CZEHandler_Info( "Now your steps won't be heard (30 gp)", g_pZELabel ) );
+		pSilent->addInputSignal( new CZEHandler_Info( "Now your steps won't be heard (30 gp)", g_pZeMenuLabel ) );
 		pSilent->setBgColor( 30, 30, 80, 100 );
 		pSilent->setFgColor( 255, 255, 255, 0 );
 		iY += pSilent->getTall() + YRES(5);
@@ -293,7 +293,7 @@ public:
 
 		CZEButton *pIgnore = new CZEButton( "Ignore Armor", iX, iY );
 		pIgnore->setParent( this );
-		pIgnore->addInputSignal( new CZEHandler_Info( "Ability to pierce any armor (30 gp)", g_pZELabel ) );
+		pIgnore->addInputSignal( new CZEHandler_Info( "Ability to pierce any armor (30 gp)", g_pZeMenuLabel ) );
 		pIgnore->setBgColor( 20, 20, 60, 100 );
 		pIgnore->setFgColor( 255, 255, 255, 0 );
 		pIgnore->addActionSignal( new CZEHandler_Buy( 22, pIgnore ) );
@@ -308,7 +308,7 @@ public:
 
 		CZEButton *pAmmo = new CZEButton( "Ammo Upgrade ", iX, iY );
 		pAmmo->setParent( this );
-		pAmmo->addInputSignal( new CZEHandler_Info( "You can carry more ammo (30 gp)", g_pZELabel ) );
+		pAmmo->addInputSignal( new CZEHandler_Info( "You can carry more ammo (30 gp)", g_pZeMenuLabel ) );
 		pAmmo->setBgColor( 40, 100, 40, 100 );
 		pAmmo->setFgColor( 255, 255, 255, 0 );
 		iY += pAmmo->getTall() + YRES(5);
@@ -317,14 +317,14 @@ public:
 
 		CZEButton *pBreederName = new CZEButton( "Breeder", XRES(10), iY );
 		pBreederName->setParent( this );
-		pBreederName->addInputSignal( new CZEHandler_Info( "That is your class", g_pZELabel ) );
+		pBreederName->addInputSignal( new CZEHandler_Info( "That is your class", g_pZeMenuLabel ) );
 		pBreederName->setBgColor( 80, 200, 80, 100 );
 		pBreederName->setFgColor( 10, 40, 10, 0 );
 		pBreederName->setVisible( false );
 
 		CZEButton *pBarnacle = new CZEButton( " Barnacles  ", iX, iY );
 		pBarnacle->setParent( this );
-		pBarnacle->addInputSignal( new CZEHandler_Info( "Ability to use barnacles as weapon (30 gp)", g_pZELabel ) );
+		pBarnacle->addInputSignal( new CZEHandler_Info( "Ability to use barnacles as weapon (30 gp)", g_pZeMenuLabel ) );
 		pBarnacle->setBgColor( 30, 80, 30, 100 );
 		pBarnacle->setFgColor( 255, 255, 255, 0 );
 		iY += pBarnacle->getTall() + YRES(5);
@@ -333,7 +333,7 @@ public:
 
 		CZEButton *pOrders = new CZEButton( "Zombie Orders", iX, iY );
 		pOrders->setParent( this );
-		pOrders->addInputSignal( new CZEHandler_Info( "Ability to command other zombies (30 gp)", g_pZELabel ) );
+		pOrders->addInputSignal( new CZEHandler_Info( "Ability to command other zombies (30 gp)", g_pZeMenuLabel ) );
 		pOrders->setBgColor( 20, 60, 20, 100 );
 		pOrders->setFgColor( 255, 255, 255, 0 );
 		pOrders->addActionSignal( new CZEHandler_Buy( 32, pOrders ) );
@@ -349,7 +349,7 @@ public:
 
 		CZEButton *pRegen = new CZEButton( " Regeneration  ", iX, iY );
 		pRegen->setParent( this );
-		pRegen->addInputSignal( new CZEHandler_Info( "Slowly regenerates headcrab hp (80 gp)", g_pZELabel ) );
+		pRegen->addInputSignal( new CZEHandler_Info( "Slowly regenerates headcrab hp (80 gp)", g_pZeMenuLabel ) );
 		pRegen->setBgColor( 120, 50, 50, 100 );
 		pRegen->setFgColor( 255, 255, 255, 0 );
 		iY += pRegen->getTall() + YRES(5);
@@ -358,7 +358,7 @@ public:
 
 		CZEButton *pBulletDmg = new CZEButton( "30% bullet dmg", iX, iY );
 		pBulletDmg->setParent( this );
-		pBulletDmg->addInputSignal( new CZEHandler_Info( "Bullets does only 30% damage to you (80 gp)", g_pZELabel ) );
+		pBulletDmg->addInputSignal( new CZEHandler_Info( "Bullets does only 30% damage to you (80 gp)", g_pZeMenuLabel ) );
 		pBulletDmg->setBgColor( 100, 40, 40, 100 );
 		pBulletDmg->setFgColor( 255, 255, 255, 0 );
 		iY += pBulletDmg->getTall() + YRES(5);
@@ -367,7 +367,7 @@ public:
 
 		CZEButton *pShield = new CZEButton( "    Shield      ", iX, iY );
 		pShield->setParent( this );
-		pShield->addInputSignal( new CZEHandler_Info( "Ability to protect headcrab with your claws (80 gp)", g_pZELabel ) );
+		pShield->addInputSignal( new CZEHandler_Info( "Ability to protect headcrab with your claws (80 gp)", g_pZeMenuLabel ) );
 		pShield->setBgColor( 80, 30, 30, 100 );
 		pShield->setFgColor( 255, 255, 255, 0 );
 		pShield->addActionSignal( new CZEHandler_Buy( 42, pShield ) );
@@ -382,7 +382,7 @@ public:
 
 		CZEButton *pFrenzy = new CZEButton( "    Frenzy     ", iX, iY );
 		pFrenzy->setParent( this );
-		pFrenzy->addInputSignal( new CZEHandler_Info( "Drains host health, doubles attack speed (80 gp)", g_pZELabel ) );
+		pFrenzy->addInputSignal( new CZEHandler_Info( "Drains host health, doubles attack speed (80 gp)", g_pZeMenuLabel ) );
 		pFrenzy->setBgColor( 50, 50, 120, 100 );
 		pFrenzy->setFgColor( 255, 255, 255, 0 );
 		iY += pFrenzy->getTall() + YRES(5);
@@ -391,7 +391,7 @@ public:
 
 		CZEButton *pStealth = new CZEButton( "    Stealth    ", iX, iY );
 		pStealth->setParent( this );
-		pStealth->addInputSignal( new CZEHandler_Info( "Now your steps won't be heard (80 gp)", g_pZELabel ) );
+		pStealth->addInputSignal( new CZEHandler_Info( "Now your steps won't be heard (80 gp)", g_pZeMenuLabel ) );
 		pStealth->setBgColor( 40, 40, 100, 100 );
 		pStealth->setFgColor( 255, 255, 255, 0 );
 		iY += pStealth->getTall() + YRES(5);
@@ -400,7 +400,7 @@ public:
 
 		CZEButton *pCritical = new CZEButton( "Critical Strike", iX, iY );
 		pCritical->setParent( this );
-		pCritical->addInputSignal( new CZEHandler_Info( "Instantly kills not awared enemy (80 gp)", g_pZELabel ) );
+		pCritical->addInputSignal( new CZEHandler_Info( "Instantly kills not awared enemy (80 gp)", g_pZeMenuLabel ) );
 		pCritical->setBgColor( 30, 30, 80, 100 );
 		pCritical->setFgColor( 255, 255, 255, 0 );
 		pCritical->addActionSignal( new CZEHandler_Buy( 52, pCritical ) );
@@ -415,7 +415,7 @@ public:
 
 		CZEButton *pBabyCrabs = new CZEButton( " BabyCrabs ", iX, iY );
 		pBabyCrabs->setParent( this );
-		pBabyCrabs->addInputSignal( new CZEHandler_Info( "Creates an babycrab eggsack on you (80 gp)", g_pZELabel ) );
+		pBabyCrabs->addInputSignal( new CZEHandler_Info( "Creates an babycrab eggsack on you (80 gp)", g_pZeMenuLabel ) );
 		pBabyCrabs->setBgColor( 50, 120, 50, 100 );
 		pBabyCrabs->setFgColor( 255, 255, 255, 0 );
 		iY += pBabyCrabs->getTall() + YRES(5);
@@ -424,7 +424,7 @@ public:
 
 		CZEButton *pResurrect = new CZEButton( "Mass Ressurect", iX, iY );
 		pResurrect->setParent( this );
-		pResurrect->addInputSignal( new CZEHandler_Info( "Allows you to ressurect dead zombies (80 gp)", g_pZELabel ) );
+		pResurrect->addInputSignal( new CZEHandler_Info( "Allows you to ressurect dead zombies (80 gp)", g_pZeMenuLabel ) );
 		pResurrect->setBgColor( 40, 100, 40, 100 );
 		pResurrect->setFgColor( 255, 255, 255, 0 );
 		iY += pResurrect->getTall() + YRES(5);
@@ -433,7 +433,7 @@ public:
 
 		CZEButton *pMove = new CZEButton( " Move Command ", iX, iY );
 		pMove->setParent( this );
-		pMove->addInputSignal( new CZEHandler_Info( "Order your species to move in position (80 gp)", g_pZELabel ) );
+		pMove->addInputSignal( new CZEHandler_Info( "Order your species to move in position (80 gp)", g_pZeMenuLabel ) );
 		pMove->setBgColor( 30, 80, 30, 100 );
 		pMove->setFgColor( 255, 255, 255, 0 );
 		pMove->addActionSignal( new CZEHandler_Buy( 62, pMove ) );
@@ -588,15 +588,15 @@ public:
 	virtual void paint()
 	{
 		int x, y;
-		g_pZELabel->getPos( x, y );
+		g_pZeMenuLabel->getPos( x, y );
 
 		drawSetColor( 255, 255, 255, 200 );
-		drawFilledRect( 0, y, getWide(), g_pZELabel->getTall() + y );
+		drawFilledRect( 0, y, getWide(), g_pZeMenuLabel->getTall() + y );
 	}
 
 	virtual void internalCursorEntered()
 	{
-		g_pZELabel->setText( "" );
+		g_pZeMenuLabel->setText( "" );
 	}
 
 	// TODO: unknown purpose
