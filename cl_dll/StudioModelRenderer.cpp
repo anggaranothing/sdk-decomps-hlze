@@ -1140,7 +1140,7 @@ int CStudioModelRenderer::StudioDrawModel( int flags )
 		// Zombie Edition: tell the server how brightly the local player is lit.
 		int iLight = lighting.ambientlight + lighting.shadelight;
 		
-		if ( m_pCurrentEntity == gEngfuncs.GetLocalPlayer() )
+		if ( m_pCurrentEntity == gEngfuncs.GetViewModel() )
 		{		
 			sprintf( szCmd, "lum %d\n", iLight );
 			gEngfuncs.pfnClientCmd( szCmd );
