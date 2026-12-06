@@ -331,7 +331,7 @@ int __MsgFunc_BuyKey( const char *pszName, int iSize, void *pbuf )
 			}
 			break;
 		default:
-			gEngfuncs.Con_Printf( "Z_Ed ERROR: wrong upgrade number on t2!\n" );
+			gEngfuncs.pfnConsolePrint( "Z_Ed ERROR: wrong upgrade number on t2!\n" );
 			break;
 		}
 
@@ -454,7 +454,7 @@ int __MsgFunc_BuyKey( const char *pszName, int iSize, void *pbuf )
 			}
 			break;
 		default:
-			gEngfuncs.Con_Printf( "Z_Ed ERROR: wrong upgrade number t3!\n" );
+			gEngfuncs.pfnConsolePrint( "Z_Ed ERROR: wrong upgrade number t3!\n" );
 			break;
 		}
 
@@ -475,7 +475,7 @@ int __MsgFunc_BuyKey( const char *pszName, int iSize, void *pbuf )
 		}
 
 		g_pZeMenu->setVisible( true );
-		gEngfuncs.Con_Printf( "opening menu..." );
+		gEngfuncs.pfnConsolePrint( "opening menu..." );
 	}
 	else
 	{
@@ -505,7 +505,7 @@ int __MsgFunc_T1Chckd( const char *pszName, int iSize, void *pbuf )
 		g_pZeMenu->ShowBreederMenu();
 		break;
 	default:
-		gEngfuncs.Con_Printf( "Z_Ed ERROR: class is not 1, 2 or 3!\n" );
+		gEngfuncs.pfnConsolePrint( "Z_Ed ERROR: class is not 1, 2 or 3!\n" );
 		break;
 	}
 
@@ -546,7 +546,7 @@ int __MsgFunc_T2NewBut( const char *pszName, int iSize, void *pbuf )
 		g_pZeMenu->ShowTier3( 7 );
 		break;
 	default:
-		gEngfuncs.Con_Printf( "Z_Ed ERROR: wrong upgrade number newbut!\n" );
+		gEngfuncs.pfnConsolePrint( "Z_Ed ERROR: wrong upgrade number newbut!\n" );
 		break;
 	}
 
@@ -619,7 +619,7 @@ int __MsgFunc_T2Chckd( const char *pszName, int iSize, void *pbuf )
 		g_pZeMenu->m_pTier3[8]->Highlight();
 		break;
 	default:
-		gEngfuncs.Con_Printf( "MsgT2Chckd error\n" );
+		gEngfuncs.pfnConsolePrint( "MsgT2Chckd error\n" );
 		break;
 	}
 

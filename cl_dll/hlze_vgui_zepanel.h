@@ -544,7 +544,7 @@ public:
 
 	void ShowCrasherMenu()
 	{
-		gEngfuncs.Con_Printf( "Crasher menu\n" );
+		gEngfuncs.pfnConsolePrint( "Crasher menu\n" );
 		HideClassButtons();
 		ShowCrasherButtons();
 		HideRusherButtons();
@@ -553,7 +553,7 @@ public:
 
 	void ShowRusherMenu()
 	{
-		gEngfuncs.Con_Printf( "Rusher menu\n" );
+		gEngfuncs.pfnConsolePrint( "Rusher menu\n" );
 		m_pClass[0]->setVisible( false );
 		m_pClass[1]->setVisible( false );
 		m_pClass[2]->setVisible( false );
@@ -564,7 +564,7 @@ public:
 
 	void ShowBreederMenu()
 	{
-		gEngfuncs.Con_Printf( "Breeder menu\n" );
+		gEngfuncs.pfnConsolePrint( "Breeder menu\n" );
 		m_pClass[0]->setVisible( false );
 		m_pClass[1]->setVisible( false );
 		m_pClass[2]->setVisible( false );
