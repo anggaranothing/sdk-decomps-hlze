@@ -143,9 +143,9 @@ int CHudBattery::Draw(float flTime)
 			SPR_Set(m_hSprite2, r, g, b );
 			SPR_DrawAdditive( 0, x, y - iOffset + (rc.top - m_prc2->top), &rc);
 		}
-
-		gHUD.DrawHudNumber(x + (m_prc1->right - m_prc1->left), y, DHN_3DIGITS, m_iBat, r, g, b);
 	}
+
+	gHUD.DrawHudNumber(x + (m_prc1->right - m_prc1->left), y, DHN_3DIGITS, m_iBat, r, g, b);
 
 	return 1;
 }
