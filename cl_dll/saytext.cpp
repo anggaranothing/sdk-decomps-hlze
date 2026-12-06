@@ -73,6 +73,19 @@ int CHudSayText :: VidInit( void )
 	return 1;
 }
 
+#ifndef HLZE_NO_SIC
+// sic: a stand-in that nothing calls (name and body ours), for LINK's sort of
+// identical functions: key (32 bytes, 5 relocations, 1 absolute).
+void HLZE_DeadStandIn08( void )
+{
+	HLZE_DeadStandIn08();
+	HLZE_DeadStandIn08();
+	HLZE_DeadStandIn08();
+	HLZE_DeadStandIn08();
+	gEngfuncs.Cmd_Argc();
+}
+#endif
+
 
 int ScrollTextUp( void )
 {

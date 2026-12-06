@@ -86,3 +86,46 @@ int CHudTrain::MsgFunc_Train(const char *pszName,  int iSize, void *pbuf)
 
 	return 1;
 }
+
+#ifndef HLZE_NO_SIC
+// sic: a stand-in that nothing calls (name and body ours), for LINK's sort of
+// identical functions: key (304 bytes, 34 relocations, 7 absolute).
+void HLZE_DeadStandIn02( int *p )
+{
+	gEngfuncs.Cmd_Argc();
+	gEngfuncs.Cmd_Argc();
+	gEngfuncs.Cmd_Argc();
+	gEngfuncs.Cmd_Argc();
+	gEngfuncs.Cmd_Argc();
+	gEngfuncs.Cmd_Argc();
+	gEngfuncs.Cmd_Argc();
+	HLZE_DeadStandIn02( p + 1 );
+	HLZE_DeadStandIn02( p + 2 );
+	HLZE_DeadStandIn02( p + 3 );
+	HLZE_DeadStandIn02( p + 4 );
+	HLZE_DeadStandIn02( p + 5 );
+	HLZE_DeadStandIn02( p + 6 );
+	HLZE_DeadStandIn02( p + 7 );
+	HLZE_DeadStandIn02( p + 8 );
+	HLZE_DeadStandIn02( p + 9 );
+	HLZE_DeadStandIn02( p + 10 );
+	HLZE_DeadStandIn02( p + 11 );
+	HLZE_DeadStandIn02( p + 12 );
+	HLZE_DeadStandIn02( p + 13 );
+	HLZE_DeadStandIn02( p + 14 );
+	HLZE_DeadStandIn02( p + 15 );
+	HLZE_DeadStandIn02( p + 16 );
+	HLZE_DeadStandIn02( p + 17 );
+	HLZE_DeadStandIn02( p + 18 );
+	HLZE_DeadStandIn02( p + 19 );
+	HLZE_DeadStandIn02( p + 20 );
+	HLZE_DeadStandIn02( p + 21 );
+	HLZE_DeadStandIn02( p + 22 );
+	HLZE_DeadStandIn02( p + 23 );
+	HLZE_DeadStandIn02( p + 24 );
+	HLZE_DeadStandIn02( p + 25 );
+	HLZE_DeadStandIn02( p + 26 );
+	HLZE_DeadStandIn02( p + 27 );
+	p[0] = 0;
+}
+#endif

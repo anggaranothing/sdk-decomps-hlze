@@ -168,6 +168,23 @@ void ControlConfigPanel::GetCVar(int index,char* cvar,int cvarLen,char* desc,int
 	vgui_strcpy(desc,descLen,_descDar[index]);
 }
 
+#ifndef HLZE_NO_SIC
+// sic: a stand-in that nothing calls (name and body ours), for LINK's sort of
+// identical functions: key (96 bytes, 4 relocations, 0 absolute).
+void HLZE_DeadStandIn07( int *p )
+{
+	HLZE_DeadStandIn07( p + 1 );
+	HLZE_DeadStandIn07( p + 2 );
+	HLZE_DeadStandIn07( p + 3 );
+	HLZE_DeadStandIn07( p + 4 );
+	p[1] = 2;
+	p[2] = 0;
+	p[3] = 0;
+	p[4] = 0;
+	p[0] = 0;
+}
+#endif
+
 void ControlConfigPanel::AddCVarFromInputStream(InputStream* is)
 {
 	if(is==null)

@@ -36,6 +36,14 @@ globalvars_t  *gpGlobals;
 
 ItemInfo CBasePlayerItem::ItemInfoArray[MAX_WEAPONS];
 
+#ifndef HLZE_NO_SIC
+// sic: these stubs leave no copy of their own (LINK keeps an identical
+// function of another object), so their place in the file does not show;
+// here it gives LINK's sort retail's order (see the HLZE_DeadStandIn functions).
+BOOL CBaseEntity :: IsInWorld( void ) { return TRUE; }
+BOOL CBasePlayer :: FBecomeProne ( void ) { return TRUE; }
+BOOL CBasePlayerWeapon :: IsUseable( void ) { return TRUE; }
+#endif
 void EMIT_SOUND_DYN(edict_t *entity, int channel, const char *sample, float volume, float attenuation, int flags, int pitch) { }
 
 // CBaseEntity Stubs
@@ -48,7 +56,9 @@ void CBaseEntity::SetObjectCollisionBox( void ) { }
 int	CBaseEntity :: Intersects( CBaseEntity *pOther ) { return 0; }
 void CBaseEntity :: MakeDormant( void ) { }
 int CBaseEntity :: IsDormant( void ) { return 0; }
+#ifdef HLZE_NO_SIC
 BOOL CBaseEntity :: IsInWorld( void ) { return TRUE; }
+#endif
 int CBaseEntity::ShouldToggle( USE_TYPE useType, BOOL currentState ) { return 0; }
 int	CBaseEntity :: DamageDecal( int bitsDamageType ) { return -1; }
 CBaseEntity * CBaseEntity::Create( char *szName, const Vector &vecOrigin, const Vector &vecAngles, edict_t *pentOwner ) { return NULL; }
@@ -125,6 +135,106 @@ BOOL CBaseMonster :: CheckMeleeAttack1 ( float flDot, float flDist ) { return FA
 BOOL CBaseMonster :: CheckMeleeAttack2 ( float flDot, float flDist ) { return FALSE; }
 void CBaseMonster :: CheckAttacks ( CBaseEntity *pTarget, float flDist ) { }
 BOOL CBaseMonster :: FCanCheckAttacks ( void ) { return FALSE; }
+
+#ifndef HLZE_NO_SIC
+// sic: a stand-in that nothing calls (name and body ours), for LINK's sort of
+// identical functions: key (816 bytes, 2 relocations, 2 absolute).
+void HLZE_DeadStandIn11( int *p )
+{
+	g_engfuncs.pfnMessageEnd();
+	g_engfuncs.pfnMessageEnd();
+	p[1] = 2;
+	p[2] = 3;
+	p[3] = 4;
+	p[4] = 5;
+	p[5] = 6;
+	p[6] = 7;
+	p[7] = 8;
+	p[8] = 9;
+	p[9] = 10;
+	p[10] = 11;
+	p[11] = 12;
+	p[12] = 13;
+	p[13] = 14;
+	p[14] = 15;
+	p[15] = 16;
+	p[16] = 17;
+	p[17] = 18;
+	p[18] = 19;
+	p[19] = 20;
+	p[20] = 21;
+	p[21] = 22;
+	p[22] = 23;
+	p[23] = 24;
+	p[24] = 25;
+	p[25] = 26;
+	p[26] = 27;
+	p[27] = 28;
+	p[28] = 29;
+	p[29] = 30;
+	p[30] = 31;
+	p[31] = 32;
+	p[32] = 33;
+	p[33] = 34;
+	p[34] = 35;
+	p[35] = 36;
+	p[36] = 37;
+	p[37] = 38;
+	p[38] = 39;
+	p[39] = 40;
+	p[40] = 41;
+	p[41] = 42;
+	p[42] = 43;
+	p[43] = 44;
+	p[44] = 45;
+	p[45] = 46;
+	p[46] = 47;
+	p[47] = 48;
+	p[48] = 49;
+	p[49] = 50;
+	p[50] = 51;
+	p[51] = 52;
+	p[52] = 53;
+	p[53] = 54;
+	p[54] = 55;
+	p[55] = 56;
+	p[56] = 57;
+	p[57] = 58;
+	p[58] = 59;
+	p[59] = 60;
+	p[60] = 61;
+	p[61] = 62;
+	p[62] = 63;
+	p[63] = 64;
+	p[64] = 65;
+	p[65] = 66;
+	p[66] = 67;
+	p[67] = 68;
+	p[68] = 69;
+	p[69] = 70;
+	p[70] = 71;
+	p[71] = 72;
+	p[72] = 73;
+	p[73] = 74;
+	p[74] = 75;
+	p[75] = 76;
+	p[76] = 77;
+	p[77] = 78;
+	p[78] = 79;
+	p[79] = 80;
+	p[80] = 81;
+	p[81] = 82;
+	p[82] = 83;
+	p[83] = 84;
+	p[84] = 85;
+	p[85] = 86;
+	p[86] = 87;
+	p[87] = 0;
+	p[88] = 0;
+	p[89] = 0;
+	p[0] = 0;
+}
+#endif
 int CBaseMonster :: CheckEnemy ( CBaseEntity *pEnemy ) { return 0; }
 void CBaseMonster :: PushEnemy( CBaseEntity *pEnemy, Vector &vecLastKnownPos ) { }
 BOOL CBaseMonster :: PopEnemy( ) { return FALSE; }
@@ -268,7 +378,9 @@ int CBasePlayer::AmmoInventory( int iAmmoIndex ) { return -1; }
 int CBasePlayer::GetAmmoIndex(const char *psz) { return -1; }
 void CBasePlayer::SendAmmoUpdate(void) { }
 void CBasePlayer :: UpdateClientData( void ) { }
+#ifdef HLZE_NO_SIC
 BOOL CBasePlayer :: FBecomeProne ( void ) { return TRUE; }
+#endif
 void CBasePlayer :: BarnacleVictimBitten ( entvars_t *pevBarnacle ) { }
 void CBasePlayer :: BarnacleVictimReleased ( void ) { }
 int CBasePlayer :: Illumination( void ) { return 0; }
@@ -318,7 +430,9 @@ int CBasePlayerWeapon::AddToPlayer( CBasePlayer *pPlayer ) { return FALSE; }
 int CBasePlayerWeapon::UpdateClientData( CBasePlayer *pPlayer ) { return 0; }
 BOOL CBasePlayerWeapon :: AddPrimaryAmmo( int iCount, char *szName, int iMaxClip, int iMaxCarry ) { return TRUE; }
 BOOL CBasePlayerWeapon :: AddSecondaryAmmo( int iCount, char *szName, int iMax ) { return TRUE; }
+#ifdef HLZE_NO_SIC
 BOOL CBasePlayerWeapon :: IsUseable( void ) { return TRUE; }
+#endif
 int CBasePlayerWeapon::PrimaryAmmoIndex( void ) { return -1; }
 int CBasePlayerWeapon::SecondaryAmmoIndex( void ) {	return -1; }
 void CBasePlayerAmmo::Spawn( void ) { }
