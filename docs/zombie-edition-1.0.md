@@ -288,8 +288,10 @@ There only `CBarney::FindWeapon` is left
 
 Nothing for 1.0's DLLs. The client's identity rests on its stand-ins and
 on Wine's `qsort` ([The client's stand-ins](#the-clients-stand-ins)); the
-open beta's and 1.01's clients still keep other copies, and they have the
-four source places `cadb759` to `285b441` corrected here.
+open beta's client still keeps other copies, and it has the four source
+places `cadb759` to `285b441` corrected here. 1.01's client is identical
+too since `0eabd71`, with the same corrections and stand-ins of its own
+([its page](zombie-edition-1.01.md#the-clients-stand-ins)).
 
 ## Check it yourself
 

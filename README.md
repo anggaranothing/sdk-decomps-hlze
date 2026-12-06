@@ -4,7 +4,7 @@ This repository holds C++ source for the game DLLs of ten Half-Life mods,
 reconstructed from the shipped binaries. Each tree compiles with the original
 compiler back into the retail files: Visual C++ 6.0 for nine mods, and for
 Counter-Strike, from its first beta in 1999 to version 1.5 in 2002, the five
-compilers it went through. Of the 62 distinct DLLs, 55 rebuild identical to
+compilers it went through. Of the 62 distinct DLLs, 56 rebuild identical to
 the retail ones, byte for byte. That includes the headers, time stamps,
 debug record and padding, so the SHA-256 matches.
 
@@ -33,8 +33,9 @@ DLLs from a fresh clone of its branch. Zombie Edition's open beta on
 2026-12-02: both DLLs from its branch at 36b4a9b, neither identical yet;
 1.0 on 2026-12-02: both DLLs from its branch at 9fe6b74, the server
 identical, and its client on 2026-12-06, when it became identical, from a
-fresh clone of its branch at 6e3699c. 1.01 on 2026-12-03: both DLLs from its branch at edf98e8, the server
-identical.
+fresh clone of its branch at 6e3699c. 1.01 on 2026-12-03: both DLLs from
+its branch at edf98e8, the server identical, and both again on 2026-12-06,
+when the client became identical, from its branch at 0eabd71.
 
 | Mod | Branch | Server DLL | Client DLL | Details |
 |---|---|---|---|---|
@@ -48,11 +49,11 @@ identical.
 | Survive in Catacombs 1 and 2 (one tree) | [`sic`](../../tree/sic) | `sic.dll`, `bloodbath.dll`: **both identical** | `client.dll`: **both identical** | [docs/survive-in-catacombs.md](docs/survive-in-catacombs.md) |
 | Zombie Edition (open beta) | [`hlze_beta`](../../tree/hlze_beta) | `hl.dll`: 788,273 of 1,114,167 bytes differ | `client.dll`: 121,641 of 413,696 bytes differ | [docs/zombie-edition.md](docs/zombie-edition.md) |
 | Zombie Edition 1.0 | [`hlze_1.0.0`](../../tree/hlze_1.0.0) | `hl.dll`: **identical** | `client.dll`: **identical** | [docs/zombie-edition-1.0.md](docs/zombie-edition-1.0.md) |
-| Zombie Edition 1.01 (and 1.1) | [`hlze_1.0.1`](../../tree/hlze_1.0.1) | `hl.dll`: **identical** | `client.dll`: 157,218 of 421,888 bytes differ | [docs/zombie-edition-1.01.md](docs/zombie-edition-1.01.md) |
+| Zombie Edition 1.01 (and 1.1) | [`hlze_1.0.1`](../../tree/hlze_1.0.1) | `hl.dll`: **identical** | `client.dll`: **identical** | [docs/zombie-edition-1.01.md](docs/zombie-edition-1.01.md) |
 
 SHA-256 of the retail files of the first five mods, Scientist
-Slaughterhouse, Survive in Catacombs and Zombie Edition 1.0's and 1.01's
-servers, which
+Slaughterhouse, Survive in Catacombs and Zombie Edition 1.0 and 1.01,
+which
 the identical builds reproduce (Counter-Strike's 40 are in [its page](docs/counter-strike.md#status)):
 
 | File | SHA-256 |
@@ -73,9 +74,11 @@ the identical builds reproduce (Counter-Strike's 40 are in [its page](docs/count
 | Survive in Catacombs 2 `bloodbath.dll` | `673f7e4ef7c75fdf551c87470f6e4f8a5a66f16fe98bfb44ca6436d14c88ba57` |
 | Survive in Catacombs 2 `client.dll` | `76cc187b538b7fa0ae6bea5842e1484369fb64c6d7184851fb77de96cedbe21a` |
 | Zombie Edition 1.0 `hl.dll` | `5b18fefea3d95e1ce916e6d4cee7ff8749a20a60ce8b04c6b25e8fa4484da4b1` |
+| Zombie Edition 1.0 `client.dll` | `31678997b999fd796ae2ec5f4b2e817b22543362fb9d1d9225343f542dda5dc7` |
 | Zombie Edition 1.01 `hl.dll` | `0b1cbc9788f513626b3e45c5e9ca1d1bf5148f77d90665b85b868919deb506d7` |
+| Zombie Edition 1.01 `client.dll` | `3eac040e7096ce7b1a51fc76c4b44e1fcbb36b38135e37fea8de4d547a1e6925` |
 
-What the seven remaining DLLs still lack:
+What the six remaining DLLs still lack:
 
 - **Wanted! `wanted.dll`:** every function but one is identical at retail's
   address. In `CBot::Wander` the compiler emits one floating-point multiply
@@ -98,15 +101,10 @@ What the seven remaining DLLs still lack:
   that retail's LINK ran on a later C runtime than the VC6 CD's, such as
   Windows XP's, whose sort also picks the kept copies; fitted again for
   that sort, the client comes closer but still keeps other copies
-  ([details](docs/zombie-edition.md#what-is-left)).
-- **Zombie Edition 1.01 `client.dll`:** the open beta's case: every
-  function compiles to retail's code, but LINK keeps other copies of
-  identical functions than retail's link did
-  ([details](docs/zombie-edition-1.01.md#what-is-left)). 1.0's client,
-  the same case until 2026-12-06, is identical now; 1.01's branch still
-  has the source that 1.0's client commits corrected.
+  ([details](docs/zombie-edition.md#what-is-left)). 1.0's and 1.01's
+  clients, the same case until 2026-12-06, are identical now.
 
-Two identical DLLs come with a caveat. Gunman Chronicles' `client.dll`
+Three identical DLLs come with a caveat. Gunman Chronicles' `client.dll`
 matches with the help of 57 placeholder functions and one unused enum.
 They stand in for dead code and declarations that the retail binary
 doesn't record, and they were fitted by search, not recovered from
@@ -114,7 +112,10 @@ evidence ([details](docs/gunman-chronicles.md#what-the-clients-identity-rests-on
 Zombie Edition 1.0's `client.dll` is the same kind: 12 placeholder
 functions and three moved stubs, fitted by search to the copies LINK
 keeps under Wine's `qsort`, which its link runs on
-([details](docs/zombie-edition-1.0.md#the-stand-ins)).
+([details](docs/zombie-edition-1.0.md#the-stand-ins)). So is 1.01's: 16
+placeholder functions, fitted the same way, and an emptied
+`Game_GetOrientation`
+([details](docs/zombie-edition-1.01.md#the-clients-stand-ins)).
 
 ## What "identical" takes
 

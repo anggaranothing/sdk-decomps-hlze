@@ -1,7 +1,6 @@
 # Rebuilding Half-Life: Zombie Edition 1.01 and 1.1
 
-The server rebuilds identical to retail; the client doesn't yet: 157,218
-of its 421,888 bytes differ. Version 1.1 ships these same two DLLs. Needs the
+Both DLLs rebuild identical to retail. Version 1.1 ships these same two DLLs. Needs the
 [shared steps](README.md) with the tree `vc6`, and `bsdtar` for the retail
 archive. Background: [zombie-edition-1.01.md](../zombie-edition-1.01.md).
 
@@ -45,7 +44,7 @@ git clone https://github.com/anggaranothing/sdk-decomps-hlze "$MODS"
    RETAIL=$WORK/retail/zombie-edition-1.01/zombie tools/release/zombie-edition.sh 1.01 "$WORK/src/zombie-edition-1.01" "$WORK/build/zombie-edition-1.01"
    ```
 
-   The server's LINK runs on Wine's builtin `msvcrt.dll`; the script sets
+   Both DLLs' LINK runs on Wine's builtin `msvcrt.dll`; the script sets
    that. As for the open beta, the server's sources sit at
    `E:\SIERRA\SDKNew`, and if the server stops at `link 1 of 1159` and LINK
    uses no CPU, stop it and run the command again with
@@ -53,7 +52,6 @@ git clone https://github.com/anggaranothing/sdk-decomps-hlze "$MODS"
 
 4. Expected: the server `identical to retail`, SHA-256
    `0b1cbc9788f513626b3e45c5e9ca1d1bf5148f77d90665b85b868919deb506d7`, and
-   `cmp` reporting `no difference`; the client `differs from retail`,
-   SHA-256 `818874f88f7879d970baf0dbb4c660ecd7c5e2cbadd4e2fe129174edb2dc2194`,
-   and `157218 of 421888 bytes differ`. Exit code 1, because the client is
-   not identical.
+   `cmp` reporting `no difference`; the client the same,
+   SHA-256 `3eac040e7096ce7b1a51fc76c4b44e1fcbb36b38135e37fea8de4d547a1e6925`.
+   Exit code 0.

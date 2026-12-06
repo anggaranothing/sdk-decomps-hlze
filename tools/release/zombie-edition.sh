@@ -8,20 +8,19 @@
 # VERSION: beta, 1.0 or 1.01. SRC: a checkout of the version's branch,
 # hlze_beta, hlze_1.0.0 or hlze_1.0.1. OUT: a build folder.
 # Compiler: Visual C++ 6.0 Professional as on the CD (tree vc6). The open
-# beta's and 1.01's client LINK runs on the CD's MSVCRT.DLL (vc6.sh's
-# default), and so does the open beta's server. 1.0's server and client and
-# 1.01's server run on Wine's builtin msvcrt (VC6_CRT=wine): LINK orders the
+# beta's LINK runs on the CD's MSVCRT.DLL (vc6.sh's default). 1.0's and
+# 1.01's run on Wine's builtin msvcrt (VC6_CRT=wine): LINK orders the
 # KERNEL32 import thunks with qsort, and only that runtime's order is retail
 # 1.0's (on the CD's runtime CreateDirectoryA and TlsGetValue trade places);
-# it also picks which copy of identical functions LINK keeps, and 1.0's
-# client stand-ins were fitted under Wine's sort. Which runtime the retail
-# linker ran on is not known; Wine's builtin is a stand-in, as for Survive
-# in Catacombs 2.
+# it also picks which copy of identical functions LINK keeps, and 1.0's and
+# 1.01's client stand-ins were fitted under Wine's sort. Which runtime the
+# retail linker ran on is not known; Wine's builtin is a stand-in, as for
+# Survive in Catacombs 2.
 #
 # Server (hl.dll): identical to retail for 1.0 and 1.01, not yet for the open
 # beta (docs/zombie-edition.md, docs/zombie-edition-1.0.md,
-# docs/zombie-edition-1.01.md). Client (client.dll): identical for 1.0, not
-# yet for the open beta and 1.01. The build environment is reproduced:
+# docs/zombie-edition-1.01.md). Client (client.dll): identical for 1.0 and
+# 1.01, not yet for the open beta. The build environment is reproduced:
 #  - the source tree at retail's PDB path, E:\SIERRA\SDKNew (the CodeView
 #    record names ...\dlls\Profilehl\hl.pdb, the Profile configuration): a
 #    symlink tree in OUT/root, which is drive E: of a copy of the Wine prefix
@@ -62,7 +61,7 @@ beta) CRT=native CTIME='2008-10-30 11:06:39'
 1.0) CRT=wine CCRT=wine CTIME='2008-11-20 14:53:07'
 	SH=5b18fefea3d95e1ce916e6d4cee7ff8749a20a60ce8b04c6b25e8fa4484da4b1
 	CH=31678997b999fd796ae2ec5f4b2e817b22543362fb9d1d9225343f542dda5dc7 ;;
-1.01) CRT=wine CTIME='2008-11-22 11:43:50'
+1.01) CRT=wine CCRT=wine CTIME='2008-11-22 11:43:50'
 	SH=0b1cbc9788f513626b3e45c5e9ca1d1bf5148f77d90665b85b868919deb506d7
 	CH=3eac040e7096ce7b1a51fc76c4b44e1fcbb36b38135e37fea8de4d547a1e6925 ;;
 *) release_usage ;;
