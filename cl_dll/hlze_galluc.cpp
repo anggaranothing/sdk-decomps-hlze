@@ -244,6 +244,34 @@ void HUD_DrawCharge( float flCharge )
 	gEngfuncs.pTriAPI->RenderMode( kRenderNormal );
 }
 
+#ifndef HLZE_NO_SIC
+// sic: a stand-in that nothing calls (name and body ours), for LINK's sort of
+// identical functions: key (128 bytes, 20 relocations, 13 absolute).
+void HLZE_DeadStandIn01( void )
+{
+	HLZE_DeadStandIn01();
+	HLZE_DeadStandIn01();
+	HLZE_DeadStandIn01();
+	HLZE_DeadStandIn01();
+	HLZE_DeadStandIn01();
+	HLZE_DeadStandIn01();
+	HLZE_DeadStandIn01();
+	gEngfuncs.Cmd_Argc();
+	gEngfuncs.Cmd_Argc();
+	gEngfuncs.Cmd_Argc();
+	gEngfuncs.Cmd_Argc();
+	gEngfuncs.Cmd_Argc();
+	gEngfuncs.Cmd_Argc();
+	gEngfuncs.Cmd_Argc();
+	gEngfuncs.Cmd_Argc();
+	gEngfuncs.Cmd_Argc();
+	gEngfuncs.Cmd_Argc();
+	gEngfuncs.Cmd_Argc();
+	gEngfuncs.Cmd_Argc();
+	gEngfuncs.Cmd_Argc();
+}
+#endif
+
 void HUD_DrawSupervision( float flAlpha )
 {
 	HSPRITE hSprite = SPR_Load( "sprites/aura_fl.spr" );

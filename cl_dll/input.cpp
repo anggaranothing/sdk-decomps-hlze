@@ -391,6 +391,21 @@ void IN_LeftDown(void) {KeyDown(&in_left);}
 void IN_LeftUp(void) {KeyUp(&in_left);}
 void IN_RightDown(void) {KeyDown(&in_right);}
 void IN_RightUp(void) {KeyUp(&in_right);}
+
+#ifndef HLZE_NO_SIC
+// sic: a stand-in that nothing calls (name and body ours), for LINK's sort of
+// identical functions: key (48 bytes, 7 relocations, 1 absolute).
+void HLZE_DeadStandIn16( void )
+{
+	HLZE_DeadStandIn16();
+	HLZE_DeadStandIn16();
+	HLZE_DeadStandIn16();
+	HLZE_DeadStandIn16();
+	HLZE_DeadStandIn16();
+	HLZE_DeadStandIn16();
+	gEngfuncs.Cmd_Argc();
+}
+#endif
 void IN_ForwardDown(void) {KeyDown(&in_forward);}
 void IN_ForwardUp(void) {KeyUp(&in_forward);}
 void IN_BackDown(void) {KeyDown(&in_back);}
@@ -446,6 +461,32 @@ void IN_Cancel(void)
 {
 	in_cancel = 1;
 }
+
+#ifndef HLZE_NO_SIC
+// sic: a stand-in that nothing calls (name and body ours), for LINK's sort of
+// identical functions: key (176 bytes, 14 relocations, 0 absolute).
+void HLZE_DeadStandIn09( int *p )
+{
+	HLZE_DeadStandIn09( p + 1 );
+	HLZE_DeadStandIn09( p + 2 );
+	HLZE_DeadStandIn09( p + 3 );
+	HLZE_DeadStandIn09( p + 4 );
+	HLZE_DeadStandIn09( p + 5 );
+	HLZE_DeadStandIn09( p + 6 );
+	HLZE_DeadStandIn09( p + 7 );
+	HLZE_DeadStandIn09( p + 8 );
+	HLZE_DeadStandIn09( p + 9 );
+	HLZE_DeadStandIn09( p + 10 );
+	HLZE_DeadStandIn09( p + 11 );
+	HLZE_DeadStandIn09( p + 12 );
+	HLZE_DeadStandIn09( p + 13 );
+	HLZE_DeadStandIn09( p + 14 );
+	p[1] = 0;
+	p[2] = 0;
+	p[3] = 0;
+	p[0] = 0;
+}
+#endif
 
 void IN_Impulse (void)
 {

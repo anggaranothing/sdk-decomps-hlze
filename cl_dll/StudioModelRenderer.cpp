@@ -1640,6 +1640,22 @@ void CStudioModelRenderer::StudioRenderFinal_Hardware( void )
 	IEngineStudio.RestoreRenderer();
 }
 
+#ifndef HLZE_NO_SIC
+// sic: a stand-in that nothing calls (name and body ours), for LINK's sort of
+// identical functions: key (48 bytes, 8 relocations, 1 absolute).
+void HLZE_DeadStandIn14( void )
+{
+	HLZE_DeadStandIn14();
+	HLZE_DeadStandIn14();
+	HLZE_DeadStandIn14();
+	HLZE_DeadStandIn14();
+	HLZE_DeadStandIn14();
+	HLZE_DeadStandIn14();
+	HLZE_DeadStandIn14();
+	gEngfuncs.Cmd_Argc();
+}
+#endif
+
 /*
 ====================
 StudioRenderFinal

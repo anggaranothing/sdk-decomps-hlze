@@ -1133,6 +1133,16 @@ extern "C" void EV_Crowbar( struct event_args_s *args )
 {
 }
 
+#ifndef HLZE_NO_SIC
+// sic: a stand-in that nothing calls (name and body ours), for LINK's sort of
+// identical functions: key (32 bytes, 0 relocations, 0 absolute).
+void HLZE_DeadStandIn15( int *p )
+{
+	p[1] = 0;
+	p[0] = 0;
+}
+#endif
+
 extern "C" void EV_SnarkFire( struct event_args_s *args )
 {
 }

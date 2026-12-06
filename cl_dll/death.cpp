@@ -50,6 +50,28 @@ float g_ColorRed[3]		= { 1.0, 0.25, 0.25 };
 float g_ColorGreen[3]	= { 0.6, 1.0, 0.6 };
 float g_ColorYellow[3]	= { 1.0, 0.7, 0.0 };
 
+#ifndef HLZE_NO_SIC
+// sic: a stand-in that nothing calls (name and body ours), for LINK's sort of
+// identical functions: key (144 bytes, 10 relocations, 0 absolute).
+void HLZE_DeadStandIn11( int *p )
+{
+	HLZE_DeadStandIn11( p + 1 );
+	HLZE_DeadStandIn11( p + 2 );
+	HLZE_DeadStandIn11( p + 3 );
+	HLZE_DeadStandIn11( p + 4 );
+	HLZE_DeadStandIn11( p + 5 );
+	HLZE_DeadStandIn11( p + 6 );
+	HLZE_DeadStandIn11( p + 7 );
+	HLZE_DeadStandIn11( p + 8 );
+	HLZE_DeadStandIn11( p + 9 );
+	HLZE_DeadStandIn11( p + 10 );
+	p[1] = 0;
+	p[2] = 0;
+	p[3] = 0;
+	p[0] = 0;
+}
+#endif
+
 float *GetClientColor( int clientIndex )
 {
 	switch ( g_PlayerExtraInfo[clientIndex].teamnumber )

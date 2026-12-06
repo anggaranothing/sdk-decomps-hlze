@@ -92,6 +92,29 @@ int ScrollTextUp( void )
 	return 1;
 }
 
+#ifndef HLZE_NO_SIC
+// sic: a stand-in that nothing calls (name and body ours), for LINK's sort of
+// identical functions: key (128 bytes, 1 relocations, 0 absolute).
+void HLZE_DeadStandIn10( int *p )
+{
+	HLZE_DeadStandIn10( p + 1 );
+	p[1] = 2;
+	p[2] = 3;
+	p[3] = 4;
+	p[4] = 5;
+	p[5] = 6;
+	p[6] = 7;
+	p[7] = 8;
+	p[8] = 9;
+	p[9] = 10;
+	p[10] = 11;
+	p[11] = 12;
+	p[12] = 13;
+	p[13] = 0;
+	p[0] = 0;
+}
+#endif
+
 int CHudSayText :: Draw( float flTime )
 {
 	int y = Y_START;

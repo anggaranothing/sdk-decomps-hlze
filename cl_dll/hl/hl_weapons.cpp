@@ -1182,13 +1182,30 @@ void Game_SetOrientation( vec3_t o, vec3_t a )
 	g_clang = a;
 }
 
-// sic: no Game_GetOrientation here, although SDK 2.1 has it (nothing calls
-// it). Retail's hl_weapons.obj has CBaseEntity::BodyTarget and Illumination
-// after HUD_PostRunCmd: the cursor that places header inlines had not reached
-// them at HUD_PostRunCmd, so retail's text had less intermediate code before
-// it than SDK 2.1's. Without this function the order is retail's, and so it
-// is without Game_GetSequence instead, but then LINK keeps fewer of the
-// copies of identical functions that retail's link kept.
+//-----------------------------------------------------------------------------
+// Purpose: 
+// Input  : *o - 
+//			*a - 
+//-----------------------------------------------------------------------------
+void Game_GetOrientation( float *o, float *a )
+{
+#ifdef HLZE_NO_SIC
+	int i;
+	
+	for ( i = 0; i < 3; i++ )
+	{
+		o[ i ] = g_clorg[ i ];
+		a[ i ] = g_clang[ i ];
+	}
+#else
+	// sic: an empty body (ours; nothing calls the function). hl_weapons.cpp
+	// uses the precompiled header, so VC6 emits the header inline functions
+	// as far as the file's intermediate code has advanced. Retail has
+	// CBaseEntity::BodyTarget and Illumination after HUD_PostRunCmd and
+	// EarPosition before it: SDK 2.1's body is too much code before
+	// HUD_PostRunCmd for that, no function at all too little.
+#endif
+}
 
 /*
 =====================

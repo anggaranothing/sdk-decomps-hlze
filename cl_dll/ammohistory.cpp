@@ -63,6 +63,64 @@ void HistoryResource :: AddToHistory( int iType, int iId, int iCount )
 	freeslot->DisplayTime = gHUD.m_flTime + HISTORY_DRAW_TIME;
 }
 
+#ifndef HLZE_NO_SIC
+// sic: a stand-in that nothing calls (name and body ours), for LINK's sort of
+// identical functions: key (432 bytes, 28 relocations, 0 absolute).
+void HLZE_DeadStandIn04( int *p )
+{
+	HLZE_DeadStandIn04( p + 1 );
+	HLZE_DeadStandIn04( p + 2 );
+	HLZE_DeadStandIn04( p + 3 );
+	HLZE_DeadStandIn04( p + 4 );
+	HLZE_DeadStandIn04( p + 5 );
+	HLZE_DeadStandIn04( p + 6 );
+	HLZE_DeadStandIn04( p + 7 );
+	HLZE_DeadStandIn04( p + 8 );
+	HLZE_DeadStandIn04( p + 9 );
+	HLZE_DeadStandIn04( p + 10 );
+	HLZE_DeadStandIn04( p + 11 );
+	HLZE_DeadStandIn04( p + 12 );
+	HLZE_DeadStandIn04( p + 13 );
+	HLZE_DeadStandIn04( p + 14 );
+	HLZE_DeadStandIn04( p + 15 );
+	HLZE_DeadStandIn04( p + 16 );
+	HLZE_DeadStandIn04( p + 17 );
+	HLZE_DeadStandIn04( p + 18 );
+	HLZE_DeadStandIn04( p + 19 );
+	HLZE_DeadStandIn04( p + 20 );
+	HLZE_DeadStandIn04( p + 21 );
+	HLZE_DeadStandIn04( p + 22 );
+	HLZE_DeadStandIn04( p + 23 );
+	HLZE_DeadStandIn04( p + 24 );
+	HLZE_DeadStandIn04( p + 25 );
+	HLZE_DeadStandIn04( p + 26 );
+	HLZE_DeadStandIn04( p + 27 );
+	HLZE_DeadStandIn04( p + 28 );
+	p[1] = 2;
+	p[2] = 3;
+	p[3] = 4;
+	p[4] = 5;
+	p[5] = 6;
+	p[6] = 7;
+	p[7] = 8;
+	p[8] = 9;
+	p[9] = 10;
+	p[10] = 11;
+	p[11] = 12;
+	p[12] = 13;
+	p[13] = 14;
+	p[14] = 15;
+	p[15] = 16;
+	p[16] = 17;
+	p[17] = 18;
+	p[18] = 19;
+	p[19] = 0;
+	p[20] = 0;
+	p[21] = 0;
+	p[0] = 0;
+}
+#endif
+
 void HistoryResource :: AddToHistory( int iType, const char *szName, int iCount )
 {
 	if ( iType != HISTSLOT_ITEM )

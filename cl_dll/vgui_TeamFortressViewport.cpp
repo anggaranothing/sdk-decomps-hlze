@@ -670,6 +670,16 @@ int __MsgFunc_T1Chckd( const char *pszName, int iSize, void *pbuf )
 	return g_iZeClass;
 }
 
+#ifndef HLZE_NO_SIC
+// sic: a stand-in that nothing calls (name and body ours), for LINK's sort of
+// identical functions: key (32 bytes, 0 relocations, 0 absolute).
+void HLZE_DeadStandIn12( int *p )
+{
+	p[1] = 0;
+	p[0] = 0;
+}
+#endif
+
 int __MsgFunc_T2NewBut( const char *pszName, int iSize, void *pbuf )
 {
 	BEGIN_READ( pbuf, iSize );

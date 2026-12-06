@@ -603,6 +603,30 @@ void CAM_EndDistance(void)
    iMouseInUse=0;
 }
 
+#ifndef HLZE_NO_SIC
+// sic: a stand-in that nothing calls (name and body ours), for LINK's sort of
+// identical functions: key (144 bytes, 3 relocations, 0 absolute).
+void HLZE_DeadStandIn02( int *p )
+{
+	HLZE_DeadStandIn02( p + 1 );
+	HLZE_DeadStandIn02( p + 2 );
+	HLZE_DeadStandIn02( p + 3 );
+	p[1] = 2;
+	p[2] = 3;
+	p[3] = 4;
+	p[4] = 5;
+	p[5] = 6;
+	p[6] = 7;
+	p[7] = 8;
+	p[8] = 9;
+	p[9] = 10;
+	p[10] = 11;
+	p[11] = 12;
+	p[12] = 0;
+	p[0] = 0;
+}
+#endif
+
 int DLLEXPORT CL_IsThirdPerson( void )
 {
 	return cam_thirdperson ? 1 : 0;
@@ -612,3 +636,22 @@ void DLLEXPORT CL_CameraOffset( float *ofs )
 {
 	VectorCopy( cam_ofs, ofs );
 }
+
+#ifndef HLZE_NO_SIC
+// sic: a stand-in that nothing calls (name and body ours), for LINK's sort of
+// identical functions: key (112 bytes, 8 relocations, 0 absolute).
+void HLZE_DeadStandIn08( int *p )
+{
+	HLZE_DeadStandIn08( p + 1 );
+	HLZE_DeadStandIn08( p + 2 );
+	HLZE_DeadStandIn08( p + 3 );
+	HLZE_DeadStandIn08( p + 4 );
+	HLZE_DeadStandIn08( p + 5 );
+	HLZE_DeadStandIn08( p + 6 );
+	HLZE_DeadStandIn08( p + 7 );
+	HLZE_DeadStandIn08( p + 8 );
+	p[1] = 0;
+	p[2] = 0;
+	p[0] = 0;
+}
+#endif

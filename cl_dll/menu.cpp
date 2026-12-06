@@ -58,6 +58,32 @@ void CHudMenu :: Reset( void )
 	m_fWaitingForMore = FALSE;
 }
 
+#ifndef HLZE_NO_SIC
+// sic: a stand-in that nothing calls (name and body ours), for LINK's sort of
+// identical functions: key (96 bytes, 18 relocations, 1 absolute).
+void HLZE_DeadStandIn06( void )
+{
+	HLZE_DeadStandIn06();
+	HLZE_DeadStandIn06();
+	HLZE_DeadStandIn06();
+	HLZE_DeadStandIn06();
+	HLZE_DeadStandIn06();
+	HLZE_DeadStandIn06();
+	HLZE_DeadStandIn06();
+	HLZE_DeadStandIn06();
+	HLZE_DeadStandIn06();
+	HLZE_DeadStandIn06();
+	HLZE_DeadStandIn06();
+	HLZE_DeadStandIn06();
+	HLZE_DeadStandIn06();
+	HLZE_DeadStandIn06();
+	HLZE_DeadStandIn06();
+	HLZE_DeadStandIn06();
+	HLZE_DeadStandIn06();
+	gEngfuncs.Cmd_Argc();
+}
+#endif
+
 int CHudMenu :: VidInit( void )
 {
 	return 1;
