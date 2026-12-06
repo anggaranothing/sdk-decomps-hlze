@@ -4,7 +4,7 @@ This repository holds C++ source for the game DLLs of ten Half-Life mods,
 reconstructed from the shipped binaries. Each tree compiles with the original
 compiler back into the retail files: Visual C++ 6.0 for nine mods, and for
 Counter-Strike, from its first beta in 1999 to version 1.5 in 2002, the five
-compilers it went through. Of the 62 distinct DLLs, 54 rebuild identical to
+compilers it went through. Of the 62 distinct DLLs, 55 rebuild identical to
 the retail ones, byte for byte. That includes the headers, time stamps,
 debug record and padding, so the SHA-256 matches.
 
@@ -32,7 +32,8 @@ Gunman Chronicles on 2026-11-26, when its client became identical: both
 DLLs from a fresh clone of its branch. Zombie Edition's open beta on
 2026-12-02: both DLLs from its branch at 36b4a9b, neither identical yet;
 1.0 on 2026-12-02: both DLLs from its branch at 9fe6b74, the server
-identical. 1.01 on 2026-12-03: both DLLs from its branch at edf98e8, the server
+identical, and its client on 2026-12-06, when it became identical, from a
+fresh clone of its branch at 6e3699c. 1.01 on 2026-12-03: both DLLs from its branch at edf98e8, the server
 identical.
 
 | Mod | Branch | Server DLL | Client DLL | Details |
@@ -46,7 +47,7 @@ identical.
 | Scientist Slaughterhouse 1.0 | [`scientist-slaughterhouse`](../../tree/scientist-slaughterhouse) | `hl.dll`: **identical** | `client.dll`: **identical** | [docs/scientist-slaughterhouse.md](docs/scientist-slaughterhouse.md) |
 | Survive in Catacombs 1 and 2 (one tree) | [`sic`](../../tree/sic) | `sic.dll`, `bloodbath.dll`: **both identical** | `client.dll`: **both identical** | [docs/survive-in-catacombs.md](docs/survive-in-catacombs.md) |
 | Zombie Edition (open beta) | [`hlze_beta`](../../tree/hlze_beta) | `hl.dll`: 788,273 of 1,114,167 bytes differ | `client.dll`: 121,641 of 413,696 bytes differ | [docs/zombie-edition.md](docs/zombie-edition.md) |
-| Zombie Edition 1.0 | [`hlze_1.0.0`](../../tree/hlze_1.0.0) | `hl.dll`: **identical** | `client.dll`: 207,848 of 417,792 bytes differ | [docs/zombie-edition-1.0.md](docs/zombie-edition-1.0.md) |
+| Zombie Edition 1.0 | [`hlze_1.0.0`](../../tree/hlze_1.0.0) | `hl.dll`: **identical** | `client.dll`: **identical** | [docs/zombie-edition-1.0.md](docs/zombie-edition-1.0.md) |
 | Zombie Edition 1.01 (and 1.1) | [`hlze_1.0.1`](../../tree/hlze_1.0.1) | `hl.dll`: **identical** | `client.dll`: 157,218 of 421,888 bytes differ | [docs/zombie-edition-1.01.md](docs/zombie-edition-1.01.md) |
 
 SHA-256 of the retail files of the first five mods, Scientist
@@ -98,17 +99,22 @@ What the seven remaining DLLs still lack:
   Windows XP's, whose sort also picks the kept copies; fitted again for
   that sort, the client comes closer but still keeps other copies
   ([details](docs/zombie-edition.md#what-is-left)).
-- **Zombie Edition 1.0 and 1.01 `client.dll`:** the open beta's case:
-  every function compiles to retail's code, but LINK keeps other copies of
+- **Zombie Edition 1.01 `client.dll`:** the open beta's case: every
+  function compiles to retail's code, but LINK keeps other copies of
   identical functions than retail's link did
-  ([1.0](docs/zombie-edition-1.0.md#what-is-left),
-  [1.01](docs/zombie-edition-1.01.md#what-is-left)).
+  ([details](docs/zombie-edition-1.01.md#what-is-left)). 1.0's client,
+  the same case until 2026-12-06, is identical now; 1.01's branch still
+  has the source that 1.0's client commits corrected.
 
-One identical DLL comes with a caveat. Gunman Chronicles' `client.dll`
+Two identical DLLs come with a caveat. Gunman Chronicles' `client.dll`
 matches with the help of 57 placeholder functions and one unused enum.
 They stand in for dead code and declarations that the retail binary
 doesn't record, and they were fitted by search, not recovered from
 evidence ([details](docs/gunman-chronicles.md#what-the-clients-identity-rests-on)).
+Zombie Edition 1.0's `client.dll` is the same kind: 12 placeholder
+functions and three moved stubs, fitted by search to the copies LINK
+keeps under Wine's `qsort`, which its link runs on
+([details](docs/zombie-edition-1.0.md#the-stand-ins)).
 
 ## What "identical" takes
 

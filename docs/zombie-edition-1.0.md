@@ -9,19 +9,19 @@ page](zombie-edition-1.01.md).
 
 The branch [`hlze_1.0.0`](../../../tree/hlze_1.0.0) holds the reconstructed
 source of both. It is [`hlze_beta`](../../../tree/hlze_beta) at `8539a74`
-plus three commits: `d843559`, the 1.0 code, `597ff8c`, the stand-ins
-that place 1.0's objects (`// sic`), and `9fe6b74`, retail's form of the
-long jump's scream test, 19 commits after the tag `v2.1` in all. This
-page describes `9fe6b74`, the head of the branch, and only what
-differs from the open beta; the rest is on [the open beta's
+plus thirteen commits: `d843559`, the 1.0 code, `597ff8c`, the stand-ins
+that place 1.0's objects (`// sic`), `9fe6b74`, retail's form of the
+long jump's scream test, and ten client commits from `ecbd952` to
+`6e3699c` ([How far it got](#how-far-it-got)), 29 commits after the tag
+`v2.1` in all. This page describes `6e3699c`, the head of the branch, and
+only what differs from the open beta; the rest is on [the open beta's
 page](zombie-edition.md).
 
 ## Status
 
-The server rebuilds byte for byte; the client doesn't yet. Every function
-of both compiles to retail's code. In the client, LINK keeps
-other copies of identical functions than retail's link did, which moves the
-code around them.
+Both DLLs rebuild byte for byte. The client's identity rests on stand-ins
+fitted by search to the copies of identical functions LINK keeps, on Wine's
+builtin runtime ([The client's stand-ins](#the-clients-stand-ins)).
 
 | | Server | Client |
 |---|---|---|
@@ -30,22 +30,13 @@ code around them.
 | Linked (PE time stamp, UTC) | 2008-11-21 17:01:44 | 2008-11-20 14:53:07 |
 | Project | `dlls/hl.dsp`, "hl - Win32 Profile" | `cl_dll/cl_dll.dsp`, "cl_dll - Win32 Release" |
 | Retail SHA-256 | `5b18fefea3d95e1ce916e6d4cee7ff8749a20a60ce8b04c6b25e8fa4484da4b1` | `31678997b999fd796ae2ec5f4b2e817b22543362fb9d1d9225343f542dda5dc7` |
-| Rebuilt SHA-256 | `5b18fefea3d95e1ce916e6d4cee7ff8749a20a60ce8b04c6b25e8fa4484da4b1` | `79ada438f39cfcd545d3d77c70e0616cc2b386d7e475284a708f4a4874c5170c` |
-| Result | **identical** | 207,848 bytes differ |
-| First identical at | `9fe6b74` | not yet |
+| Rebuilt SHA-256 | `5b18fefea3d95e1ce916e6d4cee7ff8749a20a60ce8b04c6b25e8fa4484da4b1` | `31678997b999fd796ae2ec5f4b2e817b22543362fb9d1d9225343f542dda5dc7` |
+| Result | **identical** | **identical** |
+| First identical at | `9fe6b74` | `6e3699c` |
 
-Verified on 2026-12-02 with a release build of `9fe6b74`, by SHA-256 and
-`cmp`.
-
-Equal to retail in the client: the size, the time stamp, the Rich header,
-the entry point, the position of the PE header, the section sizes and the
-export table. The differing bytes:
-
-- **Client, 207,848:** 1 in the headers (the size of the relocation
-  directory, 12 bytes more than retail's), 180,855 in `.text`, 1,788 in
-  `.rdata`, 1,973 in `.data` and 23,231 in `.reloc`. Nearly all are
-  addresses of code that sits elsewhere than in retail ([What is
-  left](#what-is-left)).
+Verified with release builds, by SHA-256 and `cmp`: the server on
+2026-12-02 (`9fe6b74`), the client on 2026-12-06 (`6e3699c`, from a fresh
+clone of the branch).
 
 ## What changed from the open beta
 
@@ -134,20 +125,22 @@ as for the open beta. The script does the same steps with 1.0's values:
   Which runtime retail's linker ran on is not known; Wine's builtin is a
   stand-in, as for Survive in Catacombs 2.
 - **Client:** a full build of 60 sources without `/YX`, LINK at
-  2008-11-20 14:53:07 UTC, on the CD's runtime like the open beta's: the
-  client's stand-ins were fitted under that runtime's sort.
+  2008-11-20 14:53:07 UTC, on Wine's builtin `msvcrt.dll` like the server
+  (`VC6_CRT=wine`). LINK sorts the functions it folds with `qsort` too, and
+  the client's stand-ins were fitted under Wine's sort; on the CD's runtime
+  245,292 bytes differ. Retail 1.0's import lists point to the same kind of
+  runtime ([the open beta's page](zombie-edition.md#what-is-left)).
 
 The server takes about 15 minutes on our machine, most of it the
-links. Expected output: `identical to retail` for the server and
-`differs from retail` for the client with the rebuilt SHA-256 of
-[Status](#status), `cmp` reporting `no difference` and
-`207848 of 417792 bytes differ`, and exit code 1.
+links. Expected output: `identical to retail` for both, `cmp` reporting
+`no difference` twice, and exit code 0.
 
 [Building without the stand-ins](zombie-edition.md#building-without-the-stand-ins)
 works the same way: `HLZE_NO_SIC` leaves out the open beta's stand-ins and
 1.0's. Such a
 build moves both DLLs further from retail: the server's `.text` grows by
-48 bytes and the client's by 96. The two `/Fp` options of `597ff8c` stay,
+48 bytes and the client's by 96, and the client's `.reloc` has a virtual
+size of 0x8e6c instead of 0x8eae. The two `/Fp` options of `597ff8c` stay,
 like the open beta's seven.
 
 ## What in the source is not known from retail
@@ -170,8 +163,49 @@ options. Nothing calls the functions and nothing reads the data:
 | `hl.dsp`, `barney.cpp`, `combat.cpp` | an own `.pch` (`/Fp`) and an unused inline of 640 and 320 empty blocks (400 and 160 or more work) | `CTalkMonster::FriendNumber` and `CGib::ObjectCaps`, which retail emits where VC6's cursor stood |
 | `headcrab.cpp` | 17 dead `int` locals in `CHeadCrab::LeapTouch` (15 to 19 work) | the inliner budget behind retail's `Vector` calls; four of the open beta's `ALERT`s under `if ( 0 )` would do the same, and which text 1.0 had is not known |
 | `player.cpp` | `g_iUnusedPlayerBss` | the 4 bytes of zero-initialised data retail's `player.obj` has after `g_iHeadShot`; `skill.obj`'s data and the C runtime's common block follow at retail's places |
-| `cl_dll/util.cpp` | `HLZE_UtilStandIn` with other copy lines | the client's `.reloc` virtual size, retail 1.0's 0x8eae |
-| `cl_dll/hlze_vgui_zepanel.cpp` | two free inline sites in `__MsgFunc_T1Chckd` instead of three | its code |
+| `cl_dll/hlze_vgui_zepanel.cpp` (in `vgui_TeamFortressViewport.cpp` since `45f3b5e`) | two free inline sites in `__MsgFunc_T1Chckd` instead of three | its code |
+
+`597ff8c` also gave `cl_dll/util.cpp`'s `HLZE_UtilStandIn` other copy
+lines for the client's `.reloc` virtual size; `6e3699c` replaced it.
+
+### The client's stand-ins
+
+Commit `6e3699c`, all under `#ifndef HLZE_NO_SIC`. LINK 6 sorts every code
+COMDAT, dead ones included, by size and relocation count with the C
+runtime's `qsort`, and of each group of identical functions keeps the first
+live copy in that order. `qsort` is not stable, so the kept copy depends on
+every entry of the array, also on dead code that retail had and that the
+image doesn't show. A model of the sort under Wine's `qsort`, with the
+groups taken from our build and the kept copies from retail's image (61 of
+them, among them the order of `ammo.obj`'s `Dar<T>` methods), found these
+entries:
+
+| Where | What |
+|---|---|
+| `StudioModelRenderer.cpp` (2), `train.cpp`, `parsemsg.cpp` (3), `vgui_ScorePanel.cpp`, `message.cpp`, `vgui_ControlConfigPanel.cpp`, `saytext.cpp`, `hl/hl_baseentity.cpp`, `vgui_TeamFortressViewport.cpp` | `HLZE_DeadStandIn01` to `12`: dead functions of 16 to 816 bytes with 0 to 40 relocations, bodies of calls to themselves and of absolute fixups (33 between them) |
+| `hl/hl_baseentity.cpp` | `CBaseEntity::IsInWorld`, `CBasePlayer::FBecomeProne` and `CBasePlayerWeapon::IsUseable` before `EMIT_SOUND_DYN`; their copies fold away, only their place in the array counts |
+
+The 33 absolute fixups are retail's `.reloc` virtual size: LINK sets it
+before it drops dead functions. The sizes, counts and places are a
+solution, not evidence of retail's dead code; others may exist.
+
+### Client source choices
+
+The ten client commits also chose, from retail's layout, text the image
+gives only in part:
+
+- `vgui_TeamFortressViewport.cpp`: the buy panel's code moved there, and
+  `hlze_vgui_zepanel.cpp` stays as an empty file, for retail's single
+  object and its Rich header's 68 C++ objects (`45f3b5e`).
+- the same file: `g_iZeHotkey`, `g_pZeMenuLabel`, `g_iZeUpgrade`,
+  `g_pZeMenu` and `g_iZeClass`, names whose hashes give retail's `.bss`
+  order; retail's names are not known (`f3d287b`).
+- `hud.h`: `ZEMenu_HookMessages`' prototype, which keeps
+  `CClassMenuPanel`'s constructor's registers once `CHudZEMenu`'s
+  `VidInit` and `Reset` are out of line; any one more declaration would do
+  (`285b441`).
+- `StudioModelRenderer.cpp`: the `STUDIO_LX` test without braces, for
+  `viewmatrix`'s scope number (`65ef6f2`).
 
 `d843559` drops three of the open beta's stand-ins that 1.0's build no
 longer needs: the two in `ammo.cpp` and `vgui_TeamFortressViewport.cpp`,
@@ -205,6 +239,30 @@ commits:
 | `597ff8c` | 3,444 of 3,445 (not `Jump`) | all | 244 | 207,848 |
 | `9fe6b74` | 3,445 of 3,445 | all | 0 | 207,848 |
 
+The client's ten commits of 2026-12-06 put its code where retail's is.
+Measured with LINK on Wine's builtin `msvcrt.dll`, on which `9fe6b74`'s
+client differs in 229,950 bytes:
+
+| Commit | What | Client: bytes differing |
+|---|---|---|
+| `ecbd952` | `CZEPanel`'s constructor in its class | 237,857 |
+| `45f3b5e` | the buy panel's code in the viewport's file | 218,306 |
+| `f3d287b` | the buy panel's globals named for `.bss` order | 218,278 |
+| `5da2ac3` | `cl_rollangle`, `cl_rollspeed` without `= NULL` | 218,278 |
+| `65ef6f2` | the `STUDIO_LX` test without braces | 218,276 |
+| `cadb759` | the buy panel prints with `pfnConsolePrint` (engine slot 30, not 40) | 218,276 |
+| `4cb6de6` | the `lum` message for `GetViewModel()` (slot 52, not 51) | 218,276 |
+| `6264e30` | `CHudBattery::Draw`'s number after the armour test | 218,276 |
+| `285b441` | `CHudZEMenu`'s `VidInit` and `Reset` out of line | 185,169 |
+| `6e3699c` | the client's stand-ins | 0 |
+
+The counts hide the corrections whose bytes the moved code still covered.
+`cadb759`, `4cb6de6` and `6264e30` were wrong engine slots and a wrong
+jump the function-by-function comparison had let through: the first
+three are 1-byte operand differences, the jump a 1-byte target. `4cb6de6`
+changes behaviour: retail sends the `lum` message while drawing the view
+model, which the engine does every frame in first person.
+
 Two of the open beta's three unmatched functions match in 1.0:
 `CBarney::FindWeapon` is the scientist's function, text and all, and
 `LeapTouch` sums its spread in one statement (with the dead locals above).
@@ -228,11 +286,10 @@ There only `CBarney::FindWeapon` is left
 
 ## What is left
 
-**The client's kept copies.** As in the open beta: every client function
-compiles to retail's code, but LINK keeps other copies of identical
-functions than retail's, and the code around them moves. The
-1.0 port did not refit them, and they move more code than in the open
-beta: 180,855 differing `.text` bytes against 103,805.
+Nothing for 1.0's DLLs. The client's identity rests on its stand-ins and
+on Wine's `qsort` ([The client's stand-ins](#the-clients-stand-ins)); the
+open beta's and 1.01's clients still keep other copies, and they have the
+four source places `cadb759` to `285b441` corrected here.
 
 ## Check it yourself
 
@@ -277,10 +334,8 @@ beta: 180,855 differing `.text` bytes against 103,805.
        END { for (s in n) print s, n[s] }'
    ```
 
-   Expected, in some order: no line at all for `hl.dll`, and for
-   `client.dll` headers 1, `.text` 180855, `.rdata` 1788, `.data` 1973,
-   `.reloc` 23231. `cmp` counts from 1, hence `$1 - 1`; the bounds are the
-   sections' file offsets.
+   Expected: no line at all for either file. `cmp` counts from 1, hence
+   `$1 - 1`; the bounds are the sections' file offsets.
 
 4. The parts besides code:
 

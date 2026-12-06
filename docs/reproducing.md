@@ -328,12 +328,14 @@ linker had:
 So T2DEF's server and Survive in Catacombs 2's two DLLs build with their
 tools' LINK on Wine's builtin runtime, T2DEF's client on Service Pack 4's
 `MSVCRT.DLL` (6.00.8797), and the other ten DLLs on the VC6 CD's. Zombie
-Edition 1.0's and 1.01's servers build on Wine's builtin too. The open
-beta's two DLLs and 1.0's and 1.01's clients build on the CD's for now,
-although their import lists
-point to a later runtime: Windows XP SP3's `msvcrt.dll` sorts like Wine's
-builtin, but no stand-in found under that sort gives the client retail's
-kept copies ([zombie-edition.md](zombie-edition.md#what-is-left)).
+Edition 1.0's server and client and 1.01's server build on Wine's builtin
+too; 1.0's client stand-ins were fitted under its sort
+([zombie-edition-1.0.md](zombie-edition-1.0.md#the-stand-ins)). The open
+beta's two DLLs and 1.01's client build on the CD's for now, although their
+import lists point to a later runtime: Windows XP SP3's `msvcrt.dll` sorts
+like Wine's builtin, but no stand-in found under that sort gives the open
+beta's client retail's kept copies
+([zombie-edition.md](zombie-edition.md#what-is-left)).
 Survive in Catacombs 2's tree had moved to another drive since the first
 game, which fits a new machine. The same `qsort` also
 decides which copy of identical functions LINK keeps
@@ -649,8 +651,9 @@ code that is not in the image:
   0x8e0a: retail's dead code had 35 dir32 fixups. They are in a dead
   304-byte stand-in at the end of `util.cpp` (`8ebfadc`), whose size and
   place were fitted to the copies LINK keeps. 1.0's client (retail
-  0x8eae) gets its size from the same stand-in with other copy lines
-  (`597ff8c`).
+  0x8eae) got its size from the same stand-in with other copy lines
+  (`597ff8c`); since `6e3699c` twelve smaller dead stand-ins, fitted to
+  1.0's kept copies, hold its 33 fixups between them.
 
 Check the live code first. Wanted's server was 2 bytes short too; the cause
 was a live function's missing third read of `gpGlobals` (block padding hid
@@ -752,5 +755,6 @@ lines).
 | Zombie Edition 1.01 server | per-file `/Fp` for four files in `hl.dsp` | four objects show `.pch` states a full build doesn't give, and five of 1.0's nine the shared one again; the history that gave them is not known |
 | Zombie Edition 1.01 server | Wine 10.0 (Debian's) and its builtin `msvcrt.dll` | as for 1.0 |
 | Zombie Edition 1.01 client | per-file `/YX` for four files in `cl_dll.dsp` | four objects show a `.pch` build's header inline order, the others 1.0's full build without one; the history that gave them is not known |
-| Zombie Edition open beta, both, and 1.0 and 1.01 clients | Wine 10.0 (Debian's) and LINK on the VC6 CD's `MSVCRT.DLL` | the import lists point to a later runtime whose `qsort` breaks ties like Wine's builtin, as Windows XP SP3's does; the client's stand-ins were fitted with the CD's, and none found with the later sort gives retail's kept copies |
+| Zombie Edition 1.0 client | Wine 10.0 (Debian's) and its builtin `msvcrt.dll` | the import lists point to a later runtime whose `qsort` breaks ties like Wine's builtin, as Windows XP SP3's does; the client's stand-ins were fitted under that sort |
+| Zombie Edition open beta, both, and 1.01 client | Wine 10.0 (Debian's) and LINK on the VC6 CD's `MSVCRT.DLL` | the import lists point to a later runtime whose `qsort` breaks ties like Wine's builtin, as Windows XP SP3's does; the client's stand-ins were fitted with the CD's, and none found with the later sort gives retail's kept copies |
 | Scientist Slaughterhouse, both | the compiler at `C:\Microsoft Visual Studio\VC98` and `TMP` at `C:\DOCUME~1\ADMINI~1\LOCALS~1\Temp` | the install root fits the source tree's path (`...\MyProjects\Source Code`), the `TMP` path is a guess (Windows 2000's and XP's for the Administrator); only the lengths reach the image, through the client's RTTI order, and the source's stand-in pads are tuned to them |

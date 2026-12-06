@@ -42,9 +42,9 @@ stamps its objects as Standard edition objects.
 | Zombie Edition `hl.dll` | the same | | | | | the CD's `LIBCMT.LIB` | not pinned; the build uses the CD's `MSVCRT.DLL` (see below) | `vc6` |
 | Zombie Edition `client.dll` | the same | | | | | the same | the same | `vc6` |
 | Zombie Edition 1.0 `hl.dll` | the same | | | | | the CD's `LIBCMT.LIB` | not pinned; the build uses Wine's builtin `msvcrt.dll` (see below) | `vc6` |
-| Zombie Edition 1.0 `client.dll` | the same | | | | | the same | not pinned; the build uses the CD's `MSVCRT.DLL` | `vc6` |
+| Zombie Edition 1.0 `client.dll` | the same | | | | | the same | not pinned; the build uses Wine's builtin `msvcrt.dll` (see below) | `vc6` |
 | Zombie Edition 1.01 `hl.dll` | the same | | | | | the CD's `LIBCMT.LIB` | as 1.0's | `vc6` |
-| Zombie Edition 1.01 `client.dll` | the same | | | | | the same | as 1.0's | `vc6` |
+| Zombie Edition 1.01 `client.dll` | the same | | | | | the same | not pinned; the build uses the CD's `MSVCRT.DLL` | `vc6` |
 
 All but five of these DLLs rebuild byte for byte with the tree named. The
 Wanted! server doesn't yet; its remaining difference is in the code, not
@@ -204,8 +204,8 @@ objects come out identical with either runtime.
 | Zombie Edition `hl.dll` | not pinned; probably a later `msvcrt.dll`, such as Windows XP's | On the CD's runtime 2 of KERNEL32's 74 imports change places; on Wine 10.0's builtin the list is retail's and 11 fewer bytes differ (`/debug`, so no folding). The build still uses the CD's runtime, as the client's does. |
 | Zombie Edition `client.dll` | not pinned; probably a later `msvcrt.dll`, such as Windows XP's | On Wine 10.0's builtin the USER32, WINMM and KERNEL32 lists are retail's (on the CD's runtime 2, 2 and 11 of their thunks change places), and 47 of `vgui.dll`'s 544 thunks are out of place (57 on the CD's). Windows XP SP3's `qsort` (7.0.2600.5512) orders like the builtin's. The client's stand-ins were fitted on the CD's runtime: the build differs from retail in 121,641 bytes on it and in 232,469 on the builtin. Fitted again for the later sort, a model of LINK's folding gets 52 of the 59 kept copies the image identifies, against 49 for the CD's ([zombie-edition.md](zombie-edition.md#what-is-left)). |
 | Zombie Edition 1.0 `hl.dll` | not pinned; Wine 10.0's builtin stands in | On the CD's runtime `CreateDirectoryA` and `TlsGetValue` change places in KERNEL32's list; on the builtin the import table is retail's, and the file rebuilds identical (`/debug`, so no folding). The build uses the builtin. |
-| Zombie Edition 1.0 `client.dll` | not pinned | The open beta's client's objects and imports. Its stand-ins were fitted on the CD's runtime, and the build uses that. |
-| Zombie Edition 1.01 `hl.dll`, `client.dll` | as 1.0's | 1.0's objects and import lists; the server builds on the builtin and the client on the CD's runtime, as 1.0's. |
+| Zombie Edition 1.0 `client.dll` | not pinned; Wine 10.0's builtin stands in | The open beta's client's objects and imports. Its stand-ins (`6e3699c`) were fitted under the builtin's sort: on it the file rebuilds identical, on the CD's runtime 245,292 bytes differ. The build uses the builtin. |
+| Zombie Edition 1.01 `hl.dll`, `client.dll` | as 1.0's | 1.0's objects and import lists; the server builds on the builtin, as 1.0's, and the client on the CD's runtime, which its stand-ins were fitted with. |
 
 ## Survive in Catacombs
 

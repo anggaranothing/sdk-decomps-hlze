@@ -271,9 +271,13 @@ and 1.0.
 **1.0's client.** Retail 1.0's viewport object has the same constructor
 order. 1.0's tree with the constructor in its class and without
 `Game_GetOrientation` also has every object in retail 1.0's order, but its
-release build moves further from retail (237,886 bytes differ instead of
-207,848) because LINK keeps other copies. So `hlze_1.0.0` doesn't have
-these changes yet.
+release build moved further from retail (237,886 bytes differ instead of
+207,848) because LINK keeps other copies. `hlze_1.0.0` took the
+constructor change on 2026-12-06 (`ecbd952`) with the rest that made 1.0's
+client identical ([1.0's page](zombie-edition-1.0.md#how-far-it-got)):
+the buy panel's code in the viewport's file, five source corrections and
+stand-ins fitted under Wine's sort. This branch doesn't have them yet; its
+code has the same five places.
 
 ## Check it yourself
 
