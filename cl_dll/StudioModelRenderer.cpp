@@ -462,12 +462,8 @@ void CStudioModelRenderer::StudioSetUpTransform (int trivial_accept)
 
 
 		if ( ( pseqdesc->motiontype & STUDIO_LX ) || ( m_pCurrentEntity->curstate.eflags & EFLAG_SLERP ) )
-		{
 			for (i = 0; i < 3; i++)
-			{
 				modelpos[i] += (m_pCurrentEntity->origin[i] - m_pCurrentEntity->latched.prevorigin[i]) * f;
-			}
-		}
 
 		// NOTE:  Because multiplayer lag can be relatively large, we don't want to cap
 		//  f at 1.5 anymore.
