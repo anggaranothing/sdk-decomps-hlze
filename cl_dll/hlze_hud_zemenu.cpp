@@ -61,6 +61,15 @@ void CHudZEMenu::InitHUDData(void)
 	m_iSelected = 0;
 }
 
+void CHudZEMenu::Reset(void)
+{
+}
+
+int CHudZEMenu::VidInit(void)
+{
+	return 1;
+}
+
 int CHudZEMenu::Draw(float flTime)
 {
 	int iLeft = ScreenWidth / 4;

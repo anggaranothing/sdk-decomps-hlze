@@ -29,9 +29,6 @@
 #include "demo.h"
 #include "demo_api.h"
 
-// TODO: unconfirmed name
-void ZEMenu_HookMessages( void );
-
 extern client_sprite_t *GetSpriteList(client_sprite_t *pList, const char *psz, int iRes, int iCount);
 
 extern cvar_t *sensitivity;
