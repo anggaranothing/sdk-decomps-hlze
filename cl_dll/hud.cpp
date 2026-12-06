@@ -36,8 +36,8 @@ extern client_sprite_t *GetSpriteList(client_sprite_t *pList, const char *psz, i
 
 extern cvar_t *sensitivity;
 cvar_t *cl_lw = NULL;
-cvar_t *cl_rollangle = NULL;
-cvar_t *cl_rollspeed = NULL;
+cvar_t *cl_rollangle;
+cvar_t *cl_rollspeed;
 
 void ShutdownInput (void);
 
