@@ -567,9 +567,9 @@ class CHudZEMenu: public CHudBase
 {
 public:
 	int Init( void );
-	int VidInit( void ) { return 1; }
+	int VidInit( void );
 	int Draw(float flTime);
-	void Reset( void ) {}
+	void Reset( void );
 	void InitHUDData( void );
 	int MsgFunc_menuopen(const char *pszName,  int iSize, void *pbuf);
 
@@ -586,6 +586,9 @@ public:
 	int m_iSelR, m_iSelG, m_iSelB;
 	int m_iR, m_iG, m_iB;
 };
+
+// TODO: unconfirmed name
+void ZEMenu_HookMessages( void );
 
 class CHud
 {
